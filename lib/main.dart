@@ -25,6 +25,16 @@ class LullabayApp extends StatelessWidget {
           brightness: Brightness.light,
         ),
       ),
+      darkTheme: ThemeData(
+        useMaterial3: true,
+        fontFamily: 'Inter',
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF3A3A4A),
+          brightness: Brightness.dark,
+        ),
+        scaffoldBackgroundColor: const Color(0xFF3A3A4A),
+      ),
+      themeMode: ThemeMode.system,
       routerConfig: AppRouter().router,
       debugShowCheckedModeBanner: false,
     );

@@ -10,7 +10,9 @@ class ModuleScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return Semantics(
+      label: 'Ekran modułu $title — poradnik edukacyjny Lullabay',
+      child: Scaffold(
       backgroundColor: LullabayColors.cream,
       body: CustomScrollView(
         slivers: [

@@ -30,11 +30,11 @@
 - [x] Implementacja notatek użytkownika i eksport PDF (`pdf` + `printing`) — `core/utils/pdf_export.dart`
 - [ ] Zatwierdzenie przez użytkownika: czy treść jest poprawnie przedstawiona?
 
-### Faza 4 — Dostępność i UI/UX (tydzień 11–12)
-- [ ] Pełna implementacja `Semantics` (screen reader)
-- [ ] Testy kontrastu i rozmiaru przycisków
-- [ ] Tryb nocny (`Midnight` paleta)
-- [ ] Animacje i ilustracje (SVG, CustomPainter)
+### Faza 4 — Dostępność i UI/UX (tydzień 11–12) — W TRAKCIE
+- [x] Pełna implementacja `Semantics` (screen reader) — `home_screen.dart`, `module_screen.dart`
+- [x] Testy kontrastu i rozmiaru przycisków — `test/widget/accessibility_test.dart`
+- [x] Tryb nocny (`Midnight` paleta) — `ThemeData.dark()` w `main.dart`
+- [x] Animacje i ilustracje (SVG, CustomPainter) — `assets/images/module_*.svg`
 - [ ] Testy użytkowników (min. 3 osoby z grupy docelowej)
 - [ ] Zatwierdzenie przez użytkownika: czy aplikacja jest czytelna i dostępna?
 

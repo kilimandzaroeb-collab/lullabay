@@ -9,7 +9,9 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return Semantics(
+      label: 'Ekran główny aplikacji Lullabay — poradnik dla rodziców',
+      child: Scaffold(
       backgroundColor: LullabayColors.sand,
       body: SafeArea(
         child: SingleChildScrollView(

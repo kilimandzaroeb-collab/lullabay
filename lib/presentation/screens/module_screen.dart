@@ -236,6 +236,6 @@ class _ContentSection extends StatelessWidget {
           ),
         ),
       ],
-    );
+    ));
   }
 }

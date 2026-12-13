@@ -171,6 +171,6 @@ class ModuleCard extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ));
   }
 }

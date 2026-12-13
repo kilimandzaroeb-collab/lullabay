@@ -17,7 +17,8 @@
 
 ### Faza 2 — Architektura i Baza danych (tydzień 5–6)
 - [ ] Implementacja `data/models/` — modele treści (JSON z materiałów PDF)
-- [ ] Konfiguracja `isar` (baza NoSQL) dla treści offline
+- [ ] Konfiguracja `isar` (baza NoSQL) dla treści offline — `local_content.dart`
+- [ ] Konfiguracja `riverpod` — state management — `providers.dart`
 - [ ] Konfiguracja `riverpod` — state management
 - [ ] Implementacja `domain/use_cases/` — logika: pobierz etap ciąży, wyszukaj temat
 - [ ] Zatwierdzenie przez użytkownika: czy baza danych działa poprawnie offline?

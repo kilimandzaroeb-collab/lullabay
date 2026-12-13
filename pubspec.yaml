@@ -17,7 +17,6 @@ dependencies:
   go_router: ^15.0.0
   # Database (offline-first)
   isar: ^4.0.0
-  isar_flutter_libs: ^4.0.0
   # HTTP (opcjonalnie, do przyszłej synchronizacji)
   dio: ^5.8.0
   # Design & animations

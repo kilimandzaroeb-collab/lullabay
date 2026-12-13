@@ -2,6 +2,18 @@
 
 Aplikacja mobilna (Flutter 4.x, Android z opcją iOS) oparta na materiałach literatury z folderu Google Drive (`books/`).
 
+## Szybki start (po sklonowaniu repozytorium)
+
+> **Uwaga:** Po sklonowaniu repozytorium (`git clone ...`) brakuje plików platformy (`android/`, `ios/`). Uruchom najpierw:
+>
+> ```bash
+> flutter create .
+> flutter pub get
+> flutter run -d android
+> ```
+>
+> `flutter create .` utworzy brakujące pliki (`android/AndroidManifest.xml`, itp.).
+
 ## Szybki start (emulator)
 
 ```bash

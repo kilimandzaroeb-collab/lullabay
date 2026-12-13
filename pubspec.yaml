@@ -1,0 +1,52 @@
+name: lullabay
+description: "Poradnik edukacyjny dla rodziców — ciąża i pierwsze lata życia dziecka"
+publish_to: 'none'
+version: 0.0.1+1
+
+environment:
+  sdk: ^3.7.0
+  flutter: ">=3.32.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # State management
+  riverpod: ^3.0.0
+  flutter_riverpod: ^3.0.0
+  # Routing
+  go_router: ^15.0.0
+  # Database (offline-first)
+  isar: ^4.0.0
+  isar_flutter_libs: ^4.0.0
+  # HTTP (opcjonalnie, do przyszłej synchronizacji)
+  dio: ^5.8.0
+  # Design & animations
+  flutter_animate: ^4.5.0
+  google_fonts: ^6.2.1
+
+  # Core
+  cupertino_icons: ^1.0.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
+    - assets/data/
+  fonts:
+    - family: Playfair Display
+      fonts:
+        - asset: assets/fonts/PlayfairDisplay-Regular.ttf
+        - asset: assets/fonts/PlayfairDisplay-Bold.ttf
+          weight: 700
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-Regular.ttf
+        - asset: assets/fonts/Inter-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Inter-Bold.ttf
+          weight: 700

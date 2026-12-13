@@ -1,0 +1,115 @@
+# Plan działania — Roadmap i struktura projektu
+
+## Etapy (do zatwierdzenia przez użytkownika)
+
+### Faza 0 — Przygotowanie (tydzień 1–2)
+- [ ] Zatwierdzenie POC (`01_poc.md`)
+- [ ] Zatwierdzenie technologii (`02_technologia.md`)
+- [ ] Zatwierdzenie UI/UX (`03_ui_ux.md`)
+- [ ] Utworzenie repozytorium Git (GitHub) z strukturą folderów
+- [ ] Konfiguracja środowiska (Flutter SDK, VS Code / Android Studio, Emulator)
+
+### Faza 1 — Design System i Prototyp (tydzień 3–4)
+- [ ] Implementacja `core/design/` — paleta kolorów, typografia, komponenty bazowe
+- [ ] Implementacja `core/animations/` — płynne przejścia, mikroanimacje
+- [ ] Utworzenie 2 ekranów referencyjnych: Ekran główny + Ekran modułu (Ciąża)
+- [ ] Prezentacja użytkownikowi — zatwierdzenie wyglądu
+
+### Faza 2 — Architektura i Baza danych (tydzień 5–6)
+- [ ] Implementacja `data/models/` — modele treści (JSON z materiałów PDF)
+- [ ] Konfiguracja `isar` (baza NoSQL) dla treści offline
+- [ ] Konfiguracja `riverpod` — state management
+- [ ] Implementacja `domain/use_cases/` — logika: pobierz etap ciąży, wyszukaj temat
+- [ ] Zatwierdzenie przez użytkownika: czy baza danych działa poprawnie offline?
+
+### Faza 3 — Treść i Moduły (tydzień 7–10)
+- [ ] Konwersja materiałów z folderu `books/` do formatu aplikacji (JSON / SQLite)
+- [ ] Implementacja modułów MVP (6): Ciąża, Sen, Żywienie, Rozwój, Rodzicielstwo, Zabawy
+- [ ] Implementacja nawigacji (`go_router`) i przejść między ekranami
+- [ ] Implementacja notatek użytkownika (zapisywanie, eksport PDF)
+- [ ] Zatwierdzenie przez użytkownika: czy treść jest poprawnie przedstawiona?
+
+### Faza 4 — Dostępność i UI/UX (tydzień 11–12)
+- [ ] Pełna implementacja `Semantics` (screen reader)
+- [ ] Testy kontrastu i rozmiaru przycisków
+- [ ] Tryb nocny (`Midnight` paleta)
+- [ ] Animacje i ilustracje (SVG, CustomPainter)
+- [ ] Testy użytkowników (min. 3 osoby z grupy docelowej)
+- [ ] Zatwierdzenie przez użytkownika: czy aplikacja jest czytelna i dostępna?
+
+### Faza 5 — MVP i Wydanie (tydzień 13–14)
+- [ ] Budowanie APK (Android) — `flutter build apk --release`
+- [ ] Testy na urządzeniu fizycznym
+- [ ] Dokumentacja użytkownika (krótki poradnik w aplikacji)
+- [ ] Przygotowanie repozytorium GitHub (README z opisem projektu)
+- [ ] Zatwierdzenie przez użytkownika: czy aplikacja jest gotowa do testów zewnętrznych?
+
+---
+
+## Struktura repozytorium GitHub
+
+```
+lullabay/
+├── README.md                 # Opis projektu, technologie, jak uruchomić
+├── .gitignore
+├── pubspec.yaml              # Flutter 4.x, zależności
+├── lib/
+│   ├── main.dart
+│   ├── core/
+│   │   ├── design/           # Kolory, fonty, komponenty
+│   │   ├── animations/       # Mikroanimacje
+│   │   └── constants/        # Stałe aplikacji
+│   ├── data/
+│   │   ├── models/           # Klasy modeli (Dart)
+│   │   ├── repositories/     # Dostęp do bazy i plików
+│   │   └── sources/          # JSON / SQLite init z materiałów
+│   ├── domain/
+│   │   └── use_cases/        # Logika biznesowa
+│   └── presentation/
+│       ├── screens/          # Ekrany (Ciąża, Moduły, Notatki)
+│       ├── widgets/          # Własne komponenty UI
+│       └── routing/          # Go Router
+├── assets/
+│   ├── fonts/                # Inter, Playfair Display
+│   ├── images/               # Ilustracje SVG
+│   └── data/                 # Pliki treści (JSON z materiałów PDF)
+├── docs/
+│   ├── 01_poc.md
+│   ├── 02_technologia.md
+│   ├── 03_ui_ux.md
+│   └── 04_plan_dzialania.md  (ten plik)
+├── books/                    # Lista książek i rekomendacje
+│   ├── ksiazki_szczegoly.md
+│   └── rekomendacje.md
+└── test/
+    ├── unit/
+    ├── widget/
+    └── integration/
+```
+
+---
+
+## Zasady współpracy (użytkownik → programista)
+
+1. **Użytkownik wskazuje kierunek** — określa tematykę, zatwierdza design, decyduje o priorytetach.
+2. **Programista (ja) proponuje i implementuje** — przedstawiam rozwiązania techniczne, implementuję kod, prezentuję wyniki.
+3. **Zatwierdzenie etapowe** — każdy etap (POC, Design, Treść, Dostępność, MVP) wymaga akceptacji użytkownika przed przejściem dalej.
+4. **Iteracja** — po każdej fazie użytkownik może wprowadzić zmiany (np. zmiana kolorów, dodanie modułu, zmiana kolejności treści).
+5. **Dokumentacja** — wszystko zapisywane w `docs/` i `README.md`, żeby projekt był czytelny i możliwy do kontynuacji przez innych.
+
+---
+
+## Decyzje do podjęcia przez użytkownika (przed rozpoczęciem implementacji)
+
+- [ ] **Nazwa aplikacji**: `Lullabay` — zatwierdzona
+- [ ] **Kolory**: `Natural Warm` (Clay, Sand, Leaf, Cream) — zatwierdzone
+- [ ] **Fonty**: Playfair Display + Inter — zatwierdzone
+- [ ] **Ilustracje**: własne, wektorowe, brak zdjęć — zatwierdzone
+- [ ] **Backend**: **czysto lokalny (offline-first, Isar + JSON)** z opcjonalną synchronizacją w przyszłości (Firebase / Supabase) — zatwierdzone
+- [ ] **Moduły MVP**: Ciąża, Sen, Żywienie, Rozwój, Rodzicielstwo, Zabawy — zatwierdzone (6 modułów)
+- [ ] **Język**: polski na start — zatwierdzone
+
+---
+
+## Status
+*Oczekuje na zatwierdzenie przez użytkownika. Po akceptacji — rozpoczęcie Fazy 0 (przygotowanie repozytorium i środowiska).*

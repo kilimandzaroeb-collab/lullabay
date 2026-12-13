@@ -1,0 +1,30 @@
+{
+  "moduleId": "play",
+  "title": "Zabawy",
+  "description": "Aktywności rozwojowe, zabawy sensoryczne, Montessori i kreatywność dla dziecka do 1. roku życia.",
+  "references": [
+    {"book": "Montessori Toddler", "author": "Simone Davies", "year": 2019},
+    {"book": "Mental Models for Kids", "author": "Niraj Bedekar", "year": 2020},
+    {"book": "The Montessori Potential", "author": "Paula Lillard Preschlack", "year": 2023}
+  ],
+  "stages": [
+    {
+      "ageRange": "0-3 miesiące",
+      "title": "Sensoryka",
+      "content": "Zmysły dziecka rozwijają się intensywnie. 'Montessori Toddler' podkreśla znaczenie prostych, naturalnych materiałów i ograniczenia bodźców. Zabawy sensoryczne (miękkie tkaniny, dźwięki natury) wspierają rozwój mózgu.",
+      "tips": ["Używaj naturalnych materiałów (bawełna, drewno).", "Unikaj zbyt jasnych świateł i głośnych dźwięków.", "Obserwuj reakcje dziecka."]
+    },
+    {
+      "ageRange": "3-6 miesięcy",
+      "title": "Eksploracja",
+      "content": "Dziecko zaczyna chwytać przedmioty i badać je ustami. 'Mental Models for Kids' zachęca do tworzenia prostych wyzwań poznawczych (np. przedmiot za zasłoną).",
+      "tips": ["Zaproponuj przedmioty o różnych teksturach.", "Zachęcaj do chwytania i przekładania.", "Bądź obecny, ale pozwól dziecku odkrywać."]
+    },
+    {
+      "ageRange": "6-12 miesięcy",
+      "title": "Kreatywność",
+      "content": "Dziecko zaczyna budować, burzyć i eksperymentować. 'The Montessori Potential' pokazuje, jak proste materiały (pudełka, drewniane klocki) rozwijają kreatywność i samodzielność.",
+      "tips": ["Zaproponuj proste materiały do budowania.", "Pozwól dziecku samodzielnie rozwiązywać małe problemy.", "Chwal wysiłek i kreatywność, nie tylko wynik."]
+    }
+  ]
+}

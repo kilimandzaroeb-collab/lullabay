@@ -23,11 +23,11 @@
 - [ ] Implementacja `domain/use_cases/` — logika: pobierz etap ciąży, wyszukaj temat
 - [ ] Zatwierdzenie przez użytkownika: czy baza danych działa poprawnie offline?
 
-### Faza 3 — Treść i Moduły (tydzień 7–10)
-- [ ] Konwersja materiałów z folderu `books/` do formatu aplikacji (JSON / SQLite)
-- [ ] Implementacja modułów MVP (6): Ciąża, Sen, Żywienie, Rozwój, Rodzicielstwo, Zabawy
-- [ ] Implementacja nawigacji (`go_router`) i przejść między ekranami
-- [ ] Implementacja notatek użytkownika (zapisywanie, eksport PDF)
+### Faza 3 — Treść i Moduły (tydzień 7–10) — W TRAKCIE
+- [x] Konwersja materiałów z folderu `books/` do formatu aplikacji (JSON / SQLite) — `assets/data/module_*.json`
+- [x] Implementacja modułów MVP (6): Ciąża, Sen, Żywienie, Rozwój, Rodzicielstwo, Zabawy — `assets/data/`
+- [x] Implementacja nawigacji (`go_router`) i przejść między ekranami — `routing/app_router.dart`
+- [x] Implementacja notatek użytkownika i eksport PDF (`pdf` + `printing`) — `core/utils/pdf_export.dart`
 - [ ] Zatwierdzenie przez użytkownika: czy treść jest poprawnie przedstawiona?
 
 ### Faza 4 — Dostępność i UI/UX (tydzień 11–12)

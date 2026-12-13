@@ -1,0 +1,31 @@
+{
+  "moduleId": "development",
+  "title": "Rozwój",
+  "description": "Kamienie milowe rozwoju dziecka do 1. roku życia — poznawczy, sensoryczny, motoryczny.",
+  "references": [
+    {"book": "The Whole-Brain Child", "author": "Daniel J. Siegel, Tina Payne Bryson", "year": 2012},
+    {"book": "Your Baby's Brain", "author": "Gail Gross", "year": 2023},
+    {"book": "Mental Models for Kids", "author": "Niraj Bedekar", "year": 2020},
+    {"book": "The Wonder Weeks", "author": "Frans X. Plooij, Hetty van de Rijt", "year": 2019}
+  ],
+  "stages": [
+    {
+      "ageRange": "0-3 miesiące",
+      "title": "Pierwsze reakcje",
+      "content": "Noworodek zaczyna rozpoznawać głosy rodziców, reaguje na światło i dźwięki. 'Your Baby's Brain' opisuje, jak pierwsze doświadczenia kształtują połączenia neuronowe.",
+      "tips": ["Rozmawiaj z dzieckiem.", "Pokazuj kontrastowe obrazy.", "Stymuluj zmysły delikatnie."]
+    },
+    {
+      "ageRange": "3-6 miesięcy",
+      "title": "Odkrywanie świata",
+      "content": "Dziecko zaczyna sięgać po przedmioty, obracać głowę w kierunku dźwięku, uśmiechać się świadomie. 'The Whole-Brain Child' tłumaczy, jak wspierać rozwój emocjonalny przez bliskość.",
+      "tips": ["Zapewnij bezpieczne przedmioty do chwytania.", "Reaguj na emocje dziecka.", "Czytaj krótkie książeczki."]
+    },
+    {
+      "ageRange": "6-12 miesięcy",
+      "title": "Samodzielność",
+      "content": "Dziecko zaczyna siedzieć, raczkować, a nawet stawiać pierwsze kroki. 'The Wonder Weeks' opisuje skoki rozwojowe (mental leaps) i jak wspierać dziecko w tych trudnych momentach.",
+      "tips": ["Stwórz bezpieczną przestrzeń do eksploracji.", "Chwal wysiłek, nie tylko wynik.", "Obserwuj sygnały frustracji i wsparcia."]
+    }
+  ]
+}

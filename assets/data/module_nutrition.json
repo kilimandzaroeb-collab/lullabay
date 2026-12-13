@@ -1,0 +1,30 @@
+{
+  "moduleId": "nutrition",
+  "title": "Żywienie",
+  "description": "Karmienie piersią, rozszerzanie diety, przepisy i zasady żywienia dziecka do 1. roku życia.",
+  "references": [
+    {"book": "The Happy Family Organic Superfoods Cookbook", "author": "Shazi Visram, Cricket Azima", "year": 2016},
+    {"book": "Feed Your Baby and Toddler Right", "author": "Diane Bahr", "year": 2018},
+    {"book": "Child of Mine", "author": "Ellyn Satter", "year": 2000}
+  ],
+  "stages": [
+    {
+      "ageRange": "0-6 miesięcy",
+      "title": "Karmienie piersią",
+      "content": "Karmienie piersią jest zalecane jako wyłączne źródło pokarmu przez pierwsze 6 miesięcy. 'Feed Your Baby and Toddler Right' opisuje techniki prawidłowego karmienia i rozpoznawania sygnałów głodu.",
+      "tips": ["Karm na żądanie.", "Upewnij się, że dziecko dobrze chwyta pierś.", "Pij dużo wody."]
+    },
+    {
+      "ageRange": "6-9 miesięcy",
+      "title": "Rozszerzanie diety",
+      "content": "Wprowadzenie pierwszych stałych pokarmów (warzywa, owoce, kaszki). 'Child of Mine' podkreśla podział odpowiedzialności: rodzic decyduje co, kiedy i gdzie, dziecko decyduje czy i ile.",
+      "tips": ["Zaczynaj od jednego składnika.", "Obserwuj reakcje alergiczne.", "Nie dodawaj soli i cukru."]
+    },
+    {
+      "ageRange": "9-12 miesięcy",
+      "title": "Wspólne posiłki",
+      "content": "Dziecko zaczyna jeść samodzielnie. 'The Happy Family Organic Superfoods Cookbook' oferuje proste przepisy z organicznych składników, które można podawać całej rodzinie.",
+      "tips": ["Podawaj jedzenie w formie paluszków.", "Zachęcaj do samodzielności.", "Unikaj przetworzonej żywności."]
+    }
+  ]
+}

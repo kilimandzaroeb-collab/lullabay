@@ -144,6 +144,41 @@ class ModuleScreen extends StatelessWidget {
                             ),
                             child: const Text('Dodaj notatkę'),
                           ),
+                          const SizedBox(height: 20),
+                          // Przyciski: eksport PDF + następny moduł
+                          Row(
+                            children: [
+                              Expanded(
+                                child: OutlinedButton(
+                                  onPressed: () {},
+                                  style: OutlinedButton.styleFrom(
+                                    side: const BorderSide(color: LullabayColors.clay, width: 1.5),
+                                    foregroundColor: LullabayColors.clay,
+                                    padding: const EdgeInsets.symmetric(vertical: 16),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                  ),
+                                  child: const Text('Eksportuj do PDF'),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: ElevatedButton(
+                                  onPressed: () {},
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: LullabayColors.leaf,
+                                    foregroundColor: LullabayColors.cream,
+                                    padding: const EdgeInsets.symmetric(vertical: 16),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                  ),
+                                  child: const Text('Następny moduł'),
+                                ),
+                              ),
+                            ],
+                          ),
                         ],
                       ),
                     ),

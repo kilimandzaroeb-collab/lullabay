@@ -1,0 +1,32 @@
+{
+  "moduleId": "parenting",
+  "title": "Rodzicielstwo",
+  "description": "Relacje w rodzinie, dyscyplina bez kar, komunikacja z dzieckiem i wsparcie partnera.",
+  "references": [
+    {"book": "No Bad Kids", "author": "Janet Lansbury", "year": 2014},
+    {"book": "How Not to Hate Your Husband After Kids", "author": "Jancee Dunn", "year": 2020},
+    {"book": "Communicating with Kids", "author": "Stephanie Davies-Arai", "year": 2015},
+    {"book": "The Nurture Revolution", "author": "Greer Kirshenbaum", "year": 2024},
+    {"book": "Positive Discipline", "author": "Jane Nelsen", "year": 2011}
+  ],
+  "stages": [
+    {
+      "ageRange": "0-3 miesiące",
+      "title": "Wsparcie rodzica",
+      "content": "Pierwsze miesiące to czas adaptacji. 'How Not to Hate Your Husband After Kids' podkreśla znaczenie komunikacji między partnerami i podziału obowiązków. 'The Nurture Revolution' pokazuje, jak bliskość fizyczna buduje zdrowy mózg dziecka.",
+      "tips": ["Rozmawiaj z partnerem o oczekiwaniach.", "Dziel obowiązki równomiernie.", "Szukaj wsparcia w grupach rodziców."]
+    },
+    {
+      "ageRange": "3-6 miesięcy",
+      "title": "Granice z miłością",
+      "content": "Dziecko zaczyna testować granice. 'No Bad Kids' i 'Positive Discipline' pokazują, jak stawiać granice bez kar i nagród — z szacunkiem i konsekwencją.",
+      "tips": ["Stawiaj granice spokojnie i konsekwentnie.", "Unikaj krzyku i kar cielesnych.", "Chwal wysiłek, nie tylko wynik."]
+    },
+    {
+      "ageRange": "6-12 miesięcy",
+      "title": "Komunikacja",
+      "content": "Dziecko zaczyna rozumieć proste polecenia i wyrażać potrzeby. 'Communicating with Kids' opisuje techniki aktywnego słuchania i jasnej komunikacji.",
+      "tips": ["Używaj krótkich, jasnych zdań.", "Obserwuj mowę ciała dziecka.", "Reaguj na potrzeby, zanim dziecko zacznie płakać."]
+    }
+  ]
+}

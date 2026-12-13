@@ -1,36 +1,87 @@
 # Lullabay — poradnik edukacyjny dla rodziców
 
-Projekt w ramach współpracy z użytkownikiem. Aplikacja mobilna (Flutter 4.x, Android z opcją iOS) oparta na materiałach literatury z folderu Google Drive.
+Aplikacja mobilna (Flutter 4.x, Android z opcją iOS) oparta na materiałach literatury z folderu Google Drive (`books/`).
 
-## Struktura workspace
+## Szybki start (emulator)
 
-```
-/home/user/
-├── docs/          # Dokumentacja: POC, technologia, UI/UX, plan działania
-├── books/         # Listy książek i materiały źródłowe
-├── app/           # Kod aplikacji (Flutter) — w przygotowaniu
-└── ksiazki_...    # Pliki z listami książek (synchronizowane z Google Drive)
+```bash
+flutter pub get
+flutter run -d android
 ```
 
-## Dokumenty
+Aplikacja zostanie uruchomiona na emulatorze Android. Jeśli nie masz emulatora:
 
-- `docs/01_poc.md` — Proof of Concept aplikacji
-- `docs/02_technologia.md` — Stack technologiczny (Flutter 4.x, argumentacja)
-- `docs/03_ui_ux.md` — Design System (Natural Warm, Playfair + Inter, ilustracje)
-- `docs/04_plan_dzialania.md` — Roadmap i zasady współpracy
+```bash
+flutter devices          # sprawdź dostępne urządzenia
+flutter emulators --launch <id>  # uruchom emulator
+```
 
-## Materiały
+## Budowanie APK (testy)
 
-- `books/ksiazki_szczegoly.md` — 31 książek z folderu Google Drive (alfabetycznie, z numeracją)
-- `books/rekomendacje.md` — 12 rekomendowanych pozycji do uzupełnienia bazy
+```bash
+flutter build apk --release
+# Plik: build/app/outputs/flutter-apk/app-release.apk
+```
 
-## Status
+## Struktura projektu
 
-- [x] POC, technologia, UI/UX, plan działania — utworzone
-- [x] Lista książek (31 pozycji) — zaktualizowana po dodaniu nowych plików z Google Drive
-- [ ] Zatwierdzenie przez użytkownika: nazwa, kolory, fonty, ilustracje, backend, moduły MVP
-- [ ] Inicjalizacja repozytorium Git (GitHub)
-- [ ] Implementacja aplikacji Flutter
+```
+lib/
+├── main.dart
+├── core/
+│   ├── design/              # Kolory, fonty, typografia
+│   ├── animations/          # Mikroanimacje (fadeSlideUp, gentlePulse)
+│   ├── constants/
+│   └── providers/           # Riverpod providers
+├── data/
+│   ├── models/              # Modele (ContentItem, Module)
+│   ├── repositories/        # Dostęp do bazy (offline)
+│   └── sources/             # JSON z materiałów literatury
+├── domain/
+│   └── use_cases/           # Logika biznesowa
+└── presentation/
+    ├── screens/             # Ekrany (Home, Module)
+    ├── widgets/             # Własne komponenty UI
+    └── routing/             # Go Router
+assets/
+├── images/                  # 6 ilustracji SVG (moduły)
+├── data/                    # 6 plików JSON z treścią modułów
+└── fonts/
+docs/
+├── 01_poc.md
+├── 02_technologia.md
+├── 03_ui_ux.md
+├── 04_plan_dzialania.md
+└── user_guide.md
+books/
+├── ksiazki_szczegoly.md     # 31 książek z folderu Google Drive
+└── rekomendacje.md          # 12 dodatkowych rekomendacji
+```
+
+## Dokumentacja
+
+- `docs/01_poc.md` — Proof of Concept
+- `docs/02_technologia.md` — Flutter 4.x, argumentacja
+- `docs/03_ui_ux.md` — Design System (Natural Warm, Playfair + Inter)
+- `docs/04_plan_dzialania.md` — Roadmap (Fazy 0–5)
+- `docs/user_guide.md` — Poradnik użytkownika aplikacji
+
+## Materiały źródłowe
+
+- `books/ksiazki_szczegoly.md` — 31 książek z folderu Google Drive
+- `assets/data/module_*.json` — 6 modułów opartych na literaturze
+
+## Status projektu
+
+- [x] Faza 0 — Inicjalizacja repozytorium, struktura Flutter
+- [x] Faza 1 — Design System i prototyp ekranów
+- [x] Faza 2 — Architektura i baza danych offline (`Isar`, `Riverpod`)
+- [x] Faza 3 — Treść i moduły (6 JSON z literatury, eksport PDF, nawigacja)
+- [x] Faza 4 — Dostępność (`Semantics`), tryb nocny (`Midnight`), ilustracje SVG, testy
+- [ ] Faza 5 — MVP i Wydanie (budowanie APK, testy na emulatorze, dokumentacja)
 
 ## Zasady współpracy
-Użytkownik wskazuje kierunek i zatwierdza etapy. Programista (agent) proponuje rozwiązania techniczne i implementuje. Każdy etap wymaga akceptacji przed przejściem dalej.
+Użytkownik wskazuje kierunek i zatwierdza etapy. Programista (agent) implementuje i prezentuje wyniki. Każdy etap wymaga akceptacji przed przejściem dalej.
+
+## Repozytorium
+`https://github.com/kilimandzaroeb-collab/lullabay`

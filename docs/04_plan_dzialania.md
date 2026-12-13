@@ -40,7 +40,7 @@
 
 ### Faza 5 — MVP i Wydanie (tydzień 13–14)
 - [ ] Budowanie APK (Android) — `flutter build apk --release`
-- [ ] Testy na urządzeniu fizycznym
+- [ ] Testy na emulatorze Android (Android Emulator / Firebase Test Lab)
 - [ ] Dokumentacja użytkownika (krótki poradnik w aplikacji)
 - [ ] Przygotowanie repozytorium GitHub (README z opisem projektu)
 - [ ] Zatwierdzenie przez użytkownika: czy aplikacja jest gotowa do testów zewnętrznych?

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -5,6 +7,7 @@ import 'package:lullabay/core/design/colors.dart';
 import 'package:lullabay/core/design/typography.dart';
 import 'package:lullabay/core/providers/calendar_providers.dart';
 import 'package:lullabay/data/models/calendar_event.dart';
+import 'package:lullabay/data/services/calendar_notification_service.dart';
 
 /// Kalendarz offline: własne wydarzenia i lokalnie zapisane ustawienia przypomnień.
 class CalendarScreen extends ConsumerStatefulWidget {
@@ -15,10 +18,45 @@ class CalendarScreen extends ConsumerStatefulWidget {
 }
 
 enum _CalendarFilter { upcoming, completed, cancelled, all }
+enum _CalendarViewMode { list, month }
 
-class _CalendarScreenState extends ConsumerState<CalendarScreen> {
+class _CalendarScreenState extends ConsumerState<CalendarScreen>
+    with WidgetsBindingObserver {
   _CalendarFilter _filter = _CalendarFilter.upcoming;
+  _CalendarViewMode _viewMode = _CalendarViewMode.list;
   CalendarEventType? _typeFilter;
+  bool _appWasBackgrounded = false;
+  late DateTime _selectedDate;
+  late DateTime _visibleMonth;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    final now = DateTime.now();
+    _selectedDate = DateTime(now.year, now.month, now.day);
+    _visibleMonth = DateTime(now.year, now.month, 1);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.paused ||
+        state == AppLifecycleState.detached) {
+      _appWasBackgrounded = true;
+      return;
+    }
+    if (state == AppLifecycleState.resumed && _appWasBackgrounded) {
+      _appWasBackgrounded = false;
+      ref.invalidate(calendarEventsProvider);
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -148,37 +186,153 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
             ],
           ),
           const SizedBox(height: 16),
-          if (visibleEvents.isEmpty)
-            _EmptyCalendarState(
-              filter: _filter,
-              onAdd: () => _editEvent(),
-            )
-          else
-            for (final event in visibleEvents)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: _CalendarEventCard(
-                  event: event,
-                  onEdit: () => _editEvent(event),
-                  onComplete: () => _setEventStatus(
-                    event,
-                    CalendarEventStatus.completed,
-                  ),
-                  onCancel: () => _setEventStatus(
-                    event,
-                    CalendarEventStatus.cancelled,
-                  ),
-                  onRestore: () => _setEventStatus(
-                    event,
-                    CalendarEventStatus.scheduled,
-                  ),
-                  onDelete: () => _deleteEvent(event),
+          Text(
+            'Widok',
+            style: LullabayTypography.labelSmall.copyWith(
+              color: LullabayColors.charcoal.withOpacity(0.7),
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 8,
+            children: [
+              ChoiceChip(
+                label: const Text('Lista'),
+                selected: _viewMode == _CalendarViewMode.list,
+                onSelected: (_) => setState(
+                  () => _viewMode = _CalendarViewMode.list,
                 ),
+                selectedColor: LullabayColors.sage,
+                backgroundColor: LullabayColors.cream,
               ),
+              ChoiceChip(
+                label: const Text('Miesiąc'),
+                selected: _viewMode == _CalendarViewMode.month,
+                onSelected: (_) => setState(
+                  () => _viewMode = _CalendarViewMode.month,
+                ),
+                selectedColor: LullabayColors.sage,
+                backgroundColor: LullabayColors.cream,
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          if (_viewMode == _CalendarViewMode.list)
+            _buildEventList(visibleEvents)
+          else
+            _buildMonthView(visibleEvents),
         ],
       ),
     );
   }
+
+  Widget _buildEventList(List<CalendarEvent> events) {
+    if (events.isEmpty) {
+      return _EmptyCalendarState(
+        filter: _filter,
+        onAdd: () => _editEvent(),
+      );
+    }
+    return Column(
+      children: [for (final event in events) _calendarEventCard(event)],
+    );
+  }
+
+  Widget _buildMonthView(List<CalendarEvent> events) {
+    final selectedEvents = events
+        .where((event) => _isSameCalendarDay(event.startsAt, _selectedDate))
+        .toList();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _CalendarMonthGrid(
+          month: _visibleMonth,
+          selectedDate: _selectedDate,
+          events: events,
+          onSelectDate: (date) => setState(() => _selectedDate = date),
+          onMonthChanged: _changeMonth,
+          onToday: _selectToday,
+        ),
+        const SizedBox(height: 16),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Wydarzenia — ${_formatDate(_selectedDate)}',
+                style: LullabayTypography.bodyMedium.copyWith(
+                  color: LullabayColors.charcoal,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            TextButton.icon(
+              onPressed: () => _editEvent(initialDate: _selectedDate),
+              icon: const Icon(Icons.add, size: 18),
+              label: const Text('Dodaj'),
+            ),
+          ],
+        ),
+        if (selectedEvents.isEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Text(
+              'Brak wydarzeń w tym dniu. Możesz dodać własne, jeśli chcesz.',
+              style: LullabayTypography.labelSmall.copyWith(
+                color: LullabayColors.charcoal.withOpacity(0.68),
+                height: 1.45,
+              ),
+            ),
+          )
+        else
+          for (final event in selectedEvents) _calendarEventCard(event),
+      ],
+    );
+  }
+
+  Widget _calendarEventCard(CalendarEvent event) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: _CalendarEventCard(
+        event: event,
+        onEdit: () => _editEvent(initialEvent: event),
+        onComplete: () => _setEventStatus(
+          event,
+          CalendarEventStatus.completed,
+        ),
+        onCancel: () => _setEventStatus(
+          event,
+          CalendarEventStatus.cancelled,
+        ),
+        onRestore: () => _setEventStatus(
+          event,
+          CalendarEventStatus.scheduled,
+        ),
+        onDelete: () => _deleteEvent(event),
+      ),
+    );
+  }
+
+  void _changeMonth(int offset) {
+    setState(() {
+      _visibleMonth = DateTime(_visibleMonth.year, _visibleMonth.month + offset);
+      _selectedDate = _visibleMonth;
+    });
+  }
+
+  void _selectToday() {
+    final today = DateTime.now();
+    setState(() {
+      _selectedDate = DateTime(today.year, today.month, today.day);
+      _visibleMonth = DateTime(today.year, today.month, 1);
+    });
+  }
+
+  static bool _isSameCalendarDay(DateTime left, DateTime right) =>
+      left.year == right.year &&
+      left.month == right.month &&
+      left.day == right.day;
 
   List<CalendarEvent> _filteredEvents(List<CalendarEvent> events) {
     final now = DateTime.now();
@@ -213,10 +367,17 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     }
   }
 
-  Future<void> _editEvent([CalendarEvent? initialEvent]) async {
+  Future<void> _editEvent({
+    CalendarEvent? initialEvent,
+    DateTime? initialDate,
+  }) async {
     final event = await showDialog<CalendarEvent>(
       context: context,
-      builder: (_) => _EventEditorDialog(initialEvent: initialEvent),
+      builder: (_) => _EventEditorDialog(
+        initialEvent: initialEvent,
+        initialDate: initialDate,
+        notificationService: ref.read(calendarNotificationServiceProvider),
+      ),
     );
     if (event == null || !mounted) return;
 
@@ -290,6 +451,248 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
         const SnackBar(content: Text('Nie udało się usunąć wydarzenia.')),
       );
     }
+  }
+}
+
+class _CalendarMonthGrid extends StatelessWidget {
+  final DateTime month;
+  final DateTime selectedDate;
+  final List<CalendarEvent> events;
+  final ValueChanged<DateTime> onSelectDate;
+  final ValueChanged<int> onMonthChanged;
+  final VoidCallback onToday;
+
+  const _CalendarMonthGrid({
+    required this.month,
+    required this.selectedDate,
+    required this.events,
+    required this.onSelectDate,
+    required this.onMonthChanged,
+    required this.onToday,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final firstWeekdayOffset = DateTime(month.year, month.month, 1).weekday - 1;
+    final daysInMonth = DateTime(month.year, month.month + 1, 0).day;
+    final cellCount = ((firstWeekdayOffset + daysInMonth + 6) ~/ 7) * 7;
+    final eventsByDay = <int, List<CalendarEvent>>{};
+    for (final event in events) {
+      if (event.startsAt.year == month.year &&
+          event.startsAt.month == month.month) {
+        eventsByDay.putIfAbsent(event.startsAt.day, () => []).add(event);
+      }
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: LullabayColors.cream,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: LullabayColors.sage.withOpacity(0.55)),
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              IconButton(
+                tooltip: 'Poprzedni miesiąc',
+                onPressed: () => onMonthChanged(-1),
+                icon: const Icon(Icons.chevron_left),
+                color: LullabayColors.clay,
+              ),
+              Expanded(
+                child: Text(
+                  '${_monthName(month.month)} ${month.year}',
+                  textAlign: TextAlign.center,
+                  style: LullabayTypography.bodyMedium.copyWith(
+                    color: LullabayColors.charcoal,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              IconButton(
+                tooltip: 'Następny miesiąc',
+                onPressed: () => onMonthChanged(1),
+                icon: const Icon(Icons.chevron_right),
+                color: LullabayColors.clay,
+              ),
+            ],
+          ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed: onToday,
+              child: const Text('Dzisiaj'),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Row(
+            children: [
+              for (final weekday in const ['Pon', 'Wt', 'Śr', 'Czw', 'Pt', 'Sob', 'Nd'])
+                Expanded(
+                  child: Center(
+                    child: Text(
+                      weekday,
+                      style: LullabayTypography.labelSmall.copyWith(
+                        color: LullabayColors.charcoal.withOpacity(0.68),
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          GridView.builder(
+            shrinkWrap: true,
+            primary: false,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: cellCount,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 7,
+              crossAxisSpacing: 4,
+              mainAxisSpacing: 4,
+              childAspectRatio: 0.8,
+            ),
+            itemBuilder: (context, index) {
+              final dayNumber = index - firstWeekdayOffset + 1;
+              if (dayNumber < 1 || dayNumber > daysInMonth) {
+                return const SizedBox.shrink();
+              }
+
+              final date = DateTime(month.year, month.month, dayNumber);
+              final dayEvents = eventsByDay[dayNumber] ?? const <CalendarEvent>[];
+              final hasPersonal = dayEvents.any(
+                (event) => event.type == CalendarEventType.personal,
+              );
+              final hasSuggested = dayEvents.any(
+                (event) => event.type == CalendarEventType.suggested,
+              );
+              final isSelected = _sameDate(date, selectedDate);
+              final today = DateTime.now();
+              final isToday = _sameDate(date, today);
+
+              return Semantics(
+                button: true,
+                selected: isSelected,
+                onTap: () => onSelectDate(date),
+                excludeSemantics: true,
+                label: '${dayNumber} ${_monthNameGenitive(month.month)} '
+                    '${month.year}, ${dayEvents.length} wydarzeń',
+                child: InkWell(
+                  onTap: () => onSelectDate(date),
+                  borderRadius: BorderRadius.circular(10),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: isSelected
+                          ? LullabayColors.sage.withOpacity(0.65)
+                          : LullabayColors.sand,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: isToday
+                            ? LullabayColors.clay
+                            : Colors.transparent,
+                        width: isToday ? 1.4 : 1,
+                      ),
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          '$dayNumber',
+                          style: LullabayTypography.labelSmall.copyWith(
+                            color: LullabayColors.charcoal,
+                            fontWeight: isSelected || isToday
+                                ? FontWeight.w700
+                                : FontWeight.normal,
+                          ),
+                        ),
+                        if (hasPersonal || hasSuggested) ...[
+                          const SizedBox(height: 3),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (hasPersonal)
+                                const _CalendarEventDot(
+                                  color: LullabayColors.clay,
+                                ),
+                              if (hasPersonal && hasSuggested)
+                                const SizedBox(width: 3),
+                              if (hasSuggested)
+                                const _CalendarEventDot(
+                                  color: LullabayColors.leaf,
+                                ),
+                            ],
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 14,
+            runSpacing: 6,
+            children: const [
+              _CalendarMonthLegend(
+                color: LullabayColors.clay,
+                label: 'Własne',
+              ),
+              _CalendarMonthLegend(
+                color: LullabayColors.leaf,
+                label: 'Sugestie',
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  static bool _sameDate(DateTime left, DateTime right) =>
+      left.year == right.year &&
+      left.month == right.month &&
+      left.day == right.day;
+}
+
+class _CalendarEventDot extends StatelessWidget {
+  final Color color;
+
+  const _CalendarEventDot({required this.color});
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: 6,
+        height: 6,
+        decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+      );
+}
+
+class _CalendarMonthLegend extends StatelessWidget {
+  final Color color;
+  final String label;
+
+  const _CalendarMonthLegend({required this.color, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _CalendarEventDot(color: color),
+        const SizedBox(width: 6),
+        Text(
+          label,
+          style: LullabayTypography.labelSmall.copyWith(
+            color: LullabayColors.charcoal.withOpacity(0.72),
+          ),
+        ),
+      ],
+    );
   }
 }
 
@@ -431,7 +834,7 @@ class _CalendarEventCard extends StatelessWidget {
             const SizedBox(height: 10),
             _EventDetail(
               icon: Icons.notifications_none,
-              text: 'Przypomnienie zapisane: ${event.reminderLabel}',
+              text: 'Ustawienie przypomnienia: ${event.reminderLabel}',
               color: LullabayColors.leaf,
             ),
           ],
@@ -525,8 +928,10 @@ class _ReminderInfoCard extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Ustawienia przypomnienia zapisują się razem z wydarzeniem. '
-              'Powiadomienia systemowe dodamy w osobnym kroku.',
+              'Przypomnienie jest lokalne. Jeśli urządzenie wymaga zgody, '
+              'zapytamy o nią dopiero przy włączeniu przypomnienia. Treść '
+              'powiadomienia nie ujawnia nazwy, miejsca ani notatki wydarzenia. '
+              'Czas dostarczenia może zależeć od ustawień Androida.',
               style: LullabayTypography.labelSmall.copyWith(
                 color: LullabayColors.charcoal.withOpacity(0.76),
                 height: 1.45,
@@ -627,8 +1032,14 @@ class _CalendarLoadError extends StatelessWidget {
 
 class _EventEditorDialog extends StatefulWidget {
   final CalendarEvent? initialEvent;
+  final DateTime? initialDate;
+  final CalendarNotificationService notificationService;
 
-  const _EventEditorDialog({this.initialEvent});
+  const _EventEditorDialog({
+    this.initialEvent,
+    this.initialDate,
+    required this.notificationService,
+  });
 
   @override
   State<_EventEditorDialog> createState() => _EventEditorDialogState();
@@ -641,6 +1052,7 @@ class _EventEditorDialogState extends State<_EventEditorDialog> {
   late DateTime _startsAt;
   late bool _reminderEnabled;
   late int _reminderMinutes;
+  bool? _notificationsAllowed;
   String? _titleError;
 
   static const _reminderChoices = [5, 15, 30, 60, 1440];
@@ -652,14 +1064,59 @@ class _EventEditorDialogState extends State<_EventEditorDialog> {
     _titleController = TextEditingController(text: event?.title ?? '');
     _locationController = TextEditingController(text: event?.location ?? '');
     _noteController = TextEditingController(text: event?.note ?? '');
-    _startsAt = event?.startsAt ?? _defaultDateTime();
+    _startsAt = event?.startsAt ?? _defaultDateTime(widget.initialDate);
     _reminderEnabled = event?.reminderMinutesBefore != null;
     _reminderMinutes = event?.reminderMinutesBefore ?? 15;
+    unawaited(_loadNotificationPermission());
   }
 
-  static DateTime _defaultDateTime() {
+  static DateTime _defaultDateTime(DateTime? date) {
     final now = DateTime.now();
-    return DateTime(now.year, now.month, now.day, now.hour + 1);
+    final baseDate = date ?? now;
+    final sameDay = baseDate.year == now.year &&
+        baseDate.month == now.month &&
+        baseDate.day == now.day;
+    final hour = date == null || sameDay ? now.hour + 1 : 9;
+    return DateTime(baseDate.year, baseDate.month, baseDate.day, hour);
+  }
+
+  Future<void> _loadNotificationPermission() async {
+    try {
+      final allowed = await widget.notificationService.notificationsEnabled();
+      if (mounted) setState(() => _notificationsAllowed = allowed);
+    } catch (_) {
+      if (mounted) setState(() => _notificationsAllowed = false);
+    }
+  }
+
+  Future<void> _onReminderChanged(bool enabled) async {
+    if (!enabled) {
+      setState(() => _reminderEnabled = false);
+      return;
+    }
+
+    var allowed = false;
+    try {
+      allowed = await widget.notificationService.requestPermission();
+    } catch (_) {
+      // Błąd integracji nie blokuje zapisu wydarzenia ani preferencji.
+    }
+    if (!mounted) return;
+
+    setState(() {
+      _reminderEnabled = true;
+      _notificationsAllowed = allowed;
+    });
+    if (!allowed) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Ustawienie przypomnienia zapisze się, ale Android nie wyśle '
+            'powiadomienia bez zgody.',
+          ),
+        ),
+      );
+    }
   }
 
   @override
@@ -803,10 +1260,18 @@ class _EventEditorDialogState extends State<_EventEditorDialog> {
               SwitchListTile.adaptive(
                 contentPadding: EdgeInsets.zero,
                 value: _reminderEnabled,
-                onChanged: (value) =>
-                    setState(() => _reminderEnabled = value),
+                onChanged: (value) => _onReminderChanged(value),
                 title: const Text('Ustaw przypomnienie'),
-                subtitle: const Text('Zapisze się razem z wydarzeniem.'),
+                subtitle: Text(
+                  _notificationsAllowed == false
+                      ? 'Ustawienie zapisze się, ale system nie wyśle '
+                          'powiadomienia bez zgody.'
+                      : _notificationsAllowed == true
+                          ? 'Jedno lokalne, ciche powiadomienie będzie neutralne '
+                              'i nie pokaże szczegółów wydarzenia.'
+                          : 'Przy włączeniu poprosimy o zgodę, jeśli urządzenie '
+                              'jej wymaga.',
+                ),
               ),
               if (_reminderEnabled)
                 InputDecorator(
@@ -836,8 +1301,10 @@ class _EventEditorDialogState extends State<_EventEditorDialog> {
               if (_reminderEnabled) ...[
                 const SizedBox(height: 6),
                 Text(
-                  'W tej wersji przypomnienie jest zapisywane w kalendarzu; '
-                  'nie wysyła jeszcze powiadomienia systemowego.',
+                  'Android wyśle jedno ciche, neutralne powiadomienie, jeśli '
+                  'zgoda jest aktywna. Nie pokaże nazwy, miejsca ani notatki wydarzenia; '
+                  'jeśli wyprzedzenie już minęło, powiadomienie nie będzie '
+                  'planowane. Android może dostarczyć je z opóźnieniem.',
                   style: LullabayTypography.labelSmall.copyWith(
                     color: LullabayColors.charcoal.withOpacity(0.62),
                     height: 1.4,
@@ -888,3 +1355,33 @@ String _reminderOptionLabel(int minutes) {
       return '$minutes minut przed';
   }
 }
+
+String _monthName(int month) => const [
+      'styczeń',
+      'luty',
+      'marzec',
+      'kwiecień',
+      'maj',
+      'czerwiec',
+      'lipiec',
+      'sierpień',
+      'wrzesień',
+      'październik',
+      'listopad',
+      'grudzień',
+    ][month - 1];
+
+String _monthNameGenitive(int month) => const [
+      'stycznia',
+      'lutego',
+      'marca',
+      'kwietnia',
+      'maja',
+      'czerwca',
+      'lipca',
+      'sierpnia',
+      'września',
+      'października',
+      'listopada',
+      'grudnia',
+    ][month - 1];

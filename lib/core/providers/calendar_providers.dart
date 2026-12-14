@@ -2,6 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lullabay/data/models/calendar_event.dart';
 import 'package:lullabay/data/repositories/calendar_event_repository.dart';
+import 'package:lullabay/data/services/calendar_notification_service.dart';
+
+final calendarNotificationServiceProvider =
+    Provider<CalendarNotificationService>(
+  (ref) => CalendarNotificationService(),
+);
 
 /// Lokalny stan kalendarza, dostępny także bez połączenia z internetem.
 final calendarEventsProvider =
@@ -13,7 +19,11 @@ class CalendarEventsNotifier extends AsyncNotifier<List<CalendarEvent>> {
   final CalendarEventRepository _repository = CalendarEventRepository();
 
   @override
-  Future<List<CalendarEvent>> build() => _repository.getEvents();
+  Future<List<CalendarEvent>> build() async {
+    final events = await _repository.getEvents();
+    await _synchronizeNotifications(events);
+    return events;
+  }
 
   Future<void> upsert(CalendarEvent event) async {
     final current = state.asData?.value ?? await _repository.getEvents();
@@ -46,5 +56,14 @@ class CalendarEventsNotifier extends AsyncNotifier<List<CalendarEvent>> {
   Future<void> _saveAndUpdate(List<CalendarEvent> events) async {
     await _repository.saveEvents(events);
     state = AsyncData<List<CalendarEvent>>(events);
+    await _synchronizeNotifications(events);
+  }
+
+  Future<void> _synchronizeNotifications(List<CalendarEvent> events) async {
+    try {
+      await ref.read(calendarNotificationServiceProvider).synchronize(events);
+    } catch (_) {
+      // Błąd powiadomienia nie może uniemożliwić zapisu wydarzeń offline.
+    }
   }
 }

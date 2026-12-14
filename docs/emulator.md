@@ -2,7 +2,7 @@
 
 ## Wymagania wstępne (komputer lokalny)
 
-1. **Flutter SDK** — zainstalowany i dodany do `PATH`
+1. **Flutter SDK 3.38.1 lub nowszy** (Dart 3.10+) — zainstalowany i dodany do `PATH`
 2. **Android Studio** — zainstalowany (lub co najmniej Android SDK + emulator)
 3. **Repozytorium sklonowane lokalnie:**
    ```bash
@@ -11,6 +11,16 @@
    ```
 
 ---
+
+## Przygotowanie platformy Android
+
+W aktualnym repozytorium nie ma katalogu `android/`. Z katalogu głównego wygeneruj pliki platformy:
+
+```bash
+flutter create --platforms=android .
+```
+
+Następnie zastosuj wymagania Gradle i manifestu opisane w [`notifications_android_setup.md`](notifications_android_setup.md). Zachowaj istniejący kod aplikacji i własny `applicationId`.
 
 ## Krok 1 — Utworzenie emulatora (jeśli brak)
 

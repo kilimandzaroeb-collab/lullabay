@@ -7,10 +7,11 @@
 - Etap 1: profil użytkownika i onboarding.
 - MVP #2: pięciozakładkowa nawigacja, dashboard i podstawowy katalog.
 - Etap 3: oś czasu ciąży (tygodnie) i dziecka (miesiące), z jawnym oznaczeniem szerokich zakresów dostępnych treści.
-- Kalendarz: lokalne wydarzenia (dodawanie, edycja/przełożenie, zakończenie, anulowanie i usuwanie), filtrowanie po statusie i rodzaju oraz zapis offline w `shared_preferences`; typ sugestii jest przygotowany w modelu i filtrze, ale źródło wydarzeń sugerowanych nie jest jeszcze wdrożone.
+- Kalendarz: lokalne wydarzenia (dodawanie, edycja/przełożenie, zakończenie, anulowanie i usuwanie), filtry statusu i rodzaju, widok listy oraz miesiąca i zapis offline w `shared_preferences`; typ sugestii jest przygotowany w modelu i filtrze, ale źródło wydarzeń sugerowanych nie jest jeszcze wdrożone.
+- Przypomnienia: Androidowe, lokalne powiadomienie jednorazowe; zgoda jest proszona przy włączeniu, a domyślna treść nie ujawnia szczegółów wydarzenia. Powtarzanie wydarzeń odłożono.
 - Wiedza: wyszukiwanie materiałów w treści JSON, filtr etapu i modułu, otwieranie szczegółu konkretnego materiału.
 
-**Zakres dalszych prac:** przypomnienie zapisuje się przy wydarzeniu, ale nie uruchamia jeszcze powiadomienia systemowego; do zrobienia pozostają integracja Androida z powiadomieniami, widok miesiąca i powtarzanie wydarzeń. W Wiedzy dostępne są filtry etapu oraz modułu, natomiast filtry typu i czasu czytania wymagają metadanych, których obecne JSON-y jeszcze nie zawierają. Nie są też zapisane daty weryfikacji treści. Obecne JSON-y zawierają szerokie przedziały, a nie osobną treść dla każdego tygodnia lub miesiąca.
+**Zakres dalszych prac:** repozytorium nie zawiera jeszcze katalogu platformy `android/`, więc trzeba wygenerować Android scaffold i zastosować konfigurację opisaną w `docs/notifications_android_setup.md`; zależności powiadomień wymagają Dart `3.10.0+` i Fluttera `3.38.1+`. Z tego powodu powiadomień nie dało się uruchomić ani zweryfikować w tej iteracji. Wybrano alarmy niedokładne, bez uprawnienia do dokładnych alarmów; urządzenie może dostarczyć je z opóźnieniem. Powtarzanie odłożono zgodnie z decyzją użytkownika. W Wiedzy dostępne są filtry etapu oraz modułu, natomiast filtry typu i czasu czytania wymagają metadanych, których obecne JSON-y jeszcze nie zawierają. Nie są też zapisane daty weryfikacji treści. Obecne JSON-y zawierają szerokie przedziały, a nie osobną treść dla każdego tygodnia lub miesiąca.
 
 ## Etapy (do zatwierdzenia przez użytkownika)
 

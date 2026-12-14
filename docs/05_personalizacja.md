@@ -46,6 +46,15 @@ Na starcie użytkownik podaje dane, na podstawie których aplikacja dobiera mate
 - Zakładki Etap / Kalendarz / Profil: podsumowanie etapu, stan pusty kalendarza, podsumowanie profilu z edycją
 - Stary `home_screen.dart` usunięty (zastąpiony dashboardem + katalogiem)
 
+## Pełny widok „Etap” — wdrożenie (12.12.2026)
+
+- Zastąpiono ekran „w budowie” widokiem z selektorem tygodnia ciąży (1–40) lub miesiąca życia dziecka (1–12); można wracać do wcześniejszych i przeglądać kolejne okresy.
+- Dla ciąży wyświetlana jest treść z modułu `pregnancy`; dla dziecka — tematy z modułów Rozwój, Sen, Żywienie, Rodzicielstwo i Zabawy.
+- Ekran pokazuje źródła przypisane do modułu, dokładny zakres danych oraz informację, gdy data weryfikacji nie została zapisana. Treści zawierają zastrzeżenie edukacyjne; zakresy rozwoju są opisane jako orientacyjne.
+- Dla statusu planowania dostępny jest osobny widok tematów oraz przejście do całego katalogu Wiedza.
+
+**Ograniczenie danych:** obecne JSON-y mają treści w szerokich przedziałach (ciąża: trzy trymestry; dziecko: przedziały kilku miesięcy), a nie osobny materiał dla każdego tygodnia/miesiąca. Selektor pozwala poruszać się po osi czasu, ale ekran jawnie pokazuje zakres źródłowej treści i nie przedstawia jej jako indywidualnego opisu wybranego tygodnia. Uzupełnienie materiałów per tydzień/wiek pozostaje kolejnym zadaniem redakcyjnym.
+
 Po wejściu na stronę główną widać **aktualny status płodu/dziecka** i widgety adekwatne do etapu:
 
 ### 1) Status płodu/dziecka (widget główny)

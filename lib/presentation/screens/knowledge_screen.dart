@@ -5,15 +5,21 @@ import 'package:go_router/go_router.dart';
 import 'package:lullabay/core/animations/lullabay_animations.dart';
 import 'package:lullabay/core/design/colors.dart';
 import 'package:lullabay/core/design/typography.dart';
+import 'package:lullabay/core/providers/content_library_provider.dart';
 import 'package:lullabay/core/providers/content_providers.dart';
+import 'package:lullabay/data/models/content_library.dart';
 import 'package:lullabay/data/models/module_model.dart';
 import 'package:lullabay/data/sources/module_json_loader.dart';
 
 /// Filtry wyszukiwania aktualnie dostępnych materiałów w lokalnych modułach.
 enum _KnowledgeStageFilter { all, pregnancy, baby }
 
+enum _KnowledgeCollectionFilter { all, favorites, recent }
+
 class KnowledgeScreen extends ConsumerStatefulWidget {
-  const KnowledgeScreen({super.key});
+  final String? initialCollection;
+
+  const KnowledgeScreen({super.key, this.initialCollection});
 
   @override
   ConsumerState<KnowledgeScreen> createState() => _KnowledgeScreenState();
@@ -24,6 +30,26 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
   String _query = '';
   String? _selectedModuleId;
   _KnowledgeStageFilter _stageFilter = _KnowledgeStageFilter.all;
+  _KnowledgeCollectionFilter _collectionFilter =
+      _KnowledgeCollectionFilter.all;
+
+  @override
+  void initState() {
+    super.initState();
+    _collectionFilter = _collectionFromRoute(widget.initialCollection);
+  }
+
+  @override
+  void didUpdateWidget(covariant KnowledgeScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialCollection != widget.initialCollection) {
+      _collectionFilter = _collectionFromRoute(widget.initialCollection);
+      _searchController.clear();
+      _query = '';
+      _selectedModuleId = null;
+      _stageFilter = _KnowledgeStageFilter.all;
+    }
+  }
 
   @override
   void dispose() {
@@ -34,11 +60,13 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
   @override
   Widget build(BuildContext context) {
     final modulesAsync = ref.watch(moduleContentsProvider);
+    final libraryAsync = ref.watch(contentLibraryProvider);
+    final library = libraryAsync.asData?.value ?? ContentLibraryState.empty;
     return Scaffold(
       backgroundColor: LullabayColors.sand,
       body: SafeArea(
         child: modulesAsync.when(
-          data: (modules) => _buildCatalog(context, modules),
+          data: (modules) => _buildCatalog(context, modules, library),
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (error, _) => _CatalogError(
             onRetry: () => ref.invalidate(moduleContentsProvider),
@@ -51,8 +79,9 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
   Widget _buildCatalog(
     BuildContext context,
     Map<String, ModuleContent> modules,
+    ContentLibraryState library,
   ) {
-    final results = _findArticles(modules);
+    final results = _applyCollectionFilter(_findArticles(modules), library);
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(24, 28, 24, 32),
@@ -70,7 +99,7 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
           const SizedBox(height: 8),
           Text(
             'Szukaj w materiałach i filtruj je według etapu lub tematu. '
-            'Cała biblioteka pozostaje dostępna.',
+            'Ulubione i historia czytania zapisują się lokalnie.'
             style: LullabayTypography.bodyMedium.copyWith(
               color: LullabayColors.charcoal.withOpacity(0.72),
               height: 1.45,
@@ -109,6 +138,29 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
                 ),
               ),
             ),
+          ),
+          const SizedBox(height: 20),
+          Text(
+            'Moja biblioteka',
+            style: LullabayTypography.bodyMedium.copyWith(
+              color: LullabayColors.charcoal,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final filter in _KnowledgeCollectionFilter.values)
+                ChoiceChip(
+                  label: Text(_collectionFilterLabel(filter, library)),
+                  selected: _collectionFilter == filter,
+                  onSelected: (_) => setState(() => _collectionFilter = filter),
+                  selectedColor: LullabayColors.sage,
+                  backgroundColor: LullabayColors.cream,
+                ),
+            ],
           ),
           const SizedBox(height: 20),
           Text(
@@ -177,16 +229,7 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
                 ),
               ),
               TextButton.icon(
-                onPressed: _hasActiveFilters
-                    ? () {
-                        _searchController.clear();
-                        setState(() {
-                          _query = '';
-                          _selectedModuleId = null;
-                          _stageFilter = _KnowledgeStageFilter.all;
-                        });
-                      }
-                    : null,
+                onPressed: _hasActiveFilters ? _clearFilters : null,
                 icon: const Icon(Icons.clear_all, size: 18),
                 label: const Text('Wyczyść filtry'),
               ),
@@ -195,15 +238,9 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
           const SizedBox(height: 8),
           if (results.isEmpty)
             _NoSearchResults(
-              query: _query,
-              onClear: () {
-                _searchController.clear();
-                setState(() {
-                  _query = '';
-                  _selectedModuleId = null;
-                  _stageFilter = _KnowledgeStageFilter.all;
-                });
-              },
+              title: _emptyTitle(library),
+              message: _emptyMessage(library),
+              onClear: _clearFilters,
             )
           else
             for (final article in results)
@@ -212,9 +249,9 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
                 child: LullabayAnimations.fadeSlideUp(
                   child: _KnowledgeArticleCard(
                     article: article,
-                    onTap: () => context.push(
-                      '/module/${article.moduleId}?stage=${article.stageIndex}',
-                    ),
+                    isFavorite: library.isFavorite(article.reference),
+                    onTap: () => _openArticle(article),
+                    onToggleFavorite: () => _toggleFavorite(article),
                   ),
                 ),
               ),
@@ -269,10 +306,130 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
     return articles;
   }
 
+  List<_KnowledgeArticle> _applyCollectionFilter(
+    List<_KnowledgeArticle> articles,
+    ContentLibraryState library,
+  ) {
+    switch (_collectionFilter) {
+      case _KnowledgeCollectionFilter.all:
+        return articles;
+      case _KnowledgeCollectionFilter.favorites:
+        return articles
+            .where((article) => library.isFavorite(article.reference))
+            .toList();
+      case _KnowledgeCollectionFilter.recent:
+        final articlesById = {
+          for (final article in articles) article.reference.id: article,
+        };
+        return library
+            .recentArticles()
+            .map((entry) => articlesById[entry.article.id])
+            .whereType<_KnowledgeArticle>()
+            .toList();
+    }
+  }
+
+  Future<void> _openArticle(_KnowledgeArticle article) async {
+    try {
+      await ref
+          .read(contentLibraryProvider.notifier)
+          .recordOpened(article.reference);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Nie udało się zapisać historii czytania.')),
+        );
+      }
+    }
+    if (!mounted) return;
+    context.push('/module/${article.moduleId}?stage=${article.stageIndex}');
+  }
+
+  Future<void> _toggleFavorite(_KnowledgeArticle article) async {
+    try {
+      await ref
+          .read(contentLibraryProvider.notifier)
+          .toggleFavorite(article.reference);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Nie udało się zapisać ulubionych.')),
+        );
+      }
+    }
+  }
+
+  void _clearFilters() {
+    _searchController.clear();
+    setState(() {
+      _query = '';
+      _selectedModuleId = null;
+      _stageFilter = _KnowledgeStageFilter.all;
+      _collectionFilter = _KnowledgeCollectionFilter.all;
+    });
+  }
+
+  String _emptyTitle(ContentLibraryState library) {
+    if (_query.trim().isNotEmpty) return 'Brak wyników dla „$_query”';
+    switch (_collectionFilter) {
+      case _KnowledgeCollectionFilter.all:
+        return 'Brak materiałów dla wybranych filtrów';
+      case _KnowledgeCollectionFilter.favorites:
+        return library.favoriteArticleIds.isEmpty
+            ? 'Nie masz jeszcze ulubionych materiałów'
+            : 'Brak ulubionych dla wybranych filtrów';
+      case _KnowledgeCollectionFilter.recent:
+        return library.lastOpenedAtByArticleId.isEmpty
+            ? 'Nie masz jeszcze ostatnio czytanych materiałów'
+            : 'Brak ostatnio czytanych dla wybranych filtrów';
+    }
+  }
+
+  String _emptyMessage(ContentLibraryState library) {
+    if (_query.trim().isNotEmpty || _collectionFilter == _KnowledgeCollectionFilter.all) {
+      return 'Zmień hasło lub filtry albo przywróć cały katalog jednym przyciskiem.';
+    }
+    if (_collectionFilter == _KnowledgeCollectionFilter.favorites &&
+        library.favoriteArticleIds.isEmpty) {
+      return 'Użyj ikony zakładki przy materiale, aby zapisać go na później.';
+    }
+    if (_collectionFilter == _KnowledgeCollectionFilter.recent &&
+        library.lastOpenedAtByArticleId.isEmpty) {
+      return 'Otwórz materiał z katalogu — znajdziesz go później w tej sekcji.';
+    }
+    return 'Zmień hasło lub filtry, aby zobaczyć zapisane materiały.';
+  }
+
   bool get _hasActiveFilters =>
       _query.trim().isNotEmpty ||
       _selectedModuleId != null ||
-      _stageFilter != _KnowledgeStageFilter.all;
+      _stageFilter != _KnowledgeStageFilter.all ||
+      _collectionFilter != _KnowledgeCollectionFilter.all;
+
+  static _KnowledgeCollectionFilter _collectionFromRoute(String? value) {
+    switch (value) {
+      case 'favorites':
+        return _KnowledgeCollectionFilter.favorites;
+      case 'recent':
+        return _KnowledgeCollectionFilter.recent;
+      default:
+        return _KnowledgeCollectionFilter.all;
+    }
+  }
+
+  static String _collectionFilterLabel(
+    _KnowledgeCollectionFilter filter,
+    ContentLibraryState library,
+  ) {
+    switch (filter) {
+      case _KnowledgeCollectionFilter.all:
+        return 'Wszystkie';
+      case _KnowledgeCollectionFilter.favorites:
+        return 'Ulubione (${library.favoriteArticleIds.length})';
+      case _KnowledgeCollectionFilter.recent:
+        return 'Ostatnio czytane (${library.lastOpenedAtByArticleId.length})';
+    }
+  }
 
   static String _stageFilterLabel(_KnowledgeStageFilter filter) {
     switch (filter) {
@@ -333,6 +490,9 @@ class _KnowledgeArticle {
     required this.isPregnancy,
   });
 
+  ArticleReference get reference =>
+      ArticleReference(moduleId: moduleId, stageIndex: stageIndex);
+
   String get searchText => [
         moduleTitle,
         moduleDescription,
@@ -352,9 +512,16 @@ class _KnowledgeArticle {
 
 class _KnowledgeArticleCard extends StatelessWidget {
   final _KnowledgeArticle article;
+  final bool isFavorite;
   final VoidCallback onTap;
+  final VoidCallback onToggleFavorite;
 
-  const _KnowledgeArticleCard({required this.article, required this.onTap});
+  const _KnowledgeArticleCard({
+    required this.article,
+    required this.isFavorite,
+    required this.onTap,
+    required this.onToggleFavorite,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -388,6 +555,16 @@ class _KnowledgeArticleCard extends StatelessWidget {
                         : Icons.child_care,
                     color: LullabayColors.leaf,
                     size: 19,
+                  ),
+                  IconButton(
+                    tooltip: isFavorite
+                        ? 'Usuń z ulubionych'
+                        : 'Zapisz w ulubionych',
+                    onPressed: onToggleFavorite,
+                    icon: Icon(
+                      isFavorite ? Icons.bookmark : Icons.bookmark_border,
+                      color: LullabayColors.clay,
+                    ),
                   ),
                 ],
               ),
@@ -455,10 +632,15 @@ class _KnowledgeArticleCard extends StatelessWidget {
 }
 
 class _NoSearchResults extends StatelessWidget {
-  final String query;
+  final String title;
+  final String message;
   final VoidCallback onClear;
 
-  const _NoSearchResults({required this.query, required this.onClear});
+  const _NoSearchResults({
+    required this.title,
+    required this.message,
+    required this.onClear,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -474,9 +656,7 @@ class _NoSearchResults extends StatelessWidget {
           const Icon(Icons.search_off, color: LullabayColors.clay, size: 38),
           const SizedBox(height: 12),
           Text(
-            query.trim().isEmpty
-                ? 'Brak materiałów dla wybranych filtrów'
-                : 'Brak wyników dla „$query”',
+            title,
             textAlign: TextAlign.center,
             style: LullabayTypography.bodyMedium.copyWith(
               color: LullabayColors.charcoal,
@@ -485,7 +665,7 @@ class _NoSearchResults extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            'Zmień hasło lub filtry. Cały katalog możesz przywrócić jednym przyciskiem.',
+            message,
             textAlign: TextAlign.center,
             style: LullabayTypography.labelSmall.copyWith(
               color: LullabayColors.charcoal.withOpacity(0.66),

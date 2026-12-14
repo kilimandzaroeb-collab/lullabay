@@ -4,7 +4,9 @@ import 'package:go_router/go_router.dart';
 
 import 'package:lullabay/core/design/colors.dart';
 import 'package:lullabay/core/design/typography.dart';
+import 'package:lullabay/core/providers/content_library_provider.dart';
 import 'package:lullabay/core/providers/content_providers.dart';
+import 'package:lullabay/data/models/content_library.dart';
 import 'package:lullabay/data/sources/module_json_loader.dart';
 
 /// Szczegółowa treść modułu lub pojedynczego materiału z katalogu.
@@ -23,6 +25,8 @@ class ModuleScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final modulesAsync = ref.watch(moduleContentsProvider);
+    final library =
+        ref.watch(contentLibraryProvider).asData?.value ?? ContentLibraryState.empty;
     return Scaffold(
       backgroundColor: LullabayColors.sand,
       appBar: AppBar(
@@ -46,7 +50,7 @@ class ModuleScreen extends ConsumerWidget {
                 message: 'Nie znaleziono tego modułu w lokalnej bibliotece.',
               );
             }
-            return _buildContent(context, module);
+            return _buildContent(context, module, library, ref);
           },
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (error, _) => const _ModuleMessage(
@@ -58,7 +62,12 @@ class ModuleScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildContent(BuildContext context, ModuleContent module) {
+  Widget _buildContent(
+    BuildContext context,
+    ModuleContent module,
+    ContentLibraryState library,
+    WidgetRef ref,
+  ) {
     final hasSelectedStage = selectedStageIndex != null &&
         selectedStageIndex! >= 0 &&
         selectedStageIndex! < module.stages.length;
@@ -118,6 +127,28 @@ class ModuleScreen extends ConsumerWidget {
                   content: entry.value.content,
                   tips: entry.value.tips,
                   sources: module.referenceBooks,
+                  isFavorite: library.isFavorite(ArticleReference(
+                    moduleId: moduleId,
+                    stageIndex: entry.key,
+                  )),
+                  onToggleFavorite: () async {
+                    try {
+                      await ref
+                          .read(contentLibraryProvider.notifier)
+                          .toggleFavorite(ArticleReference(
+                            moduleId: moduleId,
+                            stageIndex: entry.key,
+                          ));
+                    } catch (_) {
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Nie udało się zapisać ulubionych.'),
+                          ),
+                        );
+                      }
+                    }
+                  },
                 ),
               ),
           if (hasSelectedStage) ...[
@@ -154,6 +185,8 @@ class _ModuleStageCard extends StatelessWidget {
   final String content;
   final List<String> tips;
   final List<String> sources;
+  final bool isFavorite;
+  final VoidCallback onToggleFavorite;
 
   const _ModuleStageCard({
     required this.title,
@@ -161,6 +194,8 @@ class _ModuleStageCard extends StatelessWidget {
     required this.content,
     required this.tips,
     required this.sources,
+    required this.isFavorite,
+    required this.onToggleFavorite,
   });
 
   @override
@@ -176,12 +211,29 @@ class _ModuleStageCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            title,
-            style: LullabayTypography.displayLarge.copyWith(
-              fontSize: 22,
-              color: LullabayColors.charcoal,
-            ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Text(
+                  title,
+                  style: LullabayTypography.displayLarge.copyWith(
+                    fontSize: 22,
+                    color: LullabayColors.charcoal,
+                  ),
+                ),
+              ),
+              IconButton(
+                tooltip: isFavorite
+                    ? 'Usuń z ulubionych'
+                    : 'Zapisz w ulubionych',
+                onPressed: onToggleFavorite,
+                icon: Icon(
+                  isFavorite ? Icons.bookmark : Icons.bookmark_border,
+                  color: LullabayColors.clay,
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 6),
           Text(

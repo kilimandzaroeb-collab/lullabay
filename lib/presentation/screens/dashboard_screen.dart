@@ -6,8 +6,11 @@ import 'package:lullabay/core/animations/lullabay_animations.dart';
 import 'package:lullabay/core/design/colors.dart';
 import 'package:lullabay/core/design/typography.dart';
 import 'package:lullabay/core/providers/calendar_providers.dart';
+import 'package:lullabay/core/providers/content_library_provider.dart';
+import 'package:lullabay/core/providers/content_providers.dart';
 import 'package:lullabay/core/providers/profile_providers.dart';
 import 'package:lullabay/data/models/calendar_event.dart';
+import 'package:lullabay/data/models/content_library.dart';
 import 'package:lullabay/data/models/module_model.dart';
 import 'package:lullabay/data/models/user_profile.dart';
 import 'package:lullabay/data/sources/module_json_loader.dart';
@@ -492,14 +495,19 @@ class _ShortcutCard extends StatelessWidget {
   }
 }
 
-/// Sekcja „Dla Ciebie" — wybrane tematy + stan pusty ulubionych.
-class _ForYouSection extends StatelessWidget {
+/// Sekcja „Dla Ciebie" — zainteresowania, ulubione i ostatnio czytane treści.
+class _ForYouSection extends ConsumerWidget {
   final UserProfile? profile;
   const _ForYouSection({required this.profile});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final interests = profile?.interests ?? [];
+    final library = ref.watch(contentLibraryProvider).asData?.value;
+    final modules = ref.watch(moduleContentsProvider).asData?.value;
+    final recent = library?.recentArticles(limit: 2) ?? [];
+    final favorites = library?.favoriteArticles.take(2).toList() ?? [];
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -522,10 +530,192 @@ class _ForYouSection extends StatelessWidget {
           ),
           const SizedBox(height: 12),
         ],
-        const _EmptyNote(
-          'Zapisane materiały i ulubione pojawią się tutaj.',
-        ),
+        if (recent.isNotEmpty && modules != null) ...[
+          _LibrarySectionHeading(
+            title: 'Ostatnio czytane',
+            actionLabel: 'Pokaż wszystkie',
+            onTap: () => context.go('/wiedza?collection=recent'),
+          ),
+          const SizedBox(height: 8),
+          for (final entry in recent)
+            _buildArticleCard(
+              context,
+              ref,
+              modules,
+              entry.article,
+              icon: Icons.history,
+            ),
+          const SizedBox(height: 12),
+        ],
+        if (favorites.isNotEmpty && modules != null) ...[
+          _LibrarySectionHeading(
+            title: 'Ulubione',
+            actionLabel: 'Pokaż wszystkie',
+            onTap: () => context.go('/wiedza?collection=favorites'),
+          ),
+          const SizedBox(height: 8),
+          for (final article in favorites)
+            _buildArticleCard(
+              context,
+              ref,
+              modules,
+              article,
+              icon: Icons.bookmark,
+            ),
+        ],
+        if ((recent.isEmpty && favorites.isEmpty) || modules == null) ...[
+          const _EmptyNote(
+            'Otwórz materiał lub zapisz go w ulubionych, aby wrócić do niego tutaj.',
+          ),
+          const SizedBox(height: 8),
+          TextButton.icon(
+            onPressed: () => context.go('/wiedza'),
+            icon: const Icon(Icons.menu_book_outlined),
+            label: const Text('Przeglądaj wiedzę'),
+          ),
+        ],
       ],
+    );
+  }
+
+  Widget _buildArticleCard(
+    BuildContext context,
+    WidgetRef ref,
+    Map<String, ModuleContent> modules,
+    ArticleReference article, {
+    required IconData icon,
+  }) {
+    final module = modules[article.moduleId];
+    if (module == null ||
+        article.stageIndex < 0 ||
+        article.stageIndex >= module.stages.length) {
+      return const SizedBox.shrink();
+    }
+    final stage = module.stages[article.stageIndex];
+    final scope = stage.weekRange != null
+        ? 'Ciąża • tygodnie ${stage.weekRange!.replaceAll('-', '–')}'
+        : 'Dziecko • ${stage.ageRange ?? 'zakres wieku niepodany'}';
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: _ForYouArticleCard(
+        title: stage.title,
+        moduleTitle: module.title,
+        scope: scope,
+        icon: icon,
+        onTap: () => _openArticle(context, ref, article),
+      ),
+    );
+  }
+
+  Future<void> _openArticle(
+    BuildContext context,
+    WidgetRef ref,
+    ArticleReference article,
+  ) async {
+    try {
+      await ref.read(contentLibraryProvider.notifier).recordOpened(article);
+    } catch (_) {
+      // Historia jest pomocnicza — lokalny materiał pozostaje dostępny.
+    }
+    if (!context.mounted) return;
+    context.push('/module/${article.moduleId}?stage=${article.stageIndex}');
+  }
+}
+
+class _LibrarySectionHeading extends StatelessWidget {
+  final String title;
+  final String actionLabel;
+  final VoidCallback onTap;
+
+  const _LibrarySectionHeading({
+    required this.title,
+    required this.actionLabel,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            title,
+            style: LullabayTypography.bodyMedium.copyWith(
+              color: LullabayColors.charcoal,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+        TextButton(onPressed: onTap, child: Text(actionLabel)),
+      ],
+    );
+  }
+}
+
+class _ForYouArticleCard extends StatelessWidget {
+  final String title;
+  final String moduleTitle;
+  final String scope;
+  final IconData icon;
+  final VoidCallback onTap;
+
+  const _ForYouArticleCard({
+    required this.title,
+    required this.moduleTitle,
+    required this.scope,
+    required this.icon,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: LullabayColors.cream,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            children: [
+              Icon(icon, color: LullabayColors.clay, size: 22),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      moduleTitle.toUpperCase(),
+                      style: LullabayTypography.labelSmall.copyWith(
+                        color: LullabayColors.clay,
+                        letterSpacing: 0.8,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      title,
+                      style: LullabayTypography.bodyMedium.copyWith(
+                        color: LullabayColors.charcoal,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      scope,
+                      style: LullabayTypography.labelSmall.copyWith(
+                        color: LullabayColors.leaf,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right, color: LullabayColors.clay),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

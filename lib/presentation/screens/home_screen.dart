@@ -76,7 +76,7 @@ class HomeScreen extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ));
   }
 }
 
@@ -171,6 +171,6 @@ class ModuleCard extends StatelessWidget {
           ],
         ),
       ),
-    ));
+    );
   }
 }

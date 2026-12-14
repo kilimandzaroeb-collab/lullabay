@@ -191,7 +191,7 @@ class ModuleScreen extends StatelessWidget {
           ),
         ],
       ),
-    );
+    ));
   }
 }
 
@@ -236,6 +236,6 @@ class _ContentSection extends StatelessWidget {
           ),
         ),
       ],
-    ));
+    );
   }
 }

@@ -1,0 +1,96 @@
+# Plan rozwoju — personalizacja i widgety adekwatne do użytkownika
+
+*Wizja dopisana przez użytkownika (14.12.2026). Budujemy stopniowo, etap po etapie, zgodnie z tym dokumentem.*
+
+## Zasada nadrzędna
+
+Aplikacja **nie pokazuje wszystkim tego samego**. Na początku użytkownik uzupełnia swoje dane i deklaruje potrzeby — na tej podstawie aplikacja przygotowuje **widgety z adekwatnymi materiałami**. Użytkownik może je w każdej chwili **zmienić / spersonalizować** — musi być dostępny **katalog do wyboru** (biblioteka modułów / widgetów).
+
+To, co jest adekwatne dla użytkownika, określane jest **wyłącznie w oparciu o podane materiały (książki)** — `ksiazki_szczegoly.md` (31 pozycji), `rekomendacje.md`. Żadnych treści z internetu.
+
+---
+
+## Etap 1 — Profil użytkownika (onboarding)
+
+Na starcie użytkownik podaje dane, na podstawie których aplikacja dobiera materiały:
+
+| Dane | Przykład | Do czego służy |
+|---|---|---|
+| Status | ciąża / dziecko do 1 r.ż. / planowanie | wybór ścieżki |
+| Data porodu (EDD) lub data urodzenia | 2027-03-15 | obliczanie tygodnia/dnia, etapu |
+| Wiek dziecka (jeśli po porodzie) | 4 miesiące | kamienie milowe, sen, żywienie |
+| Potrzeby / zainteresowania | sen, karmienie, poród, aktywność | dobór widgetów |
+| Parametry dziecka (opcjonalnie) | wzrost, waga po wizycie u ginekologa | nadpisanie wartości średnich |
+
+**Zasady:**
+- Profil zapisywany **lokalnie** (Isar) — offline-first, bez konta.
+- Profil można **edytować w każdej chwili** (ekran „Mój profil").
+- Katalog modułów/widgetów dostępny do wyboru — użytkownik włącza/wyłącza to, co go interesuje.
+
+## Etap 2 — Ekran główny spersonalizowany (przykład: kobieta w ciąży)
+
+Po wejściu na stronę główną widać **aktualny status płodu/dziecka** i widgety adekwatne do etapu:
+
+### 1) Status płodu/dziecka (widget główny)
+- Który **tydzień/dzień** ciąży (np. 24. tydzień, dzień 3)
+- **Przewidywany termin porodu** (EDD) + odliczanie dni
+- **Wzrost i waga** — parametry orientacyjne/średnie **lub** uzupełniane przez rodzica samodzielnie po wizycie u ginekologa
+- **Wielkość dziecka w porównaniu** z owocem/warzywem (np. „jak awokado") **lub coś bardziej oryginalnego**, co każdy łatwo zwizualizuje (np. porównanie do przedmiotów codziennego użytku, zwierząt, długości dłoni)
+
+### 2) Co dzieje się z ciałem kobiety
+- Opis aktualnych zmian fizjologicznych
+- Jak może się czuć (objawy typowe dla etapu)
+- Co może pomóc (ulga, pozycje, nawyki)
+
+### 3) Ciekawostki
+- Krótkie, zapadające w pamięć fakty adekwatne do tygodnia (np. rozwój zmysłów, odruchy)
+
+### 4) Wskazówki — co warto zrobić / kupić / przygotować
+- Lista działań na dany etap (wizyty, badania, zakupy, przygotowanie domu/torby do szpitala)
+
+Każdy widget ma **źródło** (książka z `books/`), np. *What to Expect When You're Expecting*, *Ciąża dla bystrzaków*, *A Book for Midwives*, *Pregnancy Fitness*.
+
+---
+
+## Etap 3 — Analogicznie dla dziecka po porodzie
+
+Gdy użytkownik zadeklaruje dziecko (data urodzenia), widgety zmieniają się na:
+- wiek dziecka (tygodnie/miesiące/dni), wzrost, waga (siatki centylowe — średnie lub dane rodzica)
+- kamienie milowe adekwatne do wieku (moduł Rozwój)
+- sen / żywienie adekwatne do wieku (moduły Sen, Żywienie)
+- ciekawostki i wskazówki z książek (Baby 411, Precious Little Sleep, Mayo Clinic…)
+
+## Etap 4 — Katalog do wyboru
+
+- Ekran „Katalog" — wszystkie moduły i widgety z opisami i źródłami.
+- Użytkownik włącza/wyłącza, zmienia kolejność — ekran główny układa się z wybranych elementów.
+- Zmiany zapisywane lokalnie, działają offline.
+
+---
+
+## Mapowanie na architekturę (propozycja techniczna)
+
+| Element planu | Realizacja |
+|---|---|
+| Profil użytkownika | model `UserProfile` (Isar) + ekran onboarding + ekran edycji profilu |
+| Obliczanie tygodnia/dnia, EDD | `domain/use_cases/` — czysta logika dat (testowalna) |
+| Wzrost/waga średnie | dane referencyjne w `assets/data/` (tabele tygodniowe) |
+| Wzrost/waga od rodzica | pola w `UserProfile`, nadpisują średnie |
+| Porównanie wielkości | tabela `size_comparison` w JSON (owoc/warzywo + alternatywa oryginalna) |
+| Widgety adekwatne | `presentation/widgets/` — widgety statusu, ciała, ciekawostek, wskazówek; dobór po etapie |
+| Treści z książek | rozbudowa `assets/data/module_*.json` o sekcje: `body_changes`, `curiosities`, `checklist` per etap |
+| Katalog do wyboru | ekran katalogu + zapis preferencji w profilu |
+| Nawigacja | rozbudowa `AppRouter` o `/onboarding`, `/profile`, `/catalog` |
+
+## Kolejność budowy (propozycja — do zatwierdzenia)
+
+1. **Profil + onboarding** (model, zapis lokalny, ekran startowy)
+2. **Widget statusu ciąży** na ekranie głównym (tydzień/dzień, EDD, wzrost/waga, porównanie wielkości)
+3. **Sekcje etapowe**: ciało kobiety → ciekawostki → wskazówki (treści z książek, per tydzień)
+4. **Katalog do wyboru** (włączanie/wyłączanie widgetów i modułów)
+5. **Wariant po porodzie** (wiek dziecka, kamienie milowe, sen, żywienie)
+6. Dopięcie nawigacji i notatek/PDF do nowych ekranów
+
+---
+
+*Status: plan dopisany przez użytkownika 14.12.2026 — oczekuje na zatwierdzenie kolejności budowy.*

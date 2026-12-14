@@ -17,7 +17,7 @@ import 'package:lullabay/presentation/widgets/stage_summary_card.dart';
 /// i dobierane na podstawie profilu (etap + zainteresowania).
 final recommendationsProvider =
     FutureProvider<List<Recommendation>>((ref) async {
-  final profile = ref.watch(userProfileProvider).valueOrNull;
+  final profile = ref.watch(userProfileProvider).asData?.value;
   if (profile == null) return [];
   final loader = ModuleJsonLoader();
   final modules = await loader.loadAll(mvpModules.map((m) => m.id).toList());

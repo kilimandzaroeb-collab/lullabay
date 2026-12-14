@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lullabay/lib/core/design/colors.dart';
+import 'package:lullabay/core/design/colors.dart';
 
 void main() {
   group('Dostępność — testy kontrastu i rozmiarów', () {

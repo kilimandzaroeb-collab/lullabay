@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lullabay/core/design/colors.dart';
 import 'package:lullabay/core/design/typography.dart';
 import 'package:lullabay/data/models/module_model.dart';
@@ -13,6 +14,17 @@ class HomeScreen extends StatelessWidget {
       label: 'Ekran główny aplikacji Lullabay — poradnik dla rodziców',
       child: Scaffold(
       backgroundColor: LullabayColors.sand,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.person_outline, color: LullabayColors.clay),
+            tooltip: 'Mój profil',
+            onPressed: () => context.push('/profile'),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),

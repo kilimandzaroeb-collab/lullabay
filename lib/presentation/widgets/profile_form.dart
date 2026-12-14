@@ -1,0 +1,445 @@
+import 'package:flutter/material.dart';
+
+import 'package:lullabay/core/design/colors.dart';
+import 'package:lullabay/core/design/typography.dart';
+import 'package:lullabay/data/models/user_profile.dart';
+
+/// Formularz profilu użytkownika — współdzielony przez ekran startowy
+/// (onboarding) i ekran edycji profilu.
+///
+/// Użytkownik deklaruje: status (ciąża / dziecko / planowanie), datę
+/// (termin porodu lub urodzenia), potrzeby oraz — opcjonalnie — wzrost
+/// i wagę dziecka po wizycie u ginekologa.
+class ProfileForm extends StatefulWidget {
+  /// Istniejący profil (edycja) — null przy pierwszym uzupełnieniu.
+  final UserProfile? initialProfile;
+
+  /// Etykieta przycisku zapisu.
+  final String submitLabel;
+
+  /// Wywoływane po poprawnym wypełnieniu formularza.
+  final Future<void> Function(UserProfile profile) onSave;
+
+  const ProfileForm({
+    super.key,
+    this.initialProfile,
+    required this.submitLabel,
+    required this.onSave,
+  });
+
+  @override
+  State<ProfileForm> createState() => _ProfileFormState();
+}
+
+class _ProfileFormState extends State<ProfileForm> {
+  late ProfileStatus _status;
+  DateTime? _dueDate;
+  DateTime? _birthDate;
+  late Set<String> _interests;
+  late TextEditingController _lengthController;
+  late TextEditingController _weightController;
+  bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final p = widget.initialProfile;
+    _status = p?.status ?? ProfileStatus.pregnancy;
+    _dueDate = p?.dueDate;
+    _birthDate = p?.birthDate;
+    _interests = (p?.interests ?? []).toSet();
+    _lengthController = TextEditingController(
+      text: p?.babyLengthCm != null ? p!.babyLengthCm!.toStringAsFixed(1) : '',
+    );
+    _weightController = TextEditingController(
+      text: p?.babyWeightG != null ? p!.babyWeightG!.toStringAsFixed(0) : '',
+    );
+  }
+
+  @override
+  void dispose() {
+    _lengthController.dispose();
+    _weightController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickDate({required bool isDueDate}) async {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final current = isDueDate ? _dueDate : _birthDate;
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: current ?? today,
+      firstDate: isDueDate
+          ? today
+          : today.subtract(const Duration(days: 730)),
+      lastDate: isDueDate
+          ? today.add(const Duration(days: 300))
+          : today,
+    );
+    if (picked != null) {
+      setState(() {
+        if (isDueDate) {
+          _dueDate = picked;
+        } else {
+          _birthDate = picked;
+        }
+      });
+    }
+  }
+
+  double? _parseDouble(String text) {
+    final normalized = text.trim().replaceAll(',', '.');
+    if (normalized.isEmpty) return null;
+    return double.tryParse(normalized);
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
+  Future<void> _submit() async {
+    if (_status == ProfileStatus.pregnancy && _dueDate == null) {
+      _showMessage('Wybierz przewidywany termin porodu, aby kontynuować.');
+      return;
+    }
+    if (_status == ProfileStatus.baby && _birthDate == null) {
+      _showMessage('Wybierz datę urodzenia dziecka, aby kontynuować.');
+      return;
+    }
+    setState(() => _saving = true);
+    final profile = UserProfile(
+      status: _status,
+      dueDate: _status == ProfileStatus.pregnancy ? _dueDate : null,
+      birthDate: _status == ProfileStatus.baby ? _birthDate : null,
+      interests: _interests.toList(),
+      babyLengthCm: _status == ProfileStatus.pregnancy
+          ? _parseDouble(_lengthController.text)
+          : null,
+      babyWeightG: _status == ProfileStatus.pregnancy
+          ? _parseDouble(_weightController.text)
+          : null,
+      updatedAt: DateTime.now(),
+    );
+    await widget.onSave(profile);
+    if (mounted) setState(() => _saving = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // --- Status ---
+        Text(
+          'Na jakim etapie jesteś?',
+          style: LullabayTypography.displayLarge.copyWith(
+            fontSize: 20,
+            color: LullabayColors.charcoal,
+          ),
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            _StatusCard(
+              icon: Icons.pregnant_woman,
+              label: 'Ciąża',
+              selected: _status == ProfileStatus.pregnancy,
+              onTap: () => setState(() => _status = ProfileStatus.pregnancy),
+            ),
+            const SizedBox(width: 12),
+            _StatusCard(
+              icon: Icons.baby_changing_station,
+              label: 'Dziecko',
+              selected: _status == ProfileStatus.baby,
+              onTap: () => setState(() => _status = ProfileStatus.baby),
+            ),
+            const SizedBox(width: 12),
+            _StatusCard(
+              icon: Icons.favorite_border,
+              label: 'Planowanie',
+              selected: _status == ProfileStatus.planning,
+              onTap: () => setState(() => _status = ProfileStatus.planning),
+            ),
+          ],
+        ),
+        const SizedBox(height: 28),
+
+        // --- Data ---
+        if (_status == ProfileStatus.pregnancy) ...[
+          _DateField(
+            label: 'Przewidywany termin porodu (EDD)',
+            value: _dueDate,
+            onTap: () => _pickDate(isDueDate: true),
+          ),
+          const SizedBox(height: 24),
+          Text(
+            'Wzrost i waga dziecka (opcjonalnie)',
+            style: LullabayTypography.displayLarge.copyWith(
+              fontSize: 18,
+              color: LullabayColors.charcoal,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Po wizycie u ginekologa — nadpiszą wartości średnie.',
+            style: LullabayTypography.labelSmall.copyWith(
+              color: LullabayColors.charcoal.withOpacity(0.6),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _lengthController,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  decoration: InputDecoration(
+                    labelText: 'Wzrost (cm)',
+                    filled: true,
+                    fillColor: LullabayColors.cream,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: BorderSide(
+                        color: LullabayColors.clay.withOpacity(0.3),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: TextField(
+                  controller: _weightController,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(
+                    labelText: 'Waga (g)',
+                    filled: true,
+                    fillColor: LullabayColors.cream,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: BorderSide(
+                        color: LullabayColors.clay.withOpacity(0.3),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 28),
+        ],
+        if (_status == ProfileStatus.baby) ...[
+          _DateField(
+            label: 'Data urodzenia dziecka',
+            value: _birthDate,
+            onTap: () => _pickDate(isDueDate: false),
+          ),
+          const SizedBox(height: 28),
+        ],
+
+        // --- Zainteresowania ---
+        Text(
+          'Co Cię interesuje?',
+          style: LullabayTypography.displayLarge.copyWith(
+            fontSize: 20,
+            color: LullabayColors.charcoal,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          'Na tej podstawie dobierzemy materiały z literatury.',
+          style: LullabayTypography.labelSmall.copyWith(
+            color: LullabayColors.charcoal.withOpacity(0.6),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: availableInterests.map((interest) {
+            final selected = _interests.contains(interest);
+            return ChoiceChip(
+              label: Text(interest),
+              selected: selected,
+              onSelected: (value) => setState(() {
+                if (value) {
+                  _interests.add(interest);
+                } else {
+                  _interests.remove(interest);
+                }
+              }),
+              selectedColor: LullabayColors.sage.withOpacity(0.5),
+              backgroundColor: LullabayColors.cream,
+              labelStyle: LullabayTypography.labelSmall.copyWith(
+                color: selected
+                    ? LullabayColors.leaf
+                    : LullabayColors.charcoal.withOpacity(0.7),
+              ),
+              side: BorderSide(
+                color: selected
+                    ? LullabayColors.leaf
+                    : LullabayColors.clay.withOpacity(0.3),
+              ),
+            );
+          }).toList(),
+        ),
+        const SizedBox(height: 36),
+
+        // --- Zapis ---
+        SizedBox(
+          width: double.infinity,
+          child: ElevatedButton(
+            onPressed: _saving ? null : _submit,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: LullabayColors.clay,
+              foregroundColor: LullabayColors.cream,
+              padding: const EdgeInsets.symmetric(vertical: 18),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+            ),
+            child: _saving
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: LullabayColors.cream,
+                    ),
+                  )
+                : Text(widget.submitLabel),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Karta wyboru statusu (ciąża / dziecko / planowanie).
+class _StatusCard extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _StatusCard({
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 8),
+          decoration: BoxDecoration(
+            color: selected
+                ? LullabayColors.sage.withOpacity(0.35)
+                : LullabayColors.cream,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: selected
+                  ? LullabayColors.leaf
+                  : LullabayColors.clay.withOpacity(0.25),
+              width: selected ? 2 : 1,
+            ),
+          ),
+          child: Column(
+            children: [
+              Icon(
+                icon,
+                size: 32,
+                color: selected ? LullabayColors.leaf : LullabayColors.clay,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                label,
+                style: LullabayTypography.labelSmall.copyWith(
+                  color: selected
+                      ? LullabayColors.leaf
+                      : LullabayColors.charcoal.withOpacity(0.7),
+                  fontWeight: FontWeight.w600,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Pole wyboru daty (termin porodu / data urodzenia).
+class _DateField extends StatelessWidget {
+  final String label;
+  final DateTime? value;
+  final VoidCallback onTap;
+
+  const _DateField({
+    required this.label,
+    required this.value,
+    required this.onTap,
+  });
+
+  String _format(DateTime d) =>
+      '${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${d.year}';
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+        decoration: BoxDecoration(
+          color: LullabayColors.cream,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: LullabayColors.clay.withOpacity(0.25)),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.event, color: LullabayColors.clay),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    style: LullabayTypography.labelSmall.copyWith(
+                      color: LullabayColors.charcoal.withOpacity(0.6),
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    value != null ? _format(value!) : 'Wybierz datę',
+                    style: value != null
+                        ? LullabayTypography.bodyMedium.copyWith(
+                            color: LullabayColors.charcoal,
+                            fontWeight: FontWeight.w600,
+                          )
+                        : LullabayTypography.labelSmall.copyWith(
+                            color: LullabayColors.charcoal.withOpacity(0.5),
+                          ),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.arrow_drop_down, color: LullabayColors.clay),
+          ],
+        ),
+      ),
+    );
+  }
+}

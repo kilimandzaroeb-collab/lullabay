@@ -10,9 +10,18 @@ To, co jest adekwatne dla użytkownika, określane jest **wyłącznie w oparciu 
 
 ---
 
-## Etap 1 — Profil użytkownika (onboarding)
+## Etap 1 — Profil użytkownika (onboarding) ✅ ZREALIZOWANY (14.12.2026)
 
 Na starcie użytkownik podaje dane, na podstawie których aplikacja dobiera materiały:
+
+**Zrealizowano:**
+- Model `UserProfile` (`lib/data/models/user_profile.dart`) — status, data porodu/urodzenia, potrzeby, opcjonalny wzrost/waga
+- Zapis lokalny: `shared_preferences` (JSON) — `UserProfileRepository` (Isar zostaje dla treści; wymaga build_runner)
+- Kalkulator dat: `PregnancyCalculator` (`lib/domain/use_cases/pregnancy_calculator.dart`) — tydzień/dzień ciąży, EDD, wiek dziecka + testy jednostkowe
+- Ekran startowy `OnboardingScreen` (`/onboarding`) — formularz: status, data, potrzeby, opcjonalne pomiary
+- Ekran edycji `ProfileScreen` (`/profile`) — zmiana danych w każdej chwili + usuwanie profilu
+- Routing: bez profilu → onboarding; przycisk profilu na ekranie głównym
+- Testy: `test/unit/pregnancy_calculator_test.dart`, `test/unit/user_profile_test.dart`
 
 | Dane | Przykład | Do czego służy |
 |---|---|---|

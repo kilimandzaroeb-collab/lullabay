@@ -1,0 +1,52 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lullabay/data/models/user_profile.dart';
+
+void main() {
+  group('UserProfile JSON', () {
+    test('roundtrip: toJson → fromJson zachowuje dane', () {
+      final profile = UserProfile(
+        status: ProfileStatus.pregnancy,
+        dueDate: DateTime(2027, 3, 15),
+        interests: const ['Sen dziecka', 'Żywienie'],
+        babyLengthCm: 32.5,
+        babyWeightG: 1800,
+        updatedAt: DateTime(2026, 12, 14, 10, 30),
+      );
+
+      final restored = UserProfile.fromJson(profile.toJson());
+
+      expect(restored.status, ProfileStatus.pregnancy);
+      expect(restored.dueDate, DateTime(2027, 3, 15));
+      expect(restored.birthDate, isNull);
+      expect(restored.interests, ['Sen dziecka', 'Żywienie']);
+      expect(restored.babyLengthCm, 32.5);
+      expect(restored.babyWeightG, 1800);
+      expect(restored.updatedAt, DateTime(2026, 12, 14, 10, 30));
+    });
+
+    test('nieznany status w JSON → pregnancy (domyślny)', () {
+      final profile = UserProfile.fromJson({
+        'status': 'coś-nieznanego',
+        'updatedAt': '2026-12-14T10:00:00.000',
+      });
+
+      expect(profile.status, ProfileStatus.pregnancy);
+      expect(profile.interests, isEmpty);
+    });
+
+    test('statusy baby i planning odtwarzane poprawnie', () {
+      expect(
+        profileStatusFromValue('baby'),
+        ProfileStatus.baby,
+      );
+      expect(
+        profileStatusFromValue('planning'),
+        ProfileStatus.planning,
+      );
+      expect(
+        profileStatusFromValue(null),
+        ProfileStatus.pregnancy,
+      );
+    });
+  });
+}

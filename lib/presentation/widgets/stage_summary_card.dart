@@ -1,0 +1,130 @@
+import 'package:flutter/material.dart';
+
+import 'package:lullabay/core/design/colors.dart';
+import 'package:lullabay/core/design/typography.dart';
+import 'package:lullabay/data/models/user_profile.dart';
+import 'package:lullabay/domain/use_cases/pregnancy_calculator.dart';
+
+/// Karta etapu — aktualny status płodu/dziecka na podstawie profilu.
+///
+/// Współdzielona przez dashboard („Dla mnie") i widok „Etap".
+/// Pokazuje: tydzień/dzień ciąży lub wiek dziecka, termin porodu / datę
+/// urodzenia oraz pasek postępu etapu.
+class StageSummaryCard extends StatelessWidget {
+  final UserProfile? profile;
+
+  /// Wywoływane po dotknięciu karty (np. przejście do widoku etapu).
+  final VoidCallback? onTap;
+
+  const StageSummaryCard({super.key, required this.profile, this.onTap});
+
+  static String formatDate(DateTime d) =>
+      '${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${d.year}';
+
+  @override
+  Widget build(BuildContext context) {
+    final String big;
+    final String sub;
+    final double progress;
+
+    if (profile?.status == ProfileStatus.pregnancy &&
+        profile!.dueDate != null) {
+      final info = PregnancyCalculator.fromDueDate(profile!.dueDate!);
+      big = info.weekDayLabel;
+      sub = info.overdue
+          ? 'Termin porodu: ${formatDate(info.dueDate)} • po terminie'
+          : 'Termin porodu: ${formatDate(info.dueDate)} • za ${info.daysUntilDue} dni';
+      progress = (info.week / 40).clamp(0.0, 1.0);
+    } else if (profile?.status == ProfileStatus.baby &&
+        profile!.birthDate != null) {
+      final age = PregnancyCalculator.fromBirthDate(profile!.birthDate!);
+      big = age.label;
+      sub = 'Urodzone: ${formatDate(profile!.birthDate!)}';
+      progress = (age.months / 12).clamp(0.0, 1.0);
+    } else {
+      big = 'Planowanie';
+      sub = 'Przygotowania do dziecka';
+      progress = 0.0;
+    }
+
+    final card = Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: LullabayColors.cream,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: LullabayColors.clay.withOpacity(0.08),
+            blurRadius: 24,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Twój etap',
+            style: LullabayTypography.labelSmall.copyWith(
+              color: LullabayColors.clay,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 1.2,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            big,
+            style: LullabayTypography.displayLarge.copyWith(
+              fontSize: 28,
+              color: LullabayColors.charcoal,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            sub,
+            style: LullabayTypography.bodyMedium.copyWith(
+              color: LullabayColors.charcoal.withOpacity(0.7),
+            ),
+          ),
+          const SizedBox(height: 16),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: LinearProgressIndicator(
+              value: progress,
+              minHeight: 8,
+              backgroundColor: LullabayColors.sage.withOpacity(0.3),
+              valueColor: const AlwaysStoppedAnimation(LullabayColors.leaf),
+            ),
+          ),
+          if (onTap != null) ...[
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Text(
+                  'Zobacz pełny widok etapu',
+                  style: LullabayTypography.labelSmall.copyWith(
+                    color: LullabayColors.leaf,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(width: 4),
+                const Icon(
+                  Icons.arrow_forward,
+                  size: 16,
+                  color: LullabayColors.leaf,
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+
+    if (onTap == null) return card;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(24),
+      child: card,
+    );
+  }
+}

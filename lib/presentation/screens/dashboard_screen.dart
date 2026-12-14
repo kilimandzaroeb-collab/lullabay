@@ -1,0 +1,448 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:lullabay/core/animations/lullabay_animations.dart';
+import 'package:lullabay/core/design/colors.dart';
+import 'package:lullabay/core/design/typography.dart';
+import 'package:lullabay/core/providers/profile_providers.dart';
+import 'package:lullabay/data/models/module_model.dart';
+import 'package:lullabay/data/models/user_profile.dart';
+import 'package:lullabay/data/sources/module_json_loader.dart';
+import 'package:lullabay/domain/use_cases/pregnancy_calculator.dart';
+import 'package:lullabay/domain/use_cases/recommendation_service.dart';
+import 'package:lullabay/presentation/widgets/stage_summary_card.dart';
+
+/// Rekomendacje „Najważniejsze teraz" — ładowane z JSON-ów modułów
+/// i dobierane na podstawie profilu (etap + zainteresowania).
+final recommendationsProvider =
+    FutureProvider<List<Recommendation>>((ref) async {
+  final profile = ref.watch(userProfileProvider).valueOrNull;
+  if (profile == null) return [];
+  final loader = ModuleJsonLoader();
+  final modules = await loader.loadAll(mvpModules.map((m) => m.id).toList());
+  return RecommendationService.forProfile(profile, modules);
+});
+
+/// Dashboard „Dla mnie" — osobiste centrum aplikacji (plan, sekcja 5).
+///
+/// Kolejność treści wg planu: nagłówek kontekstowy → karta etapu →
+/// najważniejsze teraz → najbliższe wydarzenie → skróty → dla Ciebie.
+class DashboardScreen extends ConsumerWidget {
+  const DashboardScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final profileAsync = ref.watch(userProfileProvider);
+    return Scaffold(
+      backgroundColor: LullabayColors.sand,
+      body: SafeArea(
+        child: profileAsync.when(
+          data: (profile) => _DashboardContent(profile: profile),
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (e, _) => const Center(
+            child: Text('Nie udało się wczytać profilu.'),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DashboardContent extends ConsumerWidget {
+  final UserProfile? profile;
+
+  const _DashboardContent({required this.profile});
+
+  String _greeting() {
+    final hour = DateTime.now().hour;
+    return hour >= 18 ? 'Dobry wieczór' : 'Dzień dobry';
+  }
+
+  String _stageSubtitle() {
+    final p = profile;
+    if (p == null) return '';
+    switch (p.status) {
+      case ProfileStatus.pregnancy:
+        if (p.dueDate != null) {
+          final info = PregnancyCalculator.fromDueDate(p.dueDate!);
+          return '${info.week}. tydzień ciąży';
+        }
+        return 'Ciąża';
+      case ProfileStatus.baby:
+        if (p.birthDate != null) {
+          final age = PregnancyCalculator.fromBirthDate(p.birthDate!);
+          return '${age.label} życia dziecka';
+        }
+        return 'Dziecko';
+      case ProfileStatus.planning:
+        return 'Przygotowania do dziecka';
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // 1) Nagłówek kontekstowy
+          LullabayAnimations.fadeSlideUp(
+            child: Text(
+              _greeting(),
+              style: LullabayTypography.displayLarge.copyWith(
+                color: LullabayColors.clay,
+              ),
+            ),
+          ),
+          const SizedBox(height: 4),
+          LullabayAnimations.fadeSlideUp(
+            duration: const Duration(milliseconds: 800),
+            child: Text(
+              _stageSubtitle(),
+              style: LullabayTypography.bodyMedium.copyWith(
+                color: LullabayColors.charcoal.withOpacity(0.7),
+              ),
+            ),
+          ),
+          const SizedBox(height: 28),
+
+          // 2) Karta etapu
+          LullabayAnimations.fadeSlideUp(
+            duration: const Duration(milliseconds: 900),
+            child: StageSummaryCard(
+              profile: profile,
+              onTap: () => context.go('/etap'),
+            ),
+          ),
+          const SizedBox(height: 32),
+
+          // 3) Najważniejsze teraz
+          _RecommendationsSection(),
+          const SizedBox(height: 32),
+
+          // 4) Najbliższe wydarzenie
+          _NextEventSection(),
+          const SizedBox(height: 32),
+
+          // 5) Skróty
+          _ShortcutsSection(),
+          const SizedBox(height: 32),
+
+          // 6) Dla Ciebie
+          _ForYouSection(profile: profile),
+          const SizedBox(height: 24),
+        ],
+      ),
+    );
+  }
+}
+
+/// Nagłówek sekcji dashboardu.
+class _SectionTitle extends StatelessWidget {
+  final String title;
+  const _SectionTitle(this.title);
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      title,
+      style: LullabayTypography.displayLarge.copyWith(
+        fontSize: 20,
+        color: LullabayColors.leaf,
+      ),
+    );
+  }
+}
+
+/// Delikatna notatka stanu pustego (plan, sekcja 17).
+class _EmptyNote extends StatelessWidget {
+  final String text;
+  const _EmptyNote(this.text);
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text,
+      style: LullabayTypography.labelSmall.copyWith(
+        color: LullabayColors.charcoal.withOpacity(0.6),
+        fontStyle: FontStyle.italic,
+      ),
+    );
+  }
+}
+
+/// Sekcja „Najważniejsze teraz" — rekomendacje z książek.
+class _RecommendationsSection extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final recsAsync = ref.watch(recommendationsProvider);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const _SectionTitle('Najważniejsze teraz'),
+        const SizedBox(height: 12),
+        recsAsync.when(
+          data: (recs) {
+            if (recs.isEmpty) {
+              return const _EmptyNote(
+                'Brak rekomendacji dla Twojego etapu.',
+              );
+            }
+            return Column(
+              children: recs
+                  .map((rec) => _RecommendationCard(rec: rec))
+                  .toList(),
+            );
+          },
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (e, _) => const _EmptyNote(
+            'Nie udało się wczytać rekomendacji.',
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _RecommendationCard extends StatelessWidget {
+  final Recommendation rec;
+  const _RecommendationCard({required this.rec});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: InkWell(
+        onTap: () => context.push('/module/${rec.moduleId}'),
+        borderRadius: BorderRadius.circular(20),
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: LullabayColors.cream,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: LullabayColors.sage.withOpacity(0.5),
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(
+                    Icons.lightbulb_outline,
+                    color: LullabayColors.clay,
+                    size: 20,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      rec.text,
+                      style: LullabayTypography.bodyMedium.copyWith(
+                        color: LullabayColors.charcoal,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Źródło: ${rec.source}',
+                style: LullabayTypography.labelSmall.copyWith(
+                  color: LullabayColors.clay.withOpacity(0.8),
+                ),
+              ),
+              Text(
+                rec.reason,
+                style: LullabayTypography.labelSmall.copyWith(
+                  color: LullabayColors.leaf.withOpacity(0.9),
+                  fontStyle: FontStyle.italic,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Sekcja „Najbliższe wydarzenie" — stan pusty do czasu kalendarza.
+class _NextEventSection extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const _SectionTitle('Najbliższe wydarzenie'),
+        const SizedBox(height: 12),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            color: LullabayColors.cream,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Column(
+            children: [
+              const Icon(
+                Icons.calendar_today_outlined,
+                color: LullabayColors.clay,
+                size: 32,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Nie masz jeszcze wydarzeń',
+                style: LullabayTypography.bodyMedium.copyWith(
+                  color: LullabayColors.charcoal,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Dodaj pierwsze przypomnienie, np. wizytę u lekarza.',
+                style: LullabayTypography.labelSmall.copyWith(
+                  color: LullabayColors.charcoal.withOpacity(0.6),
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton(
+                onPressed: () => context.go('/kalendarz'),
+                style: OutlinedButton.styleFrom(
+                  side: const BorderSide(color: LullabayColors.clay),
+                  foregroundColor: LullabayColors.clay,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+                child: const Text('Dodaj wydarzenie'),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Sekcja „Skróty" (plan, sekcja 5.1 pkt 5).
+class _ShortcutsSection extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const _SectionTitle('Skróty'),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            _ShortcutCard(
+              icon: Icons.help_outline,
+              label: 'Zapytaj',
+              onTap: () => context.go('/wiedza'),
+            ),
+            const SizedBox(width: 12),
+            _ShortcutCard(
+              icon: Icons.search,
+              label: 'Wyszukaj wiedzę',
+              onTap: () => context.go('/wiedza'),
+            ),
+            const SizedBox(width: 12),
+            _ShortcutCard(
+              icon: Icons.notifications_outlined,
+              label: 'Dodaj przypomnienie',
+              onTap: () => context.go('/kalendarz'),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _ShortcutCard extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  const _ShortcutCard({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 8),
+          decoration: BoxDecoration(
+            color: LullabayColors.cream,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Column(
+            children: [
+              Icon(icon, size: 28, color: LullabayColors.clay),
+              const SizedBox(height: 8),
+              Text(
+                label,
+                style: LullabayTypography.labelSmall.copyWith(
+                  color: LullabayColors.charcoal.withOpacity(0.8),
+                  fontWeight: FontWeight.w600,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Sekcja „Dla Ciebie" — wybrane tematy + stan pusty ulubionych.
+class _ForYouSection extends StatelessWidget {
+  final UserProfile? profile;
+  const _ForYouSection({required this.profile});
+
+  @override
+  Widget build(BuildContext context) {
+    final interests = profile?.interests ?? [];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const _SectionTitle('Dla Ciebie'),
+        const SizedBox(height: 12),
+        if (interests.isNotEmpty) ...[
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: interests
+                .map((interest) => Chip(
+                      label: Text(interest),
+                      backgroundColor: LullabayColors.sage.withOpacity(0.3),
+                      side: BorderSide.none,
+                      labelStyle: LullabayTypography.labelSmall.copyWith(
+                        color: LullabayColors.leaf,
+                      ),
+                    ))
+                .toList(),
+          ),
+          const SizedBox(height: 12),
+        ],
+        const _EmptyNote(
+          'Zapisane materiały i ulubione pojawią się tutaj.',
+        ),
+      ],
+    );
+  }
+}

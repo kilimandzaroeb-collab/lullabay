@@ -1,5 +1,7 @@
 # Plan działania — Roadmap i struktura projektu
 
+> **Uwaga (14.12.2026):** nadrzędnym dokumentem produktowym jest **`docs/PLAN.md`** (plan aplikacji dla przyszłych rodziców i rodziców małych dzieci — 20 sekcji: nawigacja, dashboard, katalog, kalendarz, prywatność, MVP). Ten plik zawiera roadmapę techniczną i strukturę repozytorium; `docs/05_personalizacja.md` — notatki implementacyjne personalizacji.
+
 ## Etapy (do zatwierdzenia przez użytkownika)
 
 ### Faza 0 — Przygotowanie (tydzień 1–2)

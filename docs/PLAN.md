@@ -1,0 +1,379 @@
+# Plan aplikacji dla przyszłych rodziców i rodziców małych dzieci
+
+## 1. Cel produktu
+
+Aplikacja ma być osobistym, wiarygodnym przewodnikiem od przygotowań do starań o dziecko, przez ciążę i pierwszy rok życia dziecka, z możliwością rozwoju o kolejne lata. Łączy cztery role:
+
+- **przewodnika po etapie** — podpowiada, co może być teraz przydatne;
+- **biblioteki wiedzy** — udostępnia pełny katalog sprawdzonych treści;
+- **organizera** — pomaga pamiętać o wydarzeniach, wizytach i własnych zadaniach;
+- **asystenta informacyjnego** — pomaga znaleźć odpowiedź i prowadzi do źródeł.
+
+Aplikacja wspiera użytkownika, ale nie zastępuje lekarza, położnej ani innego specjalisty. Nie stawia diagnoz, nie interpretuje objawów jako rozpoznania i nie obiecuje, że rozwój każdego dziecka będzie przebiegał identycznie.
+
+## 2. Założenia projektowe
+
+1. **Najpierw najważniejsze.** Użytkownik szybko widzi, co może być dla niego przydatne, bez konieczności przeglądania całej biblioteki.
+2. **Pełny katalog pozostaje dostępny.** Personalizacja jest pomocą, a nie ograniczeniem.
+3. **Spokojny, wspierający ton.** Bez straszenia, zawstydzania, oceniania i presji, że istnieje tylko jeden właściwy sposób rodzicielstwa.
+4. **Wiarygodność jest widoczna.** Treści pokazują źródła, datę weryfikacji i zakres zastosowania.
+5. **Proste działanie.** Najczęstsze zadania da się wykonać w kilku intuicyjnych krokach.
+6. **Prywatność od początku.** Zbieramy tylko dane potrzebne do wybranych funkcji; ustawienia są zrozumiałe i łatwo dostępne.
+7. **Dostępność i inkluzywność.** Projekt uwzględnia różnych opiekunów, różne potrzeby i różne modele rodziny.
+
+## 3. Główna nawigacja
+
+Dolna nawigacja zawiera pięć głównych pozycji:
+
+1. **Dla mnie** — dashboard dopasowany do użytkownika.
+2. **Etap** — widok planowania, ciąży albo wieku dziecka.
+3. **Wiedza** — wyszukiwarka i pełny katalog.
+4. **Kalendarz** — wydarzenia i przypomnienia.
+5. **Profil** — ustawienia, zainteresowania, rodzina i prywatność.
+
+Ważna funkcja, np. „Zapytaj”, może być dostępna jako wyraźny przycisk na dashboardzie i w katalogu, zamiast tworzyć dodatkową pozycję w dolnym menu.
+
+## 4. Jak użytkownik zaczyna korzystać z aplikacji
+
+### 4.1. Onboarding
+
+Onboarding powinien być krótki, podzielony na ekrany i możliwy do pominięcia tam, gdzie dane nie są niezbędne.
+
+**Ekran 1 — Powitanie**
+- Krótkie wyjaśnienie, w czym pomaga aplikacja.
+- Główne wezwanie: „Dopasuj aplikację do siebie”.
+- Opcja przejścia dalej bez zakładania konta, jeśli wybrany model produktu pozwoli na lokalny profil.
+
+**Ekran 2 — Twoja sytuacja**
+- Planuję dziecko.
+- Jestem w ciąży.
+- Jestem rodzicem lub opiekunem.
+- Wspieram osobę w ciąży.
+- Chcę zdobyć wiedzę ogólną.
+- Możliwość zaznaczenia więcej niż jednej odpowiedzi.
+
+**Ekran 3 — Etap**
+- Dla planowania: opcjonalne informacje o przygotowaniach.
+- Dla ciąży: tydzień ciąży lub przewidywany termin porodu.
+- Dla rodzica: data urodzenia dziecka; możliwość dodania kolejnego dziecka później.
+- Jasna informacja, po co prosimy o dane i jak można je zmienić.
+
+**Ekran 4 — Zainteresowania**
+Użytkownik wybiera tematy, np. zdrowie, badania, emocje, poród, karmienie, sen, pielęgnacja, rozwój, bezpieczeństwo i organizacja życia rodzinnego.
+
+**Ekran 5 — Gotowe**
+Krótki podgląd przygotowanego dashboardu oraz możliwość późniejszej personalizacji.
+
+Nie należy prosić o dostęp do powiadomień od razu przy pierwszym uruchomieniu. Najpierw aplikacja powinna pokazać wartość przypomnień, a zgodę zaproponować w kontekście, np. przy dodawaniu pierwszego wydarzenia.
+
+### 4.2. Zmiana sytuacji użytkownika
+
+Etap, termin, zainteresowania i role można zmienić w profilu. Jeśli zmiana wpływa na dashboard, aplikacja wyjaśnia, co się zmieni. Stare artykuły, ulubione i wpisy użytkownika pozostają dostępne.
+
+## 5. Jak działa dashboard „Dla mnie”
+
+Dashboard jest ekranem startowym i osobistym centrum aplikacji. Ma pomagać, a nie konkurować o uwagę.
+
+### 5.1. Kolejność treści
+
+1. **Nagłówek kontekstowy** — np. „Dzień dobry” oraz informacja o wybranym etapie, bez nadmiernie poufałego tonu.
+2. **Karta etapu** — tydzień ciąży lub wiek dziecka; krótkie objaśnienie i wejście do pełnego widoku etapu.
+3. **Najważniejsze teraz** — maksymalnie kilka rekomendacji, dopasowanych do etapu i zainteresowań.
+4. **Najbliższe wydarzenie** — termin z kalendarza lub zachęta do dodania pierwszego wydarzenia.
+5. **Skróty** — np. „Zapytaj”, „Wyszukaj wiedzę”, „Dodaj przypomnienie”.
+6. **Dla Ciebie** — zapisane materiały, kontynuacja czytania i wybrane tematy.
+
+### 5.2. Personalizacja
+
+- Użytkownik może ukryć, przestawić lub dodać sekcje.
+- Może wybrać, czy chce widzieć rekomendacje, czy głównie własne skróty.
+- Aplikacja nie powinna sugerować artykułu jako pilnego bez jasnego powodu.
+- Każda rekomendacja prowadzi do pełnej treści i wskazuje, dlaczego została pokazana, np. „na podstawie wybranego etapu”.
+- Użytkownik ma zawsze dostęp do całej biblioteki.
+
+## 6. Widok „Etap”
+
+Widok etapu porządkuje wiedzę w czasie, ale nie przedstawia jej jako obowiązkowego harmonogramu.
+
+### Planowanie
+Sekcje przygotowania, zdrowia, rozmów ze specjalistą, dobrostanu, relacji i organizacji. Można dodać checklistę własnych przygotowań.
+
+### Ciąża
+Widok tygodnia lub miesiąca z krótkim podsumowaniem, tematami do poznania, informacjami o typowych obszarach opieki oraz materiałami dla partnera/partnerki. Aplikacja zaznacza, że doświadczenia i zalecenia są indywidualne.
+
+### Dziecko
+Widok wieku dziecka i tematy podzielone na obszary, np. sen, karmienie, pielęgnacja, bezpieczeństwo, rozwój i dobrostan opiekuna. Informacje rozwojowe są orientacyjne, a nie przedstawiane jako test, który dziecko musi zaliczyć.
+
+### Poruszanie się po czasie
+Użytkownik może wrócić do wcześniejszych etapów lub podejrzeć kolejne. Przyszłe treści mogą być oznaczone jako „do odkrycia później”, ale nie blokują dostępu.
+
+## 7. Katalog „Wiedza”
+
+### 7.1. Struktura
+
+Katalog ma kategorie i podkategorie, m.in.:
+
+- planowanie rodziny;
+- ciąża;
+- badania i zdrowie;
+- poród i połóg;
+- karmienie;
+- sen i odpoczynek;
+- pielęgnacja;
+- rozwój dziecka;
+- bezpieczeństwo;
+- emocje i relacje;
+- organizacja i formalności.
+
+### 7.2. Wyszukiwanie
+
+- Duże, łatwo zauważalne pole wyszukiwania.
+- Wyniki podczas wpisywania lub po zatwierdzeniu zapytania.
+- Filtry: etap, kategoria, typ materiału i czas czytania.
+- Czytelny komunikat, gdy nie ma wyników, wraz z propozycją innych haseł lub kategorii.
+- Wyszukiwanie powinno rozumieć potoczne sformułowania i kierować do zatwierdzonych materiałów.
+
+### 7.3. Karta artykułu
+
+Karta w katalogu pokazuje:
+- tytuł;
+- krótkie streszczenie;
+- kategorię lub etap;
+- orientacyjny czas czytania;
+- oznaczenie typu treści, np. artykuł, lista, słownik;
+- możliwość zapisania do ulubionych.
+
+### 7.4. Widok artykułu
+
+Każdy artykuł ma powtarzalny układ:
+
+1. Tytuł i krótkie wprowadzenie.
+2. Najważniejsza odpowiedź lub podsumowanie na początku.
+3. Spis treści przy dłuższych materiałach.
+4. Krótkie sekcje z czytelnymi nagłówkami.
+5. Lista praktycznych wniosków, jeśli pasuje do tematu.
+6. Wyróżniona sekcja „Kiedy skontaktować się ze specjalistą”, gdy jest potrzebna.
+7. Źródła, autor lub recenzent i data ostatniej weryfikacji.
+8. Powiązane artykuły, zapisanie do ulubionych i udostępnienie.
+
+Źródła powinny być dostępne po rozwinięciu lub w osobnej sekcji, ale nie mogą być ukryte w sposób utrudniający weryfikację.
+
+## 8. „Zapytaj” — asystent informacyjny
+
+### 8.1. Przepływ
+
+1. Użytkownik wpisuje pytanie lub wybiera proponowany temat.
+2. Aplikacja prezentuje odpowiedź zwięźle, a następnie opcję rozwinięcia.
+3. Przy odpowiedzi wyświetlane są linki do materiałów, na których się opiera.
+4. Użytkownik może przejść do artykułu, zadać kolejne pytanie albo zapisać odpowiedź.
+
+### 8.2. Zasady odpowiedzi
+
+- Asystent odpowiada na podstawie zatwierdzonej bazy treści.
+- Nie udaje pewności, jeśli źródła nie pozwalają na jednoznaczną odpowiedź.
+- Nie diagnozuje, nie przepisuje leczenia i nie interpretuje indywidualnych objawów jako rozpoznania.
+- W sytuacji potencjalnego zagrożenia kieruje do odpowiedniej pilnej pomocy zamiast prowadzić długą rozmowę.
+- Jasno oddziela wiedzę ogólną od indywidualnych zaleceń medycznych.
+
+Jeśli nie ma jeszcze sprawdzonego asystenta, pierwsza wersja może udostępnić wyszukiwanie pytań w katalogu i ręcznie przygotowane odpowiedzi na najczęstsze pytania. Lepiej uruchomić prostszą, wiarygodną wersję niż niezweryfikowaną funkcję generującą porady.
+
+## 9. Kalendarz i przypomnienia
+
+### 9.1. Dodawanie wydarzenia
+
+Użytkownik wybiera „Dodaj wydarzenie”, a następnie:
+- nazwę;
+- datę i godzinę;
+- opcjonalne miejsce lub notatkę;
+- przypomnienie i jego wyprzedzenie;
+- opcjonalne powtarzanie.
+
+Wydarzenia mogą być własne albo sugerowane przez aplikację. Te dwa typy muszą być wizualnie rozróżnialne.
+
+### 9.2. Widoki kalendarza
+
+- Lista najbliższych wydarzeń jako domyślny, czytelny widok.
+- Widok miesiąca jako alternatywa.
+- Filtry według rodzaju wydarzenia.
+- Szybkie oznaczenie wydarzenia jako zrealizowanego, przełożonego lub anulowanego.
+
+### 9.3. Powiadomienia
+
+- Użytkownik wybiera, które powiadomienia chce otrzymywać.
+- Powiadomienie jest krótkie, konkretne i nie ujawnia wrażliwych szczegółów na ekranie blokady bez zgody.
+- Brak odpowiedzi na powiadomienie nie powoduje ponawiania go w nieskończoność.
+- Możliwe jest ustawienie ciszy nocnej i całkowite wyłączenie wybranych kategorii.
+
+## 10. Ulubione, notatki i checklisty
+
+- Artykuły można zapisywać do ulubionych i grupować w proste listy.
+- Użytkownik może robić prywatne notatki, np. pytania na wizytę.
+- Checklisty można odhaczać, edytować i — jeśli to możliwe — udostępniać drugiemu opiekunowi.
+- Aplikacja rozróżnia listy informacyjne przygotowane przez redakcję od własnych list użytkownika.
+- Dane użytkownika można edytować, eksportować lub usunąć zgodnie z zakresem produktu i obowiązującymi przepisami.
+
+## 11. Profile rodzinne i wiele dzieci
+
+W profilu można dodać kilka dzieci lub przełączyć się między kontekstami. W późniejszej wersji warto umożliwić:
+
+- zaproszenie drugiego rodzica lub opiekuna;
+- wspólny kalendarz;
+- udostępnienie wybranych checklist i notatek;
+- zarządzanie dostępem i odłączenie drugiej osoby.
+
+Współdzielenie jest opcjonalne. Konto jednej osoby powinno działać samodzielnie, bez konieczności zapraszania partnera lub partnerki.
+
+## 12. Zasady prezentowania treści
+
+### Ton komunikacji
+
+- ciepły, rzeczowy, spokojny i nieoceniający;
+- bez nakazów, zawstydzania i przesadnie zdrobniałego języka;
+- bez założeń, że każdy użytkownik jest matką, ojcem, jest w związku lub ma identyczne doświadczenia;
+- jasne oznaczanie informacji orientacyjnych i różnic indywidualnych.
+
+### Forma
+
+- krótkie streszczenie przed długim tekstem;
+- jeden główny temat na kartę;
+- umiarkowana liczba elementów na ekranie;
+- proste ikony wspierające tekst, nie zastępujące go;
+- ilustracje i wykresy wyłącznie wtedy, gdy objaśniają temat;
+- brak automatycznie odtwarzanych animacji lub dźwięków.
+
+### Źródła i redakcja
+
+Każdy materiał powinien mieć metadane: autora, recenzenta, źródła, datę publikacji i datę przeglądu. Panel redakcyjny powinien pozwalać na aktualizację, wersjonowanie, wycofanie i oznaczenie materiału do ponownej weryfikacji.
+
+## 13. Kierunek wizualny
+
+### 13.1. Charakter
+
+Aplikacja ma być nowoczesna, przyjazna i wyróżniająca się, ale nie infantylna ani przesłodzona. Powinna kojarzyć się ze spokojem, zaufaniem i uporządkowaną wiedzą, a nie z klinicznym systemem lub sklepem z produktami dla dzieci.
+
+### 13.2. Kolory
+
+Proponowany kierunek:
+- ciepła, jasna baza, np. złamana biel lub bardzo jasny krem;
+- główny kolor: stonowana zieleń, morski turkus albo głęboki granat jako kolor zaufania;
+- uzupełniające, delikatne barwy dla kategorii, np. brzoskwinia, lawenda i jasny błękit;
+- kontrastowy kolor akcji używany oszczędnie;
+- tekst w ciemnym, czytelnym odcieniu.
+
+Kolor nie może być jedynym sposobem przekazania znaczenia. Kategorie powinny mieć także etykiety i ikony.
+
+### 13.3. Typografia i układ
+
+- Czytelny bezszeryfowy krój pisma.
+- Wyraźna hierarchia: tytuł, nagłówek, tekst, metadane.
+- Duży rozmiar tekstu podstawowego i wygodne odstępy między wierszami.
+- Karty z umiarkowanym zaokrągleniem i subtelnym podziałem powierzchni.
+- Duże, łatwe do trafienia przyciski; ważne działania nie mogą być ukryte w małych ikonach.
+- Ograniczona liczba krojów, kolorów i stylów ikon.
+
+### 13.4. Ilustracje i wyróżnienie marki
+
+Warto używać autorskich, prostych ilustracji i charakterystycznego motywu przewodniego, np. rozwijającej się ścieżki lub delikatnej linii łączącej etapy. Unikać generycznych zdjęć szczęśliwych rodzin na każdym ekranie. Grafika ma uzupełniać treść i wspierać różnorodność, a nie narzucać jednego obrazu rodzicielstwa.
+
+### 13.5. Tryb ciemny
+
+Może zostać dodany po dopracowaniu podstawowego motywu. Powinien być prawdziwym, testowanym trybem ciemnym, a nie prostym odwróceniem kolorów.
+
+## 14. Zachowanie interfejsu i mikrointerakcje
+
+- Ważne akcje mają jasne etykiety: „Dodaj przypomnienie”, „Zapisz artykuł”, „Pokaż źródła”.
+- Po zapisaniu lub odhaczeniu pojawia się krótkie potwierdzenie.
+- Usuwanie i zmiany mają możliwość cofnięcia, gdy to praktyczne.
+- Długie ładowanie zastępują szkielety ekranów lub czytelny wskaźnik postępu.
+- Puste ekrany wyjaśniają, co można zrobić, np. „Nie masz jeszcze wydarzeń — dodaj pierwsze przypomnienie”.
+- Błędy są wyjaśnione prostym językiem i podają następny możliwy krok.
+- Animacje są krótkie, subtelne i możliwe do ograniczenia przez ustawienia dostępności systemu.
+
+## 15. Responsywność, szybkość i Android
+
+### Responsywność
+
+Podstawowy cel to telefon z Androidem, ale układ powinien dobrze działać na małych i dużych ekranach:
+- układ jednokolumnowy na telefonach;
+- większe marginesy i szersze karty na większych ekranach;
+- na tabletach możliwy układ dwukolumnowy dla katalogu i artykułu;
+- poprawne działanie przy powiększonym tekście i zmianie orientacji;
+- bez poziomego przewijania kluczowych ekranów.
+
+### Szybkość
+
+- Najpierw ładuje się szkielet i najważniejsza zawartość ekranu.
+- Obrazy są ograniczone, kompresowane i ładowane w odpowiednim rozmiarze.
+- Artykuły tekstowe powinny otwierać się szybko i nie zależeć od ciężkich animacji.
+- Warto buforować ostatnio otwarte treści i ulubione, aby część aplikacji była dostępna przy słabym połączeniu.
+- Błędy sieci nie powinny kasować wpisanego tekstu ani notatek.
+
+### Android
+
+- Zgodność z aktualnymi wersjami Androida oraz testy na różnych rozmiarach i gęstościach ekranu.
+- Powiadomienia zgodne z uprawnieniami i zasadami Androida; prośba o zgodę dopiero przy użyciu funkcji.
+- Obsługa cofania, klawiatury ekranowej, czytników ekranu i ustawień powiększenia tekstu.
+- Projektowanie komponentów tak, aby późniejsza wersja iOS mogła zachować tę samą logikę produktu, treści i strukturę nawigacji.
+
+## 16. Prywatność i bezpieczeństwo danych
+
+- Zbieramy tylko dane potrzebne do funkcji, z których użytkownik korzysta.
+- Przed podaniem danych wyjaśniamy, po co są potrzebne.
+- Użytkownik może zmienić profil, wyłączyć personalizację i powiadomienia.
+- Jasno opisujemy przechowywanie, synchronizację, udostępnianie i usuwanie danych.
+- Dane dzieci i dane dotyczące zdrowia wymagają szczególnie ostrożnego traktowania.
+- Blokada aplikacji PIN-em lub biometrią może być opcjonalna.
+- Treść powiadomień na ekranie blokady powinna być kontrolowana przez użytkownika.
+
+## 17. Wymagane stany ekranów
+
+Każdy ekran należy zaprojektować nie tylko dla sytuacji idealnej, ale także dla stanów:
+
+- ładowanie;
+- brak danych;
+- brak połączenia;
+- błąd pobierania lub zapisu;
+- brak wyników wyszukiwania;
+- odmowa uprawnienia do powiadomień;
+- użytkownik bez skonfigurowanego etapu;
+- użytkownik zmieniający etap lub profil dziecka.
+
+## 18. Proponowany zakres pierwszej wersji
+
+### MVP — pierwsza użyteczna wersja
+
+1. Onboarding, wybór etapu i zainteresowań.
+2. Dashboard z rekomendacjami i skrótami.
+3. Widoki: planowanie, ciąża i dziecko do 1. roku życia.
+4. Katalog i wyszukiwarka zatwierdzonych treści.
+5. Artykuły ze źródłami, datą przeglądu i informacją o zakresie.
+6. Ulubione i ostatnio czytane.
+7. Kalendarz z wydarzeniami własnymi i lokalnymi przypomnieniami.
+8. Podstawowe ustawienia prywatności i personalizacji.
+9. Dostępność, stany błędów i działanie przy słabym połączeniu.
+
+### Kolejne etapy
+
+- asystent odpowiadający w oparciu o zatwierdzoną bazę wiedzy;
+- profile wielu dzieci;
+- współdzielony kalendarz i checklisty;
+- tryb offline dla wybranych materiałów;
+- kolejne lata rozwoju dziecka;
+- dodatkowe języki i platforma iOS.
+
+## 19. Jak sprawdzić, czy projekt działa
+
+Przed szerokim wdrożeniem warto przeprowadzić testy użyteczności z osobami planującymi dziecko, osobami w ciąży, rodzicami i partnerami. Uczestnicy powinni wykonać konkretne zadania:
+
+- znaleźć odpowiedź na pytanie;
+- sprawdzić, skąd pochodzi informacja;
+- dodać przypomnienie;
+- zmienić etap lub zainteresowania;
+- zapisać artykuł i odnaleźć go ponownie;
+- znaleźć pełny katalog mimo spersonalizowanego dashboardu.
+
+Obserwujemy, czy użytkownik rozumie nazwy sekcji, czy potrafi znaleźć potrzebne informacje bez pomocy i czy ton aplikacji jest wspierający, a nie oceniający. Po wdrożeniu można mierzyć m.in. skuteczność wyszukiwania, ukończenie zadań, szybkość działania, liczbę błędów i oceny przydatności treści — bez zbierania danych, które nie są potrzebne.
+
+## 20. Podsumowanie doświadczenia
+
+Użytkownik otwiera aplikację i od razu widzi swój etap, najważniejsze materiały, nadchodzące wydarzenie i prosty sposób zadania pytania. Jeśli potrzebuje więcej, przechodzi do pełnego katalogu, sprawdza źródła, zapisuje artykuł albo dodaje własne przypomnienie. Interfejs pozostaje spokojny i czytelny, treść jest podawana bez presji, a użytkownik zachowuje kontrolę nad personalizacją, danymi i powiadomieniami.

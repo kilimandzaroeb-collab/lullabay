@@ -1,15 +1,20 @@
 import 'package:go_router/go_router.dart';
 
 import '../../data/repositories/user_profile_repository.dart';
-import '../screens/home_screen.dart';
+import '../screens/calendar_screen.dart';
+import '../screens/dashboard_screen.dart';
+import '../screens/knowledge_screen.dart';
+import '../screens/main_shell.dart';
 import '../screens/module_screen.dart';
 import '../screens/onboarding_screen.dart';
 import '../screens/profile_screen.dart';
+import '../screens/profile_tab_screen.dart';
+import '../screens/stage_screen.dart';
 
 class AppRouter {
   final router = GoRouter(
     initialLocation: '/',
-    // Bez profilu → onboarding. Z profilem → ekran główny.
+    // Bez profilu → onboarding. Z profilem → powłoka z dolną nawigacją.
     redirect: (context, state) async {
       final repo = UserProfileRepository();
       final profile = await repo.getProfile();
@@ -19,10 +24,54 @@ class AppRouter {
       return null;
     },
     routes: [
-      GoRoute(
-        path: '/',
-        builder: (context, state) => const HomeScreen(),
+      // Powłoka z dolną nawigacją: Dla mnie, Etap, Wiedza, Kalendarz, Profil.
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) =>
+            MainShell(navigationShell: navigationShell),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/',
+                builder: (context, state) => const DashboardScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/etap',
+                builder: (context, state) => const StageScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/wiedza',
+                builder: (context, state) => const KnowledgeScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/kalendarz',
+                builder: (context, state) => const CalendarScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/profil',
+                builder: (context, state) => const ProfileTabScreen(),
+              ),
+            ],
+          ),
+        ],
       ),
+      // Ekrany poza powłoką (pushowane na wierzchu).
       GoRoute(
         path: '/onboarding',
         builder: (context, state) => const OnboardingScreen(),

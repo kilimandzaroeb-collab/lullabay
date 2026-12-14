@@ -36,7 +36,15 @@ Na starcie użytkownik podaje dane, na podstawie których aplikacja dobiera mate
 - Profil można **edytować w każdej chwili** (ekran „Mój profil").
 - Katalog modułów/widgetów dostępny do wyboru — użytkownik włącza/wyłącza to, co go interesuje.
 
-## Etap 2 — Ekran główny spersonalizowany (przykład: kobieta w ciąży)
+## Etap 2 — Ekran główny spersonalizowany (przykład: kobieta w ciąży) ✅ ZREALIZOWANY (14.12.2026)
+
+**Zrealizowano (zgodnie z nadrzędnym planem `docs/PLAN.md`, sekcja 5 — dashboard „Dla mnie"):**
+- Dolna nawigacja (5 pozycji): Dla mnie, Etap, Wiedza, Kalendarz, Profil — `MainShell` + `StatefulShellRoute`
+- Dashboard: nagłówek kontekstowy (powitanie + etap) → karta etapu (tydzień/dzień, EDD, pasek postępu) → „Najważniejsze teraz" (rekomendacje z książek, ze źródłem i powodem pokazania) → najbliższe wydarzenie (stan pusty) → skróty → „Dla Ciebie" (tematy + stan pusty ulubionych)
+- `RecommendationService` — dobór rekomendacji: etap (tydzień/wiek) + zainteresowania, treści wyłącznie z `assets/data/*.json` + testy jednostkowe
+- Katalog Wiedza: 6 modułów z wyszukiwaniem po tytule, karty prowadzą do ekranu modułu
+- Zakładki Etap / Kalendarz / Profil: podsumowanie etapu, stan pusty kalendarza, podsumowanie profilu z edycją
+- Stary `home_screen.dart` usunięty (zastąpiony dashboardem + katalogiem)
 
 Po wejściu na stronę główną widać **aktualny status płodu/dziecka** i widgety adekwatne do etapu:
 

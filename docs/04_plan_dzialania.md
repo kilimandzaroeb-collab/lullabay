@@ -1,6 +1,16 @@
 # Plan działania — Roadmap i struktura projektu
 
-> **Uwaga (14.12.2026):** nadrzędnym dokumentem produktowym jest **`docs/PLAN.md`** (plan aplikacji dla przyszłych rodziców i rodziców małych dzieci — 20 sekcji: nawigacja, dashboard, katalog, kalendarz, prywatność, MVP). Ten plik zawiera roadmapę techniczną i strukturę repozytorium; `docs/05_personalizacja.md` — notatki implementacyjne personalizacji.
+> **Uwaga:** nadrzędnym dokumentem produktowym jest **`docs/PLAN.md`** (plan aplikacji dla przyszłych rodziców i rodziców małych dzieci — 20 sekcji: nawigacja, dashboard, katalog, kalendarz, prywatność, MVP). Ten plik zawiera roadmapę techniczną i strukturę repozytorium; `docs/05_personalizacja.md` — notatki implementacyjne personalizacji.
+
+## Aktualny postęp implementacji (12.12.2026)
+
+- Etap 1: profil użytkownika i onboarding.
+- MVP #2: pięciozakładkowa nawigacja, dashboard i podstawowy katalog.
+- Etap 3: oś czasu ciąży (tygodnie) i dziecka (miesiące), z jawnym oznaczeniem szerokich zakresów dostępnych treści.
+- Kalendarz: lokalne wydarzenia (dodawanie, edycja/przełożenie, zakończenie, anulowanie i usuwanie), filtrowanie po statusie i rodzaju oraz zapis offline w `shared_preferences`; typ sugestii jest przygotowany w modelu i filtrze, ale źródło wydarzeń sugerowanych nie jest jeszcze wdrożone.
+- Wiedza: wyszukiwanie materiałów w treści JSON, filtr etapu i modułu, otwieranie szczegółu konkretnego materiału.
+
+**Zakres dalszych prac:** przypomnienie zapisuje się przy wydarzeniu, ale nie uruchamia jeszcze powiadomienia systemowego; do zrobienia pozostają integracja Androida z powiadomieniami, widok miesiąca i powtarzanie wydarzeń. W Wiedzy dostępne są filtry etapu oraz modułu, natomiast filtry typu i czasu czytania wymagają metadanych, których obecne JSON-y jeszcze nie zawierają. Nie są też zapisane daty weryfikacji treści. Obecne JSON-y zawierają szerokie przedziały, a nie osobną treść dla każdego tygodnia lub miesiąca.
 
 ## Etapy (do zatwierdzenia przez użytkownika)
 

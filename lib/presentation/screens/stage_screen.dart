@@ -5,27 +5,13 @@ import 'package:go_router/go_router.dart';
 import 'package:lullabay/core/animations/lullabay_animations.dart';
 import 'package:lullabay/core/design/colors.dart';
 import 'package:lullabay/core/design/typography.dart';
+import 'package:lullabay/core/providers/content_providers.dart';
 import 'package:lullabay/core/providers/profile_providers.dart';
 import 'package:lullabay/data/models/user_profile.dart';
 import 'package:lullabay/data/sources/module_json_loader.dart';
 import 'package:lullabay/domain/use_cases/pregnancy_calculator.dart';
 import 'package:lullabay/domain/use_cases/recommendation_service.dart';
 import 'package:lullabay/presentation/widgets/stage_summary_card.dart';
-
-const _stageModuleIds = [
-  'pregnancy',
-  'development',
-  'sleep',
-  'nutrition',
-  'parenting',
-  'play',
-];
-
-/// Treści do osi czasu są ładowane lokalnie z assets — ekran działa offline.
-final stageContentProvider =
-    FutureProvider<Map<String, ModuleContent>>((ref) async {
-  return ModuleJsonLoader().loadAll(_stageModuleIds);
-});
 
 /// Widok „Etap” — nawigacja po tygodniach ciąży lub miesiącach życia dziecka.
 ///
@@ -38,7 +24,7 @@ class StageScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profileAsync = ref.watch(userProfileProvider);
-    final contentAsync = ref.watch(stageContentProvider);
+    final contentAsync = ref.watch(moduleContentsProvider);
 
     return Scaffold(
       backgroundColor: LullabayColors.sand,
@@ -80,7 +66,7 @@ class StageScreen extends ConsumerWidget {
                   message:
                       'Treści są zapisane w aplikacji. Spróbuj wczytać je ponownie.',
                   actionLabel: 'Spróbuj ponownie',
-                  onAction: () => ref.invalidate(stageContentProvider),
+                  onAction: () => ref.invalidate(moduleContentsProvider),
                 ),
               );
             }

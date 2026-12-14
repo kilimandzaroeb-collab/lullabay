@@ -85,7 +85,13 @@ class AppRouter {
         builder: (context, state) {
           final id = state.pathParameters['id'] ?? 'pregnancy';
           final title = _moduleTitle(id);
-          return ModuleScreen(moduleId: id, title: title);
+          final selectedStageIndex =
+              int.tryParse(state.uri.queryParameters['stage'] ?? '');
+          return ModuleScreen(
+            moduleId: id,
+            title: title,
+            selectedStageIndex: selectedStageIndex,
+          );
         },
       ),
     ],

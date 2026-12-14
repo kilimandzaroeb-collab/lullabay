@@ -5,7 +5,9 @@ import 'package:go_router/go_router.dart';
 import 'package:lullabay/core/animations/lullabay_animations.dart';
 import 'package:lullabay/core/design/colors.dart';
 import 'package:lullabay/core/design/typography.dart';
+import 'package:lullabay/core/providers/calendar_providers.dart';
 import 'package:lullabay/core/providers/profile_providers.dart';
+import 'package:lullabay/data/models/calendar_event.dart';
 import 'package:lullabay/data/models/module_model.dart';
 import 'package:lullabay/data/models/user_profile.dart';
 import 'package:lullabay/data/sources/module_json_loader.dart';
@@ -272,64 +274,145 @@ class _RecommendationCard extends StatelessWidget {
   }
 }
 
-/// Sekcja „Najbliższe wydarzenie" — stan pusty do czasu kalendarza.
-class _NextEventSection extends StatelessWidget {
+/// Sekcja „Najbliższe wydarzenie” — pokazuje najbliższy zapisany wpis.
+class _NextEventSection extends ConsumerWidget {
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final eventsAsync = ref.watch(calendarEventsProvider);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const _SectionTitle('Najbliższe wydarzenie'),
         const SizedBox(height: 12),
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(24),
-          decoration: BoxDecoration(
-            color: LullabayColors.cream,
-            borderRadius: BorderRadius.circular(20),
+        eventsAsync.when(
+          data: (events) {
+            final now = DateTime.now();
+            final upcoming = events.where((event) {
+              return event.status == CalendarEventStatus.scheduled &&
+                  !event.startsAt.isBefore(now);
+            }).toList()
+              ..sort((a, b) => a.startsAt.compareTo(b.startsAt));
+            if (upcoming.isEmpty) {
+              return _EmptyNextEvent(
+                onAdd: () => context.go('/kalendarz'),
+              );
+            }
+            final event = upcoming.first;
+            return InkWell(
+              onTap: () => context.go('/kalendarz'),
+              borderRadius: BorderRadius.circular(20),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: LullabayColors.cream,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      event.title,
+                      style: LullabayTypography.bodyMedium.copyWith(
+                        color: LullabayColors.charcoal,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      '${_formatDashboardDate(event.startsAt)} • '
+                      '${_formatDashboardTime(event.startsAt)}',
+                      style: LullabayTypography.labelSmall.copyWith(
+                        color: LullabayColors.leaf,
+                      ),
+                    ),
+                    if (event.reminderLabel != null) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        'Przypomnienie: ${event.reminderLabel}',
+                        style: LullabayTypography.labelSmall.copyWith(
+                          color: LullabayColors.charcoal.withOpacity(0.65),
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 10),
+                    Text(
+                      'Otwórz kalendarz',
+                      style: LullabayTypography.labelSmall.copyWith(
+                        color: LullabayColors.clay,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+          loading: () => const SizedBox(
+            height: 64,
+            child: Center(child: CircularProgressIndicator()),
           ),
-          child: Column(
-            children: [
-              const Icon(
-                Icons.calendar_today_outlined,
-                color: LullabayColors.clay,
-                size: 32,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Nie masz jeszcze wydarzeń',
-                style: LullabayTypography.bodyMedium.copyWith(
-                  color: LullabayColors.charcoal,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'Dodaj pierwsze przypomnienie, np. wizytę u lekarza.',
-                style: LullabayTypography.labelSmall.copyWith(
-                  color: LullabayColors.charcoal.withOpacity(0.6),
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 12),
-              OutlinedButton(
-                onPressed: () => context.go('/kalendarz'),
-                style: OutlinedButton.styleFrom(
-                  side: const BorderSide(color: LullabayColors.clay),
-                  foregroundColor: LullabayColors.clay,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                ),
-                child: const Text('Dodaj wydarzenie'),
-              ),
-            ],
+          error: (_, _) => _EmptyNextEvent(
+            onAdd: () => context.go('/kalendarz'),
+            message: 'Nie udało się wczytać wydarzeń.',
           ),
         ),
       ],
     );
   }
 }
+
+class _EmptyNextEvent extends StatelessWidget {
+  final VoidCallback onAdd;
+  final String message;
+
+  const _EmptyNextEvent({
+    required this.onAdd,
+    this.message = 'Nie masz jeszcze wydarzeń. Dodaj pierwsze przypomnienie.',
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: LullabayColors.cream,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            message,
+            style: LullabayTypography.bodyMedium.copyWith(
+              color: LullabayColors.charcoal.withOpacity(0.75),
+            ),
+          ),
+          const SizedBox(height: 10),
+          OutlinedButton(
+            onPressed: onAdd,
+            style: OutlinedButton.styleFrom(
+              side: const BorderSide(color: LullabayColors.clay),
+              foregroundColor: LullabayColors.clay,
+              minimumSize: const Size(48, 48),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
+            child: const Text('Dodaj wydarzenie'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+String _formatDashboardDate(DateTime date) =>
+    '${date.day.toString().padLeft(2, '0')}.${date.month.toString().padLeft(2, '0')}.${date.year}';
+
+String _formatDashboardTime(DateTime date) =>
+    '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
 
 /// Sekcja „Skróty" (plan, sekcja 5.1 pkt 5).
 class _ShortcutsSection extends StatelessWidget {

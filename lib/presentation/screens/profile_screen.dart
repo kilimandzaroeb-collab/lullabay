@@ -83,8 +83,9 @@ class ProfileScreen extends ConsumerWidget {
       builder: (dialogContext) => AlertDialog(
         title: const Text('Usunąć profil?'),
         content: const Text(
-          'Twoje dane (data porodu, potrzeby) zostaną usunięte z urządzenia. '
-          'Aplikacja wróci do ekranu startowego.',
+          'Dane profilu (data porodu i potrzeby) zostaną usunięte z urządzenia, '
+          'a aplikacja wróci do onboardingu. Zapisane wydarzenia w kalendarzu '
+          'pozostaną na tym urządzeniu.',
         ),
         actions: [
           TextButton(
@@ -98,9 +99,8 @@ class ProfileScreen extends ConsumerWidget {
         ],
       ),
     );
-    if (confirmed == true) {
-      await ref.read(userProfileProvider.notifier).clear();
-      if (context.mounted) context.go('/onboarding');
-    }
+    if (confirmed != true || !context.mounted) return;
+    await ref.read(userProfileProvider.notifier).clear();
+    if (context.mounted) context.go('/onboarding');
   }
 }

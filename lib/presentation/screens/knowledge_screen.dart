@@ -99,7 +99,7 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
           const SizedBox(height: 8),
           Text(
             'Szukaj w materiałach i filtruj je według etapu lub tematu. '
-            'Ulubione i historia czytania zapisują się lokalnie.'
+            'Ulubione i historia czytania zapisują się lokalnie.',
             style: LullabayTypography.bodyMedium.copyWith(
               color: LullabayColors.charcoal.withOpacity(0.72),
               height: 1.45,

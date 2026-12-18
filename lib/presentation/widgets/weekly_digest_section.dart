@@ -133,6 +133,7 @@ class _WeeklyDigestCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final suggestion = nextWeekSuggestion;
     final savedArticles = <ArticleReference>[];
     for (final article in [...recent.map((entry) => entry.article), ...favorites]) {
       if (!savedArticles.any((saved) => saved.id == article.id)) {
@@ -243,11 +244,11 @@ class _WeeklyDigestCard extends StatelessWidget {
                 ),
               ),
           const SizedBox(height: 12),
-          if (nextWeekSuggestion != null) ...[
+          if (suggestion != null) ...[
             _DigestLabel('Jedna propozycja na kolejny tydzień'),
             const SizedBox(height: 6),
             Text(
-              nextWeekSuggestion.text,
+              suggestion.text,
               style: LullabayTypography.bodyMedium.copyWith(
                 color: LullabayColors.charcoal,
                 height: 1.45,
@@ -255,7 +256,7 @@ class _WeeklyDigestCard extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              'Źródło: ${nextWeekSuggestion.source}',
+              'Źródło: ${suggestion.source}',
               style: LullabayTypography.labelSmall.copyWith(
                 color: LullabayColors.charcoal.withOpacity(0.6),
               ),

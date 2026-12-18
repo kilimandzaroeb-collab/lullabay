@@ -1,3 +1,7 @@
+# Flutter generated tooling/cache (do not commit)
+.dart_tool/
+.packages
+
 # Flutter build outputs
 build/
 .flutter-plugins

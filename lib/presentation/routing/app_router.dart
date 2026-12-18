@@ -49,7 +49,9 @@ class AppRouter {
             routes: [
               GoRoute(
                 path: '/wiedza',
-                builder: (context, state) => const KnowledgeScreen(),
+                builder: (context, state) => KnowledgeScreen(
+                  initialCollection: state.uri.queryParameters['collection'],
+                ),
               ),
             ],
           ),

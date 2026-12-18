@@ -33,6 +33,7 @@ class ProfileForm extends StatefulWidget {
 
 class _ProfileFormState extends State<ProfileForm> {
   late ProfileStatus _status;
+  ProfileRole? _role;
   DateTime? _dueDate;
   DateTime? _birthDate;
   late Set<String> _interests;
@@ -45,6 +46,7 @@ class _ProfileFormState extends State<ProfileForm> {
     super.initState();
     final p = widget.initialProfile;
     _status = p?.status ?? ProfileStatus.pregnancy;
+    _role = p?.role;
     _dueDate = p?.dueDate;
     _birthDate = p?.birthDate;
     _interests = (p?.interests ?? []).toSet();
@@ -61,6 +63,13 @@ class _ProfileFormState extends State<ProfileForm> {
     _lengthController.dispose();
     _weightController.dispose();
     super.dispose();
+  }
+
+  void _selectStatus(ProfileStatus status) {
+    setState(() {
+      _status = status;
+      if (!availableRolesFor(status).contains(_role)) _role = null;
+    });
   }
 
   Future<void> _pickDate({required bool isDueDate}) async {
@@ -101,6 +110,10 @@ class _ProfileFormState extends State<ProfileForm> {
   }
 
   Future<void> _submit() async {
+    if (_role == null || !availableRolesFor(_status).contains(_role)) {
+      _showMessage('Wybierz swoją rolę lub „Wolę nie określać”.');
+      return;
+    }
     if (_status == ProfileStatus.pregnancy && _dueDate == null) {
       _showMessage('Wybierz przewidywany termin porodu, aby kontynuować.');
       return;
@@ -112,6 +125,7 @@ class _ProfileFormState extends State<ProfileForm> {
     setState(() => _saving = true);
     final profile = UserProfile(
       status: _status,
+      role: _role,
       dueDate: _status == ProfileStatus.pregnancy ? _dueDate : null,
       birthDate: _status == ProfileStatus.baby ? _birthDate : null,
       interests: _interests.toList(),
@@ -147,23 +161,56 @@ class _ProfileFormState extends State<ProfileForm> {
               icon: Icons.pregnant_woman,
               label: 'Ciąża',
               selected: _status == ProfileStatus.pregnancy,
-              onTap: () => setState(() => _status = ProfileStatus.pregnancy),
+              onTap: () => _selectStatus(ProfileStatus.pregnancy),
             ),
             const SizedBox(width: 12),
             _StatusCard(
               icon: Icons.baby_changing_station,
               label: 'Dziecko',
               selected: _status == ProfileStatus.baby,
-              onTap: () => setState(() => _status = ProfileStatus.baby),
+              onTap: () => _selectStatus(ProfileStatus.baby),
             ),
             const SizedBox(width: 12),
             _StatusCard(
               icon: Icons.favorite_border,
               label: 'Planowanie',
               selected: _status == ProfileStatus.planning,
-              onTap: () => setState(() => _status = ProfileStatus.planning),
+              onTap: () => _selectStatus(ProfileStatus.planning),
             ),
           ],
+        ),
+        const SizedBox(height: 24),
+        Text(
+          'Kim jesteś na tym etapie?',
+          style: LullabayTypography.displayLarge.copyWith(
+            fontSize: 20,
+            color: LullabayColors.charcoal,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          'Dopasujemy język i podpowiedzi. Możesz wybrać „Wolę nie określać”.',
+          style: LullabayTypography.labelSmall.copyWith(
+            color: LullabayColors.charcoal.withOpacity(0.6),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: availableRolesFor(_status).map((role) {
+            final selected = _role == role;
+            return ChoiceChip(
+              label: Text(role.label),
+              selected: selected,
+              onSelected: (_) => setState(() => _role = role),
+              selectedColor: LullabayColors.sage.withOpacity(0.5),
+              backgroundColor: LullabayColors.cream,
+              labelStyle: LullabayTypography.labelSmall.copyWith(
+                color: selected ? LullabayColors.leaf : LullabayColors.charcoal,
+              ),
+            );
+          }).toList(),
         ),
         const SizedBox(height: 28),
 

@@ -5,12 +5,14 @@ import 'package:timezone/data/latest.dart' as timezone_data;
 import 'package:timezone/timezone.dart' as timezone;
 
 import '../models/calendar_event.dart';
+import '../models/daily_suggestion_settings.dart';
 
-/// Lokalne, jednorazowe powiadomienia kalendarza dla Androida.
+/// Lokalne powiadomienia Androida: jednorazowe przypomnienia kalendarza
+/// oraz opcjonalne, cykliczne powiadomienia o krótkiej karcie.
 ///
-/// Treść nie zawiera nazwy wydarzenia, miejsca ani notatki. Powiadomienia są
-/// planowane jako niedokładne alarmy, aby nie wymagać dostępu do dokładnych
-/// alarmów Androida. Zgoda jest proszona wyłącznie po włączeniu przypomnienia.
+/// Przypomnienia wydarzeń nie powtarzają się i nie ujawniają ich szczegółów.
+/// Oba rodzaje są niedokładne, prywatne i bez dźwięku/wibracji. Zgoda jest
+/// proszona wyłącznie po świadomym włączeniu powiadomień w ustawieniach.
 class CalendarNotificationService {
   CalendarNotificationService({FlutterLocalNotificationsPlugin? plugin})
       : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
@@ -20,6 +22,28 @@ class CalendarNotificationService {
   static const _channelName = 'Przypomnienia kalendarza';
   static const _channelDescription =
       'Neutralne przypomnienia o nadchodzących wydarzeniach.';
+  static const _suggestionChannelId = 'daily_suggestions';
+  static const _suggestionChannelName = 'Krótkie podpowiedzi';
+  static const _suggestionChannelDescription =
+      'Dobrowolne, neutralne powiadomienia o nowej podpowiedzi.';
+  static const _suggestionNotificationIds = [
+    0x6C1001,
+    0x6C1002,
+    0x6C1003,
+  ];
+
+  static const _suggestionNotificationDetails = NotificationDetails(
+    android: AndroidNotificationDetails(
+      _suggestionChannelId,
+      _suggestionChannelName,
+      channelDescription: _suggestionChannelDescription,
+      importance: Importance.low,
+      priority: Priority.low,
+      playSound: false,
+      enableVibration: false,
+      visibility: NotificationVisibility.private,
+    ),
+  );
 
   static const _notificationDetails = NotificationDetails(
     android: AndroidNotificationDetails(
@@ -48,7 +72,7 @@ class CalendarNotificationService {
     return enabled ?? false;
   }
 
-  /// Wywoływać wyłącznie w odpowiedzi na świadome włączenie przypomnienia.
+  /// Wywoływać wyłącznie w odpowiedzi na świadome włączenie powiadomień.
   Future<bool> requestPermission() async {
     if (!_isAndroid) return false;
     await _ensureInitialized();
@@ -58,6 +82,94 @@ class CalendarNotificationService {
     if (await android.areNotificationsEnabled() == true) return true;
     final granted = await android.requestNotificationsPermission();
     return granted ?? false;
+  }
+
+  /// Planuje opcjonalne, neutralne powiadomienia o karcie „Dziś dla Was”.
+  /// Ta metoda nigdy nie prosi o zgodę — zgodę pobieramy tylko z ustawień.
+  Future<void> synchronizeDailySuggestionNotifications({
+    required DailySuggestionFrequency frequency,
+    required bool enabled,
+    bool skipToday = false,
+  }) async {
+    if (!_isAndroid) return;
+    await _ensureInitialized();
+    await _refreshLocalTimezone();
+
+    for (final id in _suggestionNotificationIds) {
+      await _plugin.cancel(id: id);
+    }
+    if (!enabled ||
+        frequency == DailySuggestionFrequency.importantRemindersOnly ||
+        await notificationsEnabled() != true) {
+      return;
+    }
+
+    if (frequency == DailySuggestionFrequency.daily) {
+      await _scheduleRecurringSuggestionNotification(
+        id: _suggestionNotificationIds.first,
+        match: DateTimeComponents.time,
+        skipToday: skipToday,
+      );
+      return;
+    }
+
+    const weekdays = [DateTime.monday, DateTime.wednesday, DateTime.friday];
+    for (var index = 0; index < weekdays.length; index++) {
+      await _scheduleRecurringSuggestionNotification(
+        id: _suggestionNotificationIds[index],
+        weekday: weekdays[index],
+        match: DateTimeComponents.dayOfWeekAndTime,
+        skipToday: skipToday,
+      );
+    }
+  }
+
+  Future<void> _scheduleRecurringSuggestionNotification({
+    required int id,
+    required DateTimeComponents match,
+    int? weekday,
+    bool skipToday = false,
+  }) async {
+    await _plugin.zonedSchedule(
+      id: id,
+      title: 'Lullabay',
+      body: 'Pojawiła się nowa krótka podpowiedź dla Twojego etapu.',
+      scheduledDate: _nextSuggestionTime(
+        weekday: weekday,
+        skipToday: skipToday,
+      ),
+      notificationDetails: _suggestionNotificationDetails,
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      matchDateTimeComponents: match,
+      payload: 'lullabay-daily-suggestion',
+    );
+  }
+
+  timezone.TZDateTime _nextSuggestionTime({
+    int? weekday,
+    bool skipToday = false,
+  }) {
+    final now = timezone.TZDateTime.now(timezone.local);
+    var scheduled = timezone.TZDateTime(
+      timezone.local,
+      now.year,
+      now.month,
+      now.day,
+      10,
+    );
+    if (weekday == null) {
+      if (skipToday || !scheduled.isAfter(now)) {
+        scheduled = scheduled.add(const Duration(days: 1));
+      }
+      return scheduled;
+    }
+
+    final dayOffset = (weekday - now.weekday + 7) % 7;
+    scheduled = scheduled.add(Duration(days: dayOffset));
+    if ((skipToday && dayOffset == 0) || !scheduled.isAfter(now)) {
+      scheduled = scheduled.add(const Duration(days: 7));
+    }
+    return scheduled;
   }
 
   /// Synchronizuje lokalne alarmy z zapisanymi wydarzeniami przy starcie.

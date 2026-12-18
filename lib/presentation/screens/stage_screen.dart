@@ -11,6 +11,7 @@ import 'package:lullabay/data/models/user_profile.dart';
 import 'package:lullabay/data/sources/module_json_loader.dart';
 import 'package:lullabay/domain/use_cases/pregnancy_calculator.dart';
 import 'package:lullabay/domain/use_cases/recommendation_service.dart';
+import 'package:lullabay/presentation/widgets/stage_content_sections.dart';
 import 'package:lullabay/presentation/widgets/stage_summary_card.dart';
 
 /// Widok „Etap” — nawigacja po tygodniach ciąży lub miesiącach życia dziecka.
@@ -196,8 +197,12 @@ class _StageTimelineViewState extends State<_StageTimelineView> {
           stageTitle: stage.title,
           rangeLabel: 'Treść źródłowa: tygodnie $sourceRange',
           content: stage.content,
+          bodyChanges: stage.bodyChanges,
+          curiosities: stage.curiosities,
           tips: stage.tips,
-          sources: module.referenceBooks,
+          sources: stage.referenceBooks.isNotEmpty
+              ? stage.referenceBooks
+              : module.referenceBooks,
         ),
         const SizedBox(height: 12),
         const _EducationalDisclaimer(
@@ -244,8 +249,12 @@ class _StageTimelineViewState extends State<_StageTimelineView> {
             stageTitle: stage.title,
             rangeLabel: 'Treść źródłowa: $ageRangeLabel',
             content: stage.content,
+            bodyChanges: stage.bodyChanges,
+            curiosities: stage.curiosities,
             tips: stage.tips,
-            sources: module.referenceBooks,
+            sources: stage.referenceBooks.isNotEmpty
+                ? stage.referenceBooks
+                : module.referenceBooks,
           ),
         ),
       );
@@ -423,6 +432,8 @@ class _LiteratureStageCard extends StatelessWidget {
   final String stageTitle;
   final String rangeLabel;
   final String content;
+  final List<String> bodyChanges;
+  final List<String> curiosities;
   final List<String> tips;
   final List<String> sources;
 
@@ -431,6 +442,8 @@ class _LiteratureStageCard extends StatelessWidget {
     required this.stageTitle,
     required this.rangeLabel,
     required this.content,
+    this.bodyChanges = const <String>[],
+    this.curiosities = const <String>[],
     required this.tips,
     required this.sources,
   });
@@ -478,60 +491,19 @@ class _LiteratureStageCard extends StatelessWidget {
               fontWeight: FontWeight.w600,
             ),
           ),
-          if (content.trim().isNotEmpty) ...[
-            const SizedBox(height: 14),
-            Text(
-              content,
-              style: LullabayTypography.bodyMedium.copyWith(
-                color: LullabayColors.charcoal.withOpacity(0.82),
-                height: 1.6,
-              ),
-            ),
-          ],
-          if (tips.isNotEmpty) ...[
-            const SizedBox(height: 18),
-            Text(
-              'Wskazówki z materiałów',
-              style: LullabayTypography.bodyMedium.copyWith(
-                color: LullabayColors.charcoal,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: 8),
-            for (final tip in tips)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Padding(
-                      padding: EdgeInsets.only(top: 3),
-                      child: Icon(
-                        Icons.check_circle_outline,
-                        size: 17,
-                        color: LullabayColors.leaf,
-                      ),
-                    ),
-                    const SizedBox(width: 9),
-                    Expanded(
-                      child: Text(
-                        tip,
-                        style: LullabayTypography.bodyMedium.copyWith(
-                          color: LullabayColors.charcoal.withOpacity(0.82),
-                          height: 1.45,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-          ],
+          const SizedBox(height: 14),
+          StageContentSections(
+            content: content,
+            bodyChanges: bodyChanges,
+            curiosities: curiosities,
+            tips: tips,
+          ),
           if (sources.isNotEmpty) ...[
             const SizedBox(height: 12),
             const Divider(color: LullabayColors.sage),
             const SizedBox(height: 8),
             Text(
-              'Źródła modułu',
+              'Źródła materiału',
               style: LullabayTypography.labelSmall.copyWith(
                 color: LullabayColors.clay,
                 fontWeight: FontWeight.w600,

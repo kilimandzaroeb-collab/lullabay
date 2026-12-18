@@ -8,6 +8,7 @@ import 'package:lullabay/core/providers/content_library_provider.dart';
 import 'package:lullabay/core/providers/content_providers.dart';
 import 'package:lullabay/data/models/content_library.dart';
 import 'package:lullabay/data/sources/module_json_loader.dart';
+import 'package:lullabay/presentation/widgets/stage_content_sections.dart';
 
 /// Szczegółowa treść modułu lub pojedynczego materiału z katalogu.
 class ModuleScreen extends ConsumerWidget {
@@ -125,8 +126,12 @@ class ModuleScreen extends ConsumerWidget {
                   title: entry.value.title,
                   rangeLabel: _rangeLabel(entry.value),
                   content: entry.value.content,
+                  bodyChanges: entry.value.bodyChanges,
+                  curiosities: entry.value.curiosities,
                   tips: entry.value.tips,
-                  sources: module.referenceBooks,
+                  sources: entry.value.referenceBooks.isNotEmpty
+                      ? entry.value.referenceBooks
+                      : module.referenceBooks,
                   isFavorite: library.isFavorite(ArticleReference(
                     moduleId: moduleId,
                     stageIndex: entry.key,
@@ -183,6 +188,8 @@ class _ModuleStageCard extends StatelessWidget {
   final String title;
   final String rangeLabel;
   final String content;
+  final List<String> bodyChanges;
+  final List<String> curiosities;
   final List<String> tips;
   final List<String> sources;
   final bool isFavorite;
@@ -192,6 +199,8 @@ class _ModuleStageCard extends StatelessWidget {
     required this.title,
     required this.rangeLabel,
     required this.content,
+    this.bodyChanges = const <String>[],
+    this.curiosities = const <String>[],
     required this.tips,
     required this.sources,
     required this.isFavorite,
@@ -243,57 +252,19 @@ class _ModuleStageCard extends StatelessWidget {
               fontWeight: FontWeight.w600,
             ),
           ),
-          if (content.trim().isNotEmpty) ...[
-            const SizedBox(height: 12),
-            Text(
-              content,
-              style: LullabayTypography.bodyMedium.copyWith(
-                color: LullabayColors.charcoal.withOpacity(0.82),
-                height: 1.6,
-              ),
-            ),
-          ],
-          if (tips.isNotEmpty) ...[
-            const SizedBox(height: 16),
-            Text(
-              'Wskazówki z materiałów',
-              style: LullabayTypography.bodyMedium.copyWith(
-                color: LullabayColors.charcoal,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: 8),
-            for (final tip in tips)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Icon(
-                      Icons.check_circle_outline,
-                      size: 17,
-                      color: LullabayColors.leaf,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        tip,
-                        style: LullabayTypography.bodyMedium.copyWith(
-                          color: LullabayColors.charcoal.withOpacity(0.82),
-                          height: 1.45,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-          ],
+          const SizedBox(height: 14),
+          StageContentSections(
+            content: content,
+            bodyChanges: bodyChanges,
+            curiosities: curiosities,
+            tips: tips,
+          ),
           if (sources.isNotEmpty) ...[
             const SizedBox(height: 10),
             const Divider(color: LullabayColors.sage),
             const SizedBox(height: 6),
             Text(
-              'Źródła modułu: $sourceLine',
+              'Źródła materiału: $sourceLine',
               style: LullabayTypography.labelSmall.copyWith(
                 color: LullabayColors.charcoal.withOpacity(0.68),
                 height: 1.45,

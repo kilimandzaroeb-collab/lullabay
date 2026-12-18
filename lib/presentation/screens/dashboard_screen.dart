@@ -16,7 +16,9 @@ import 'package:lullabay/data/models/user_profile.dart';
 import 'package:lullabay/data/sources/module_json_loader.dart';
 import 'package:lullabay/domain/use_cases/pregnancy_calculator.dart';
 import 'package:lullabay/domain/use_cases/recommendation_service.dart';
+import 'package:lullabay/presentation/widgets/daily_suggestion_section.dart';
 import 'package:lullabay/presentation/widgets/stage_summary_card.dart';
+import 'package:lullabay/presentation/widgets/weekly_digest_section.dart';
 
 /// Rekomendacje „Najważniejsze teraz" — ładowane z JSON-ów modułów
 /// i dobierane na podstawie profilu (etap + zainteresowania).
@@ -118,9 +120,12 @@ class _DashboardContent extends ConsumerWidget {
             duration: const Duration(milliseconds: 900),
             child: StageSummaryCard(
               profile: profile,
+              showPregnancySizeComparison: true,
               onTap: () => context.go('/etap'),
             ),
           ),
+          const SizedBox(height: 24),
+          const DailySuggestionSection(),
           const SizedBox(height: 32),
 
           // 3) Najważniejsze teraz
@@ -135,7 +140,11 @@ class _DashboardContent extends ConsumerWidget {
           _ShortcutsSection(),
           const SizedBox(height: 32),
 
-          // 6) Dla Ciebie
+          // 6) Tygodniowe podsumowanie bez ocen i zaległości.
+          const WeeklyDigestSection(),
+          const SizedBox(height: 32),
+
+          // 7) Dla Ciebie
           _ForYouSection(profile: profile),
           const SizedBox(height: 24),
         ],

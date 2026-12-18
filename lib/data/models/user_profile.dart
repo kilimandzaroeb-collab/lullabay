@@ -7,6 +7,105 @@
 /// Status użytkownika — na jakim etapie jest.
 enum ProfileStatus { pregnancy, baby, planning }
 
+/// Rola, z której użytkownik korzysta z aplikacji.
+enum ProfileRole {
+  pregnantPerson,
+  planningPerson,
+  mother,
+  father,
+  partner,
+  caregiver,
+  supportingPerson,
+  other,
+  preferNotToSay,
+}
+
+extension ProfileRoleX on ProfileRole {
+  String get value {
+    switch (this) {
+      case ProfileRole.pregnantPerson:
+        return 'pregnant_person';
+      case ProfileRole.planningPerson:
+        return 'planning_person';
+      case ProfileRole.mother:
+        return 'mother';
+      case ProfileRole.father:
+        return 'father';
+      case ProfileRole.partner:
+        return 'partner';
+      case ProfileRole.caregiver:
+        return 'caregiver';
+      case ProfileRole.supportingPerson:
+        return 'supporting_person';
+      case ProfileRole.other:
+        return 'other';
+      case ProfileRole.preferNotToSay:
+        return 'prefer_not_to_say';
+    }
+  }
+
+  String get label {
+    switch (this) {
+      case ProfileRole.pregnantPerson:
+        return 'Jestem w ciąży';
+      case ProfileRole.planningPerson:
+        return 'Planuję ciążę';
+      case ProfileRole.mother:
+        return 'Jestem mamą';
+      case ProfileRole.father:
+        return 'Jestem tatą';
+      case ProfileRole.partner:
+        return 'Jestem partnerem lub partnerką';
+      case ProfileRole.caregiver:
+        return 'Jestem opiekunem lub opiekunką';
+      case ProfileRole.supportingPerson:
+        return 'Wspieram bliską osobę';
+      case ProfileRole.other:
+        return 'Inna rola';
+      case ProfileRole.preferNotToSay:
+        return 'Wolę nie określać';
+    }
+  }
+}
+
+ProfileRole? profileRoleFromValue(String? value) {
+  for (final role in ProfileRole.values) {
+    if (role.value == value) return role;
+  }
+  return null;
+}
+
+List<ProfileRole> availableRolesFor(ProfileStatus status) {
+  switch (status) {
+    case ProfileStatus.pregnancy:
+      return const [
+        ProfileRole.pregnantPerson,
+        ProfileRole.partner,
+        ProfileRole.supportingPerson,
+        ProfileRole.other,
+        ProfileRole.preferNotToSay,
+      ];
+    case ProfileStatus.baby:
+      return const [
+        ProfileRole.mother,
+        ProfileRole.father,
+        ProfileRole.caregiver,
+        ProfileRole.partner,
+        ProfileRole.supportingPerson,
+        ProfileRole.other,
+        ProfileRole.preferNotToSay,
+      ];
+    case ProfileStatus.planning:
+      return const [
+        ProfileRole.planningPerson,
+        ProfileRole.partner,
+        ProfileRole.supportingPerson,
+        ProfileRole.other,
+        ProfileRole.preferNotToSay,
+      ];
+  }
+}
+
 extension ProfileStatusX on ProfileStatus {
   /// Wartość zapisywana w JSON.
   String get value {
@@ -51,6 +150,9 @@ class UserProfile {
   /// Na jakim etapie jest użytkownik.
   final ProfileStatus status;
 
+  /// Rola użytkownika w wybranym etapie; null dla starszych profili.
+  final ProfileRole? role;
+
   /// Przewidywany termin porodu (EDD) — dla statusu pregnancy.
   final DateTime? dueDate;
 
@@ -72,6 +174,7 @@ class UserProfile {
 
   const UserProfile({
     required this.status,
+    this.role,
     this.dueDate,
     this.birthDate,
     this.interests = const [],
@@ -83,6 +186,7 @@ class UserProfile {
   factory UserProfile.fromJson(Map<String, dynamic> json) {
     return UserProfile(
       status: profileStatusFromValue(json['status'] as String?),
+      role: profileRoleFromValue(json['role'] as String?),
       dueDate: json['dueDate'] != null
           ? DateTime.parse(json['dueDate'] as String)
           : null,
@@ -102,6 +206,7 @@ class UserProfile {
   Map<String, dynamic> toJson() {
     return {
       'status': status.value,
+      'role': role?.value,
       'dueDate': dueDate?.toIso8601String(),
       'birthDate': birthDate?.toIso8601String(),
       'interests': interests,
@@ -113,6 +218,7 @@ class UserProfile {
 
   UserProfile copyWith({
     ProfileStatus? status,
+    ProfileRole? role,
     DateTime? dueDate,
     DateTime? birthDate,
     List<String>? interests,
@@ -122,6 +228,7 @@ class UserProfile {
   }) {
     return UserProfile(
       status: status ?? this.status,
+      role: role ?? this.role,
       dueDate: dueDate ?? this.dueDate,
       birthDate: birthDate ?? this.birthDate,
       interests: interests ?? this.interests,

@@ -12,19 +12,40 @@
     {
       "weekRange": "1-12",
       "title": "Pierwszy trymestr",
-      "content": "W pierwszych tygodniach ciąży zachodzą kluczowe zmiany: implantacja zarodka, rozwój łożyska, pierwsze objawy (nudności, zmęczenie). Według 'Ciąża dla bystrzaków' ważne jest rozpoczęcie suplementacji kwasu foliowego i konsultacja z lekarzem.",
+      "content": "Materiał źródłowy zwraca też uwagę na kwas foliowy i konsultację z lekarzem.",
+      "bodyChanges": [
+        "W pierwszych tygodniach mogą pojawić się nudności i zmęczenie."
+      ],
+      "curiosities": [
+        "Na początku ciąży zachodzą implantacja zarodka i rozwój łożyska."
+      ],
+      "references": ["Ciąża dla bystrzaków"],
       "tips": ["Zacznij przyjmować kwas foliowy.", "Unikaj alkoholu i papierosów.", "Zaplanuj pierwszą wizytę u ginekologa."]
     },
     {
       "weekRange": "13-27",
       "title": "Drugi trymestr",
-      "content": "Okres największej energii i wzrostu dziecka. Możesz odczuć pierwsze ruchy płodu (~20. tydzień). 'What to Expect When You're Expecting' podkreśla znaczenie badań prenatalnych i zdrowej diety.",
+      "content": "W materiale podkreślono znaczenie badań prenatalnych i zdrowej diety.",
+      "bodyChanges": [
+        "Drugi trymestr opisano w materiale jako okres większej energii."
+      ],
+      "curiosities": [
+        "Materiał opisuje wzrost dziecka; pierwsze ruchy płodu mogą być odczuwalne około 20. tygodnia."
+      ],
+      "references": ["What to Expect When You're Expecting"],
       "tips": ["Wykonaj badania prenatalne.", "Zadbaj o odpowiednią ilość białka i żelaza.", "Rozpocznij łagodne ćwiczenia."]
     },
     {
       "weekRange": "28-40",
       "title": "Trzeci trymestr",
-      "content": "Dziecko szybko przybiera na wadze, płuca dojrzewają. Ciało matki przygotowuje się do porodu. 'A Book for Midwives' opisuje naturalne metody przygotowania do porodu.",
+      "content": "Źródło opisuje również naturalne metody przygotowania do porodu.",
+      "bodyChanges": [
+        "Ciało przygotowuje się do porodu."
+      ],
+      "curiosities": [
+        "W tym okresie dziecko szybko przybiera na wadze, a jego płuca dojrzewają."
+      ],
+      "references": ["A Book for Midwives"],
       "tips": ["Przygotuj torbę do szpitala.", "Zaplanuj plan porodu.", "Ćwicz techniki oddechowe."]
     }
   ]

@@ -6,6 +6,7 @@ void main() {
     test('roundtrip: toJson → fromJson zachowuje dane', () {
       final profile = UserProfile(
         status: ProfileStatus.pregnancy,
+        role: ProfileRole.pregnantPerson,
         dueDate: DateTime(2027, 3, 15),
         interests: const ['Sen dziecka', 'Żywienie'],
         babyLengthCm: 32.5,
@@ -16,6 +17,7 @@ void main() {
       final restored = UserProfile.fromJson(profile.toJson());
 
       expect(restored.status, ProfileStatus.pregnancy);
+      expect(restored.role, ProfileRole.pregnantPerson);
       expect(restored.dueDate, DateTime(2027, 3, 15));
       expect(restored.birthDate, isNull);
       expect(restored.interests, ['Sen dziecka', 'Żywienie']);
@@ -31,21 +33,19 @@ void main() {
       });
 
       expect(profile.status, ProfileStatus.pregnancy);
+      expect(profile.role, isNull);
       expect(profile.interests, isEmpty);
     });
 
-    test('statusy baby i planning odtwarzane poprawnie', () {
+    test('statusy i role odtwarzane są z wartości JSON', () {
+      expect(profileStatusFromValue('baby'), ProfileStatus.baby);
+      expect(profileStatusFromValue('planning'), ProfileStatus.planning);
+      expect(profileStatusFromValue(null), ProfileStatus.pregnancy);
+      expect(profileRoleFromValue('father'), ProfileRole.father);
+      expect(profileRoleFromValue('unknown'), isNull);
       expect(
-        profileStatusFromValue('baby'),
-        ProfileStatus.baby,
-      );
-      expect(
-        profileStatusFromValue('planning'),
-        ProfileStatus.planning,
-      );
-      expect(
-        profileStatusFromValue(null),
-        ProfileStatus.pregnancy,
+        availableRolesFor(ProfileStatus.baby),
+        containsAll([ProfileRole.mother, ProfileRole.father, ProfileRole.caregiver]),
       );
     });
   });

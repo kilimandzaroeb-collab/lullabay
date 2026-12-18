@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:lullabay/core/design/colors.dart';
 import 'package:lullabay/core/design/typography.dart';
+import 'package:lullabay/data/models/pregnancy_size_comparison.dart';
 import 'package:lullabay/data/models/user_profile.dart';
 import 'package:lullabay/domain/use_cases/pregnancy_calculator.dart';
 
@@ -13,10 +14,19 @@ import 'package:lullabay/domain/use_cases/pregnancy_calculator.dart';
 class StageSummaryCard extends StatelessWidget {
   final UserProfile? profile;
 
+  /// Porównanie wielkości pojawia się tylko tam, gdzie jawnie go włączono,
+  /// obecnie na dashboardzie.
+  final bool showPregnancySizeComparison;
+
   /// Wywoływane po dotknięciu karty (np. przejście do widoku etapu).
   final VoidCallback? onTap;
 
-  const StageSummaryCard({super.key, required this.profile, this.onTap});
+  const StageSummaryCard({
+    super.key,
+    required this.profile,
+    this.showPregnancySizeComparison = false,
+    this.onTap,
+  });
 
   static String formatDate(DateTime d) =>
       '${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${d.year}';
@@ -26,10 +36,14 @@ class StageSummaryCard extends StatelessWidget {
     final String big;
     final String sub;
     final double progress;
+    PregnancySizeComparison? sizeComparison;
 
     if (profile?.status == ProfileStatus.pregnancy &&
         profile!.dueDate != null) {
       final info = PregnancyCalculator.fromDueDate(profile!.dueDate!);
+      if (showPregnancySizeComparison) {
+        sizeComparison = PregnancySizeComparison.forWeek(info.week);
+      }
       big = info.weekDayLabel;
       sub = info.overdue
           ? 'Termin porodu: ${formatDate(info.dueDate)} • po terminie'
@@ -86,6 +100,10 @@ class StageSummaryCard extends StatelessWidget {
               color: LullabayColors.charcoal.withOpacity(0.7),
             ),
           ),
+          if (sizeComparison != null) ...[
+            const SizedBox(height: 14),
+            _PregnancySizeComparisonView(comparison: sizeComparison!),
+          ],
           const SizedBox(height: 16),
           ClipRRect(
             borderRadius: BorderRadius.circular(8),
@@ -125,6 +143,63 @@ class StageSummaryCard extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(24),
       child: card,
+    );
+  }
+}
+
+class _PregnancySizeComparisonView extends StatelessWidget {
+  final PregnancySizeComparison comparison;
+
+  const _PregnancySizeComparisonView({required this.comparison});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: LullabayColors.sage.withOpacity(0.2),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          Text(comparison.emoji, style: const TextStyle(fontSize: 34)),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Orientacyjnie: wielkość jak',
+                  style: LullabayTypography.labelSmall.copyWith(
+                    color: LullabayColors.charcoal.withOpacity(0.7),
+                  ),
+                ),
+                Text(
+                  comparison.item,
+                  style: LullabayTypography.bodyMedium.copyWith(
+                    color: LullabayColors.charcoal,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  PregnancySizeComparison.sourceLabel,
+                  style: LullabayTypography.labelSmall.copyWith(
+                    color: LullabayColors.charcoal.withOpacity(0.55),
+                  ),
+                ),
+                Text(
+                  'To obrazowe porównanie, nie pomiar medyczny.',
+                  style: LullabayTypography.labelSmall.copyWith(
+                    color: LullabayColors.charcoal.withOpacity(0.55),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

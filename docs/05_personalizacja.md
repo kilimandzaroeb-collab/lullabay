@@ -55,6 +55,13 @@ Na starcie użytkownik podaje dane, na podstawie których aplikacja dobiera mate
 
 **Ograniczenie danych:** obecne JSON-y mają treści w szerokich przedziałach (ciąża: trzy trymestry; dziecko: przedziały kilku miesięcy), a nie osobny materiał dla każdego tygodnia/miesiąca. Selektor pozwala poruszać się po osi czasu, ale ekran jawnie pokazuje zakres źródłowej treści i nie przedstawia jej jako indywidualnego opisu wybranego tygodnia. Uzupełnienie materiałów per tydzień/wiek pozostaje kolejnym zadaniem redakcyjnym.
 
+## Etap 3 — sekcje etapowe (wdrożenie techniczne, 12.12.2026)
+
+- Model `ModuleStageContent` obsługuje opcjonalne pola `bodyChanges`, `curiosities` i źródła konkretnego etapu (`references`); starsze JSON-y bez tych pól nadal się wczytują.
+- Widok „Etap” i pełny materiał pokazują sekcje „Zmiany w ciele i samopoczuciu”, „Ciekawostki z materiałów” i istniejące wskazówki tylko wtedy, gdy dane są dostępne. Przy ciąży podpis źródła może dotyczyć konkretnego trymestru, zamiast całego modułu.
+- Dla trzech trymestrów rozdzielono w JSON istniejące informacje z lokalnego podsumowania i wskazano książkę wymienioną przy danym etapie. Nie dodano treści z internetu ani nowych zaleceń.
+- **Ograniczenie redakcyjne:** w repozytorium nie ma pełnych plików książek (jest tylko bibliografia i istniejące krótkie podsumowania JSON). Rozbudowa treści, weryfikacja medyczna i materiały per tydzień wymagają udostępnienia/akceptacji konkretnych fragmentów źródeł.
+
 Po wejściu na stronę główną widać **aktualny status płodu/dziecka** i widgety adekwatne do etapu:
 
 ### 1) Status płodu/dziecka (widget główny)

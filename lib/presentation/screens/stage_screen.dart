@@ -168,7 +168,7 @@ class _StageTimelineViewState extends State<_StageTimelineView> {
     final stage = RecommendationService.stageForWeek(module, _selectedWeek);
     if (stage == null) return const _NoStageData();
 
-    final sourceRange = _formatRange(stage.weekRange);
+    final contentRange = _formatRange(stage.weekRange);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -188,21 +188,18 @@ class _StageTimelineViewState extends State<_StageTimelineView> {
           title: 'Zakres dostępnej treści',
           message:
               'Wybrany tydzień to $_selectedWeek. Materiał poniżej obejmuje '
-              'cały zakres tygodni $sourceRange — obecne dane nie zawierają '
+              'cały zakres tygodni $contentRange — obecne dane nie zawierają '
               'osobnego opisu każdego tygodnia.',
         ),
         const SizedBox(height: 16),
         _LiteratureStageCard(
           moduleTitle: module.title,
           stageTitle: stage.title,
-          rangeLabel: 'Treść źródłowa: tygodnie $sourceRange',
+          rangeLabel: 'Zakres treści: tygodnie $contentRange',
           content: stage.content,
           bodyChanges: stage.bodyChanges,
           curiosities: stage.curiosities,
           tips: stage.tips,
-          sources: stage.referenceBooks.isNotEmpty
-              ? stage.referenceBooks
-              : module.referenceBooks,
         ),
         const SizedBox(height: 12),
         const _EducationalDisclaimer(
@@ -247,14 +244,11 @@ class _StageTimelineViewState extends State<_StageTimelineView> {
           child: _LiteratureStageCard(
             moduleTitle: module.title,
             stageTitle: stage.title,
-            rangeLabel: 'Treść źródłowa: $ageRangeLabel',
+            rangeLabel: 'Zakres treści: $ageRangeLabel',
             content: stage.content,
             bodyChanges: stage.bodyChanges,
             curiosities: stage.curiosities,
             tips: stage.tips,
-            sources: stage.referenceBooks.isNotEmpty
-                ? stage.referenceBooks
-                : module.referenceBooks,
           ),
         ),
       );
@@ -435,7 +429,6 @@ class _LiteratureStageCard extends StatelessWidget {
   final List<String> bodyChanges;
   final List<String> curiosities;
   final List<String> tips;
-  final List<String> sources;
 
   const _LiteratureStageCard({
     required this.moduleTitle,
@@ -445,7 +438,6 @@ class _LiteratureStageCard extends StatelessWidget {
     this.bodyChanges = const <String>[],
     this.curiosities = const <String>[],
     required this.tips,
-    required this.sources,
   });
 
   @override
@@ -498,34 +490,6 @@ class _LiteratureStageCard extends StatelessWidget {
             curiosities: curiosities,
             tips: tips,
           ),
-          if (sources.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            const Divider(color: LullabayColors.sage),
-            const SizedBox(height: 8),
-            Text(
-              'Źródła materiału',
-              style: LullabayTypography.labelSmall.copyWith(
-                color: LullabayColors.clay,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              sources.join(' • '),
-              style: LullabayTypography.labelSmall.copyWith(
-                color: LullabayColors.charcoal.withOpacity(0.68),
-                height: 1.45,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'Data ostatniej weryfikacji nie jest jeszcze zapisana w danych modułu.',
-              style: LullabayTypography.labelSmall.copyWith(
-                color: LullabayColors.charcoal.withOpacity(0.54),
-                fontStyle: FontStyle.italic,
-              ),
-            ),
-          ],
         ],
       ),
     );

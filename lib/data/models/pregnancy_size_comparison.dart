@@ -54,9 +54,6 @@ class PregnancySizeComparison {
     40: PregnancySizeComparison(week: 40, item: 'arbuz', emoji: '🍉'),
   };
 
-  static const sourceLabel =
-      'Alabama Cooperative Extension System (EFNEP), „Moms to Be: From Seed to Melon”';
-
   static PregnancySizeComparison? forWeek(int week) {
     if (week < 4) return null;
     return _byWeek[week.clamp(4, 40).toInt()];

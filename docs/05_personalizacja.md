@@ -40,7 +40,7 @@ Na starcie użytkownik podaje dane, na podstawie których aplikacja dobiera mate
 
 **Zrealizowano (zgodnie z nadrzędnym planem `docs/PLAN.md`, sekcja 5 — dashboard „Dla mnie"):**
 - Dolna nawigacja (5 pozycji): Dla mnie, Etap, Wiedza, Kalendarz, Profil — `MainShell` + `StatefulShellRoute`
-- Dashboard: nagłówek kontekstowy (powitanie + etap) → karta etapu (tydzień/dzień, EDD, pasek postępu) → „Najważniejsze teraz" (rekomendacje z książek, ze źródłem i powodem pokazania) → najbliższe wydarzenie (stan pusty) → skróty → „Dla Ciebie" (tematy + stan pusty ulubionych)
+- Dashboard: nagłówek kontekstowy (powitanie + etap) → karta etapu (tydzień/dzień, EDD, pasek postępu) → „Najważniejsze teraz" (rekomendacje dopasowane do etapu i zainteresowań, z krótkim wyjaśnieniem) → najbliższe wydarzenie (stan pusty) → skróty → „Dla Ciebie" (tematy + stan pusty ulubionych)
 - `RecommendationService` — dobór rekomendacji: etap (tydzień/wiek) + zainteresowania, treści wyłącznie z `assets/data/*.json` + testy jednostkowe
 - Katalog Wiedza: 6 modułów z wyszukiwaniem po tytule, karty prowadzą do ekranu modułu
 - Zakładki Etap / Kalendarz / Profil: podsumowanie etapu, stan pusty kalendarza, podsumowanie profilu z edycją
@@ -50,15 +50,15 @@ Na starcie użytkownik podaje dane, na podstawie których aplikacja dobiera mate
 
 - Zastąpiono ekran „w budowie” widokiem z selektorem tygodnia ciąży (1–40) lub miesiąca życia dziecka (1–12); można wracać do wcześniejszych i przeglądać kolejne okresy.
 - Dla ciąży wyświetlana jest treść z modułu `pregnancy`; dla dziecka — tematy z modułów Rozwój, Sen, Żywienie, Rodzicielstwo i Zabawy.
-- Ekran pokazuje źródła przypisane do modułu, dokładny zakres danych oraz informację, gdy data weryfikacji nie została zapisana. Treści zawierają zastrzeżenie edukacyjne; zakresy rozwoju są opisane jako orientacyjne.
+- Ekran pokazuje zakres dostępnej treści i zastrzeżenie edukacyjne; nazwy źródeł i metadane weryfikacji pozostają wewnętrzne. Zakresy rozwoju są opisane jako orientacyjne.
 - Dla statusu planowania dostępny jest osobny widok tematów oraz przejście do całego katalogu Wiedza.
 
-**Ograniczenie danych:** obecne JSON-y mają treści w szerokich przedziałach (ciąża: trzy trymestry; dziecko: przedziały kilku miesięcy), a nie osobny materiał dla każdego tygodnia/miesiąca. Selektor pozwala poruszać się po osi czasu, ale ekran jawnie pokazuje zakres źródłowej treści i nie przedstawia jej jako indywidualnego opisu wybranego tygodnia. Uzupełnienie materiałów per tydzień/wiek pozostaje kolejnym zadaniem redakcyjnym.
+**Ograniczenie danych:** obecne JSON-y mają treści w szerokich przedziałach (ciąża: trzy trymestry; dziecko: przedziały kilku miesięcy), a nie osobny materiał dla każdego tygodnia/miesiąca. Selektor pozwala poruszać się po osi czasu, ale ekran jawnie pokazuje zakres dostępnej treści i nie przedstawia jej jako indywidualnego opisu wybranego tygodnia. Uzupełnienie materiałów per tydzień/wiek pozostaje kolejnym zadaniem redakcyjnym.
 
 ## Etap 3 — sekcje etapowe (wdrożenie techniczne, 12.12.2026)
 
-- Model `ModuleStageContent` obsługuje opcjonalne pola `bodyChanges`, `curiosities` i źródła konkretnego etapu (`references`); starsze JSON-y bez tych pól nadal się wczytują.
-- Widok „Etap” i pełny materiał pokazują sekcje „Zmiany w ciele i samopoczuciu”, „Ciekawostki z materiałów” i istniejące wskazówki tylko wtedy, gdy dane są dostępne. Przy ciąży podpis źródła może dotyczyć konkretnego trymestru, zamiast całego modułu.
+- Model `ModuleStageContent` obsługuje opcjonalne pola `bodyChanges`, `curiosities` oraz wewnętrzne metadane dowodowe (`references`); starsze JSON-y bez tych pól nadal się wczytują.
+- Widok „Etap” i pełny materiał pokazują sekcje „Zmiany w ciele i samopoczuciu”, „Ciekawostki” i „Wskazówki” tylko wtedy, gdy dane są dostępne. Metadane źródeł pozostają w warstwie redakcyjnej i nie są wyświetlane użytkownikowi.
 - Dla trzech trymestrów rozdzielono w JSON istniejące informacje z lokalnego podsumowania i wskazano książkę wymienioną przy danym etapie. Nie dodano treści z internetu ani nowych zaleceń.
 - **Ograniczenie redakcyjne:** w repozytorium nie ma pełnych plików książek (jest tylko bibliografia i istniejące krótkie podsumowania JSON). Rozbudowa treści, weryfikacja medyczna i materiały per tydzień wymagają udostępnienia/akceptacji konkretnych fragmentów źródeł.
 
@@ -81,7 +81,7 @@ Po wejściu na stronę główną widać **aktualny status płodu/dziecka** i wid
 ### 4) Wskazówki — co warto zrobić / kupić / przygotować
 - Lista działań na dany etap (wizyty, badania, zakupy, przygotowanie domu/torby do szpitala)
 
-Każdy widget ma **źródło** (książka z `books/`), np. *What to Expect When You're Expecting*, *Ciąża dla bystrzaków*, *A Book for Midwives*, *Pregnancy Fitness*.
+Każdy widget zachowuje wewnętrzny ślad redakcyjny i dowodowy, który służy do weryfikacji treści; nazwy źródeł nie są pokazywane użytkownikowi.
 
 ---
 
@@ -95,7 +95,7 @@ Gdy użytkownik zadeklaruje dziecko (data urodzenia), widgety zmieniają się na
 
 ## Etap 4 — Katalog do wyboru
 
-- Ekran „Katalog" — wszystkie moduły i widgety z opisami i źródłami.
+- Ekran „Katalog" — wszystkie moduły i widgety z opisami.
 - Użytkownik włącza/wyłącza, zmienia kolejność — ekran główny układa się z wybranych elementów.
 - Zmiany zapisywane lokalnie, działają offline.
 

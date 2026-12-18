@@ -1,7 +1,7 @@
 {
   "moduleId": "sleep",
   "title": "Sen",
-  "description": "Uspokajanie niemowlęcia, rytm snu, metody 5 S i strategie snu oparte na literaturze.",
+  "description": "Uspokajanie niemowlęcia, rytm snu i strategie wspierające odpoczynek.",
   "references": [
     {"book": "Precious Little Sleep", "author": "Alexis Dubief", "year": 2017},
     {"book": "The Happiest Baby on the Block", "author": "Harvey Karp", "year": 2015},
@@ -11,19 +11,19 @@
     {
       "ageRange": "0-3 miesiące",
       "title": "Noworodek",
-      "content": "Noworodki śpią 16-18 godzin na dobę, ale w krótkich cyklach. 'Precious Little Sleep' podkreśla znaczenie stałych rytuałów przed snem i odpowiednich warunków (ciemność, cisza, ciepło).",
+      "content": "Noworodki zwykle śpią wiele godzin na dobę, ale w krótkich cyklach. Spokojny, powtarzalny rytuał i komfortowe warunki mogą wspierać odpoczynek.",
       "tips": ["Wprowadź rytuał przed snem (kąpiel, kołysanka).", "Utrzymuj temperaturę 18-20°C.", "Użyj białego szumu."]
     },
     {
       "ageRange": "3-6 miesięcy",
       "title": "Ustalenie rytmu",
-      "content": "W tym wieku dziecko zaczyna rozróżniać dzień i noc. 'The Happiest Baby on the Block' opisuje metodę 5 S (Swaddle, Side, Shush, Swing, Suck) jako skuteczny sposób uspokajania.",
+      "content": "W tym wieku rytm dnia i nocy stopniowo się rozwija. Uspokajanie może obejmować otulanie, ciche szumienie, łagodne kołysanie i ssanie; do snu niemowlę zawsze układaj na plecach.",
       "tips": ["Stosuj metodę 5 S.", "Wprowadź stałe pory drzemek.", "Obserwuj sygnały zmęczenia."]
     },
     {
       "ageRange": "6-12 miesięcy",
       "title": "Sen nocny",
-      "content": "Większość dzieci zaczyna spać dłużej w nocy. 'The Discontented Little Baby Book' sugeruje, że spokojne noce są możliwe przy konsekwentnych nawykach i odpowiednim wsparciu rodziców.",
+      "content": "U wielu dzieci z czasem wydłużają się odcinki snu nocnego, choć potrzeby snu są indywidualne. Spokojna, powtarzalna rutyna i wsparcie opiekuna mogą ułatwiać zasypianie.",
       "tips": ["Zachowaj konsekwencję w rytuałach.", "Unikaj karmienia jako metody uspokajania.", "Daj dziecku czas na samodzielne zasypianie."]
     }
   ]

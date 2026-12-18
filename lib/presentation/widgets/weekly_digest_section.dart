@@ -254,13 +254,7 @@ class _WeeklyDigestCard extends StatelessWidget {
                 height: 1.45,
               ),
             ),
-            const SizedBox(height: 4),
-            Text(
-              'Źródło: ${suggestion.source}',
-              style: LullabayTypography.labelSmall.copyWith(
-                color: LullabayColors.charcoal.withOpacity(0.6),
-              ),
-            ),
+            const SizedBox(height: 12),
             TextButton.icon(
               onPressed: onOpenSuggestion,
               icon: const Icon(Icons.menu_book_outlined),

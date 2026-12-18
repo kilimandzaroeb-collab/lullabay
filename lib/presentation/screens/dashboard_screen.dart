@@ -266,12 +266,6 @@ class _RecommendationCard extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                'Źródło: ${rec.source}',
-                style: LullabayTypography.labelSmall.copyWith(
-                  color: LullabayColors.clay.withOpacity(0.8),
-                ),
-              ),
-              Text(
                 rec.reason,
                 style: LullabayTypography.labelSmall.copyWith(
                   color: LullabayColors.leaf.withOpacity(0.9),

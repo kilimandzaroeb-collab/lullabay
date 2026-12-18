@@ -294,7 +294,6 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
               : 'Dziecko • ${stage.ageRange ?? 'zakres wieku niepodany'}',
           content: stage.content,
           tips: stage.tips,
-          sources: content.referenceBooks,
           isPregnancy: isPregnancy,
         );
 
@@ -474,7 +473,6 @@ class _KnowledgeArticle {
   final String scope;
   final String content;
   final List<String> tips;
-  final List<String> sources;
   final bool isPregnancy;
 
   const _KnowledgeArticle({
@@ -486,7 +484,6 @@ class _KnowledgeArticle {
     required this.scope,
     required this.content,
     required this.tips,
-    required this.sources,
     required this.isPregnancy,
   });
 
@@ -500,7 +497,6 @@ class _KnowledgeArticle {
         scope,
         content,
         tips.join(' '),
-        sources.join(' '),
       ].join(' ');
 
   String get excerpt {
@@ -525,7 +521,6 @@ class _KnowledgeArticleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sourceLine = article.sources.take(2).join(' • ');
     return Material(
       color: LullabayColors.cream,
       borderRadius: BorderRadius.circular(18),
@@ -591,17 +586,6 @@ class _KnowledgeArticleCard extends StatelessWidget {
                   style: LullabayTypography.bodyMedium.copyWith(
                     color: LullabayColors.charcoal.withOpacity(0.78),
                     height: 1.45,
-                  ),
-                ),
-              ],
-              if (article.sources.isNotEmpty) ...[
-                const SizedBox(height: 10),
-                Text(
-                  'Źródła: $sourceLine',
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: LullabayTypography.labelSmall.copyWith(
-                    color: LullabayColors.charcoal.withOpacity(0.6),
                   ),
                 ),
               ],

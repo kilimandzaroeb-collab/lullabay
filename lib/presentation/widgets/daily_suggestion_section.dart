@@ -189,13 +189,6 @@ class _DailySuggestionCard extends StatelessWidget {
               height: 1.45,
             ),
           ),
-          const SizedBox(height: 6),
-          Text(
-            'Źródło: ${suggestion.source}',
-            style: LullabayTypography.labelSmall.copyWith(
-              color: LullabayColors.charcoal.withOpacity(0.6),
-            ),
-          ),
           const SizedBox(height: 14),
           Wrap(
             spacing: 8,

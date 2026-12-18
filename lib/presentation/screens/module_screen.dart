@@ -129,9 +129,6 @@ class ModuleScreen extends ConsumerWidget {
                   bodyChanges: entry.value.bodyChanges,
                   curiosities: entry.value.curiosities,
                   tips: entry.value.tips,
-                  sources: entry.value.referenceBooks.isNotEmpty
-                      ? entry.value.referenceBooks
-                      : module.referenceBooks,
                   isFavorite: library.isFavorite(ArticleReference(
                     moduleId: moduleId,
                     stageIndex: entry.key,
@@ -191,7 +188,6 @@ class _ModuleStageCard extends StatelessWidget {
   final List<String> bodyChanges;
   final List<String> curiosities;
   final List<String> tips;
-  final List<String> sources;
   final bool isFavorite;
   final VoidCallback onToggleFavorite;
 
@@ -202,14 +198,12 @@ class _ModuleStageCard extends StatelessWidget {
     this.bodyChanges = const <String>[],
     this.curiosities = const <String>[],
     required this.tips,
-    required this.sources,
     required this.isFavorite,
     required this.onToggleFavorite,
   });
 
   @override
   Widget build(BuildContext context) {
-    final sourceLine = sources.join(' • ');
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
@@ -259,26 +253,6 @@ class _ModuleStageCard extends StatelessWidget {
             curiosities: curiosities,
             tips: tips,
           ),
-          if (sources.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            const Divider(color: LullabayColors.sage),
-            const SizedBox(height: 6),
-            Text(
-              'Źródła materiału: $sourceLine',
-              style: LullabayTypography.labelSmall.copyWith(
-                color: LullabayColors.charcoal.withOpacity(0.68),
-                height: 1.45,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'Data ostatniej weryfikacji nie jest podana w danych modułu.',
-              style: LullabayTypography.labelSmall.copyWith(
-                color: LullabayColors.charcoal.withOpacity(0.52),
-                fontStyle: FontStyle.italic,
-              ),
-            ),
-          ],
         ],
       ),
     );

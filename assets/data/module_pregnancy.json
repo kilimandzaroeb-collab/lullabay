@@ -1,7 +1,7 @@
 {
   "moduleId": "pregnancy",
   "title": "Ciąża",
-  "description": "Tygodnie ciąży z opisem rozwoju płodu, zmian w ciele matki i poradami z literatury.",
+  "description": "Informacje o rozwoju płodu, zmianach w ciele i przebiegu ciąży.",
   "references": [
     {"book": "Ciąża dla bystrzaków", "author": "Joanne Stone, Keith Eddleman", "year": 2016},
     {"book": "What to Expect When You're Expecting", "author": "Heidi Murkoff, Sharon Mazel", "year": 2024},
@@ -12,7 +12,7 @@
     {
       "weekRange": "1-12",
       "title": "Pierwszy trymestr",
-      "content": "Materiał źródłowy zwraca też uwagę na kwas foliowy i konsultację z lekarzem.",
+      "content": "Kwas foliowy i jego dawkowanie warto omówić z lekarzem lub położną.",
       "bodyChanges": [
         "W pierwszych tygodniach mogą pojawić się nudności i zmęczenie."
       ],
@@ -25,12 +25,12 @@
     {
       "weekRange": "13-27",
       "title": "Drugi trymestr",
-      "content": "W materiale podkreślono znaczenie badań prenatalnych i zdrowej diety.",
+      "content": "Zakres badań prenatalnych i sposób dbania o zbilansowaną dietę warto omówić z lekarzem lub położną.",
       "bodyChanges": [
-        "Drugi trymestr opisano w materiale jako okres większej energii."
+        "U części osób w drugim trymestrze może poprawić się poziom energii, ale samopoczucie jest indywidualne."
       ],
       "curiosities": [
-        "Materiał opisuje wzrost dziecka; pierwsze ruchy płodu mogą być odczuwalne około 20. tygodnia."
+        "Pierwsze ruchy płodu mogą być odczuwalne mniej więcej w połowie ciąży; u każdej osoby może to wyglądać inaczej."
       ],
       "references": ["What to Expect When You're Expecting"],
       "tips": ["Wykonaj badania prenatalne.", "Zadbaj o odpowiednią ilość białka i żelaza.", "Rozpocznij łagodne ćwiczenia."]
@@ -38,7 +38,7 @@
     {
       "weekRange": "28-40",
       "title": "Trzeci trymestr",
-      "content": "Źródło opisuje również naturalne metody przygotowania do porodu.",
+      "content": "Przygotowanie do porodu może obejmować rozmowę o dostępnych metodach łagodzenia bólu i wsparciu podczas porodu.",
       "bodyChanges": [
         "Ciało przygotowuje się do porodu."
       ],

@@ -16,7 +16,7 @@ Aplikacja wspiera użytkownika, ale nie zastępuje lekarza, położnej ani inneg
 1. **Najpierw najważniejsze.** Użytkownik szybko widzi, co może być dla niego przydatne, bez konieczności przeglądania całej biblioteki.
 2. **Pełny katalog pozostaje dostępny.** Personalizacja jest pomocą, a nie ograniczeniem.
 3. **Spokojny, wspierający ton.** Bez straszenia, zawstydzania, oceniania i presji, że istnieje tylko jeden właściwy sposób rodzicielstwa.
-4. **Wiarygodność jest widoczna.** Treści pokazują źródła, datę weryfikacji i zakres zastosowania.
+4. **Wiarygodność jest procesem redakcyjnym.** Źródła, dowody i daty przeglądu są przechowywane wewnętrznie do audytu; interfejs podaje użytkownikowi jasną treść i jej zakres bez listy źródeł.
 5. **Proste działanie.** Najczęstsze zadania da się wykonać w kilku intuicyjnych krokach.
 6. **Prywatność od początku.** Zbieramy tylko dane potrzebne do wybranych funkcji; ustawienia są zrozumiałe i łatwo dostępne.
 7. **Dostępność i inkluzywność.** Projekt uwzględnia różnych opiekunów, różne potrzeby i różne modele rodziny.
@@ -243,7 +243,7 @@ Współdzielenie jest opcjonalne. Konto jednej osoby powinno działać samodziel
 
 ### Źródła i redakcja
 
-Każdy materiał powinien mieć metadane: autora, recenzenta, źródła, datę publikacji i datę przeglądu. Panel redakcyjny powinien pozwalać na aktualizację, wersjonowanie, wycofanie i oznaczenie materiału do ponownej weryfikacji.
+Każdy materiał powinien mieć wewnętrzne metadane: autora, recenzenta, źródła/dowody, datę publikacji i datę przeglądu. Panel redakcyjny powinien pozwalać na aktualizację, wersjonowanie, wycofanie i oznaczenie materiału do ponownej weryfikacji. Nazwy źródeł nie są domyślnie prezentowane użytkownikowi.
 
 ## 13. Kierunek wizualny
 
@@ -281,7 +281,7 @@ Może zostać dodany po dopracowaniu podstawowego motywu. Powinien być prawdziw
 
 ## 14. Zachowanie interfejsu i mikrointerakcje
 
-- Ważne akcje mają jasne etykiety: „Dodaj przypomnienie”, „Zapisz artykuł”, „Pokaż źródła”.
+- Ważne akcje mają jasne etykiety: „Dodaj przypomnienie”, „Zapisz artykuł”, „Czytaj pełny materiał”.
 - Po zapisaniu lub odhaczeniu pojawia się krótkie potwierdzenie.
 - Usuwanie i zmiany mają możliwość cofnięcia, gdy to praktyczne.
 - Długie ładowanie zastępują szkielety ekranów lub czytelny wskaźnik postępu.
@@ -346,7 +346,7 @@ Każdy ekran należy zaprojektować nie tylko dla sytuacji idealnej, ale także 
 2. Dashboard z rekomendacjami i skrótami.
 3. Widoki: planowanie, ciąża i dziecko do 1. roku życia.
 4. Katalog i wyszukiwarka zatwierdzonych treści.
-5. Artykuły ze źródłami, datą przeglądu i informacją o zakresie.
+5. Artykuły z jasnym zakresem treści; metadane dowodowe i data przeglądu są utrzymywane wewnętrznie.
 6. Ulubione i ostatnio czytane.
 7. Kalendarz z wydarzeniami własnymi i lokalnymi przypomnieniami.
 8. Podstawowe ustawienia prywatności i personalizacji.
@@ -376,4 +376,4 @@ Obserwujemy, czy użytkownik rozumie nazwy sekcji, czy potrafi znaleźć potrzeb
 
 ## 20. Podsumowanie doświadczenia
 
-Użytkownik otwiera aplikację i od razu widzi swój etap, najważniejsze materiały, nadchodzące wydarzenie i prosty sposób zadania pytania. Jeśli potrzebuje więcej, przechodzi do pełnego katalogu, sprawdza źródła, zapisuje artykuł albo dodaje własne przypomnienie. Interfejs pozostaje spokojny i czytelny, treść jest podawana bez presji, a użytkownik zachowuje kontrolę nad personalizacją, danymi i powiadomieniami.
+Użytkownik otwiera aplikację i od razu widzi swój etap, najważniejsze materiały, nadchodzące wydarzenie i prosty sposób zadania pytania. Jeśli potrzebuje więcej, przechodzi do pełnego katalogu, czyta materiał, zapisuje artykuł albo dodaje własne przypomnienie. Interfejs pozostaje spokojny i czytelny, treść jest podawana bez presji, a użytkownik zachowuje kontrolę nad personalizacją, danymi i powiadomieniami.

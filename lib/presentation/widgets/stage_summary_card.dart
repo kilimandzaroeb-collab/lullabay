@@ -184,12 +184,6 @@ class _PregnancySizeComparisonView extends StatelessWidget {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  PregnancySizeComparison.sourceLabel,
-                  style: LullabayTypography.labelSmall.copyWith(
-                    color: LullabayColors.charcoal.withOpacity(0.55),
-                  ),
-                ),
-                Text(
                   'To obrazowe porównanie, nie pomiar medyczny.',
                   style: LullabayTypography.labelSmall.copyWith(
                     color: LullabayColors.charcoal.withOpacity(0.55),

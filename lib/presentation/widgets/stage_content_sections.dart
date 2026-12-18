@@ -51,7 +51,7 @@ class StageContentSections extends StatelessWidget {
     if (curiosities.isNotEmpty) {
       addSection(
         _StageBulletSection(
-          title: 'Ciekawostki z materiałów',
+          title: 'Ciekawostki',
           icon: Icons.lightbulb_outline,
           items: curiosities,
         ),
@@ -60,7 +60,7 @@ class StageContentSections extends StatelessWidget {
     if (tips.isNotEmpty) {
       addSection(
         _StageBulletSection(
-          title: 'Wskazówki z materiałów',
+          title: 'Wskazówki',
           icon: Icons.tips_and_updates_outlined,
           items: tips,
         ),

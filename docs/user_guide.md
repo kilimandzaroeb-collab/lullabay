@@ -64,8 +64,5 @@ Plik `.apk` zostanie zapisany w `build/app/outputs/flutter-apk/`.
 - `assets/data/` — treść modułów (JSON)
 - `assets/images/` — ilustracje SVG
 
-## Materiały źródłowe
-Wszystkie treści modułów opierają się na książkach z folderu `books/`. Pełna lista: `books/ksiazki_szczegoly.md`.
-
 ## Wsparcie
 W razie pytań — skontaktuj się z użytkownikiem projektu (właściciel repozytorium GitHub).

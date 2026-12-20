@@ -3,8 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lullabay/core/design/colors.dart';
+import 'package:lullabay/core/design/illustrations.dart';
 import 'package:lullabay/core/design/typography.dart';
 import 'package:lullabay/core/providers/profile_providers.dart';
+import 'package:lullabay/data/models/user_profile.dart';
+import 'package:lullabay/presentation/widgets/page_header.dart';
 import 'package:lullabay/presentation/widgets/profile_form.dart';
 
 /// Ekran edycji profilu — użytkownik może w każdej chwili zmienić
@@ -34,10 +37,19 @@ class ProfileScreen extends ConsumerWidget {
       ),
       body: profileAsync.when(
         data: (profile) => SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              LullabayPageHeader(
+                eyebrow: 'Ustawienia',
+                title: 'Dostosuj swój profil',
+                subtitle:
+                    'Twoje dane zostają na tym urządzeniu. Zmienisz je w każdej chwili.',
+                illustration: _illustrationFor(profile),
+                fallbackIcon: Icons.tune_rounded,
+              ),
+              const SizedBox(height: 18),
               ProfileForm(
                 initialProfile: profile,
                 submitLabel: 'Zapisz zmiany',
@@ -46,26 +58,57 @@ class ProfileScreen extends ConsumerWidget {
                   if (context.mounted) context.pop();
                 },
               ),
-              const SizedBox(height: 24),
-              SizedBox(
+              const SizedBox(height: 18),
+              Container(
                 width: double.infinity,
-                child: OutlinedButton.icon(
-                  onPressed: () => _confirmDelete(context, ref),
-                  icon: const Icon(Icons.delete_outline, color: Colors.red),
-                  label: const Text(
-                    'Usuń profil i zacznij od nowa',
-                    style: TextStyle(color: Colors.red),
-                  ),
-                  style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: Colors.red),
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: LullabayColors.cream,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: LullabayColors.dustyRose.withOpacity(0.7),
                   ),
                 ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Zarządzanie profilem',
+                      style: LullabayTypography.bodyMedium.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: LullabayColors.charcoal,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Możesz usunąć profil i wrócić do wyboru etapu.',
+                      style: LullabayTypography.labelSmall.copyWith(
+                        color: LullabayColors.mutedText,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: () => _confirmDelete(context, ref),
+                        icon: const Icon(Icons.delete_outline, color: Colors.red),
+                        label: const Text(
+                          'Usuń profil i zacznij od nowa',
+                          style: TextStyle(color: Colors.red),
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          side: const BorderSide(color: Colors.red),
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              const SizedBox(height: 32),
+              const SizedBox(height: 24),
             ],
           ),
         ),
@@ -76,6 +119,13 @@ class ProfileScreen extends ConsumerWidget {
       ),
     );
   }
+
+  String _illustrationFor(UserProfile? profile) => switch (profile?.status) {
+        ProfileStatus.pregnancy => LullabayIllustrations.pregnancy,
+        ProfileStatus.baby => LullabayIllustrations.caregiverBaby,
+        ProfileStatus.planning => LullabayIllustrations.seedling,
+        _ => LullabayIllustrations.openBook,
+      };
 
   Future<void> _confirmDelete(BuildContext context, WidgetRef ref) async {
     final confirmed = await showDialog<bool>(

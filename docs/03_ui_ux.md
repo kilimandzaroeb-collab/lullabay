@@ -1,116 +1,72 @@
-# UI/UX Design — Lullabay Design System
+# UI/UX — system wizualny Lullabay
 
-## Filozofia designu
-Aplikacja ma być **ciepła, naturalna, intymna** — jak rozmowa z zaufaną położną lub przyjacielem, a nie jak kliniczna aplikacja medyczna. Design inspirowany naturą: ziemia, światło poranka, miękkość tkanin, ciepło skóry.
+## Kierunek
 
----
+Interfejs ma być ciepły, spokojny i lekki — wspierający, ale nie przypominający klinicznej aplikacji medycznej. Aktualny kierunek łączy kompaktowy, natywny układ mobilny z kremowymi powierzchniami, zgaszoną zielenią, delikatnymi obramowaniami i ilustracjami akwarelowymi. Priorytety: czytelność na telefonie, wyraźna hierarchia oraz zachowanie wszystkich dotychczasowych funkcji.
 
 ## Kolory
 
-### Paleta podstawowa (Natural Warm)
-| Kolor | HEX | Użycie | Kontrast (WCAG) |
-|---|---|---|---|
-| **Clay** (glina) | `#8B6F5A` | Nagłówki, akcenty, przyciski główne | 4.8:1 (AA) |
-| **Sand** (piasek) | `#F5EFE6` | Tło główne, karty | — |
-| **Leaf** (liść) | `#6B7B5C` | Ikony zdrowia, pozytywne komunikaty | 3.2:1 (na białym — używać z białym tekstem) |
-| **Cream** (krem) | `#FFF8F0` | Tło sekcji, tryb nocny | — |
-| **Charcoal** (węgiel) | `#2D2926` | Tekst główny, nagłówki | 12.5:1 (AAA) |
+Wartości są zdefiniowane w `lib/core/design/colors.dart`.
 
-### Paleta pomocnicza (Soft Pastels — dla ilustracji)
-| Kolor | HEX | Użycie |
+| Token | HEX | Zastosowanie |
 |---|---|---|
-| **Peach** | `#F4D0B5` | Akcenty, ilustracje, gradienty |
-| **Sage** | `#C5CDB5` | Tło modułów, ikony pomocnicze |
-| **Dusty Rose** | `#D4A5A5` | Ostrzeżenia (delikatne), powiadomienia |
-| **Midnight** | `#3A3A4A` | Tryb nocny, tło ciemne |
+| `primary` / `clay` | `#43898B` | Główne przyciski, aktywne ikony i akcenty |
+| `primaryDark` / `leaf` | `#347477` | Akcenty tekstowe i stany wybrane |
+| `sand` | `#F7F6F1` | Tło ekranów i delikatne tła pól |
+| `cream` | `#FFFEFB` | Karty i powierzchnie treści |
+| `charcoal` / `text` | `#273135` | Tekst podstawowy |
+| `border` | `#E5E2D9` | Subtelne obramowania i podziały |
+| `sage` | `#C8D8D0` | Wtórne tła i elementy wybrane |
+| `mint` | `#E1EEE8` | Miękkie podświetlenia i selekcje |
+| `peach` | `#F4DAD2` | Ciepłe akcenty ilustracyjne |
+| `dustyRose` | `#EFD2CC` | Delikatne akcenty ostrzegawcze |
+| `butter` | `#F6E9C9` | Tło dekoracyjne ilustracji |
 
----
+Tekst i istotne kontrolki powinny zachowywać wystarczający kontrast. Kolor nie jest jedynym sposobem komunikowania stanu — wybór ma także obramowanie, ikonę lub etykietę.
 
 ## Typografia
 
-| Rola | Font | Waga | Rozmiar (mobile) | Użycie |
-|---|---|---|---|---|
-| **Nagłówki** | Playfair Display (Serif) | 600 / 700 | 28–36 px | Tytuły sekcji, cytaty, nazwy modułów |
-| **Tekst główny** | Inter (Sans-serif) | 400 / 500 | 16–18 px | Treść poradników, opisy |
-| **Tekst pomocniczy** | Inter | 300 / 400 | 14 px | Podpisy, daty, etykiety |
-| **Przyciski** | Inter | 600 | 16 px | Przyciski główne i pomocnicze |
-| **Notatki użytkownika** | Playfair Display (Italic) | 400 | 18 px | Osobiste wpisy, cytaty, refleksje |
+Aplikacja używa Roboto (systemowego kroju Androida), zdefiniowanego w `lib/core/design/typography.dart`.
 
-### Zasady czytelności
-- **Interlinia**: 1.6 (dla tekstu głównego), 1.2 (dla nagłówków)
-- **Długość wiersza**: max 60 znaków (mobile) — zapobiega zmęczeniu oczu
-- **Kontrast**: minimum 4.5:1 (AA), cel 7:1 (AAA) dla tekstu głównego
-- **Wielkość przycisków**: min 48×48 dp (zgodnie z wytycznymi Material Design i WCAG 2.1)
+| Styl | Bazowy rozmiar | Waga / interlinia | Przeznaczenie |
+|---|---:|---|---|
+| `displayLarge` | 26 px | 700 / 1.16 | Nagłówki i tytuły |
+| `bodyMedium` | 14 px | 400 / 1.45 | Opisy i treść |
+| `labelSmall` | 12 px | 400 / 1.35 | Etykiety, podpisy, metadane |
 
----
+Rozmiary w widokach mogą być lokalnie zmniejszone dla kompaktowego układu, ale nie kosztem czytelności ani skalowania tekstu systemowego. Tekst główny powinien mieć swobodną interlinię; długie opisy nie mogą być obcinane bez dostępnej drogi do pełnej treści.
 
-## Ikonografia i ilustracje
+## Komponenty i układ
 
-- **Styl**: ręcznie rysowane, wektorowe ilustracje (SVG) — miękkie linie, brak ostrych krawędzi.
-- **Tematyka**: natura, macierzyństwo, dziecko, sen, jedzenie — wszystko w palecie `Natural Warm`.
-- **Brak zdjęć stockowych** — wszystko ilustracje, co buduje spójność i unikalność.
-- **Animacje**: ilustracje mogą subtelnie się poruszać (np. liść powiewa przy przewijaniu sekcji).
+- Wspólny nagłówek ekranu: `LullabayPageHeader` — tytuł, krótki opis, opcjonalna etykieta i dopasowana ilustracja.
+- Karty: powierzchnia `cream`, delikatne obramowanie `sage`/`border`, promień zwykle 20–22 px; cień tylko subtelny i oszczędny.
+- Odstępy: bazuj na wielokrotnościach 4/8 px; typowe przerwy między sekcjami to 14–20 px.
+- Przyciski główne: `primary`, czytelna etykieta, miękkie narożniki i obszar dotykowy co najmniej 48 dp.
+- Pola formularzy: pełne tło `cream` lub `sand`, spokojne obramowanie, wyraźny stan fokusu.
+- Filtry i wybory: widoczny stan wybrany oraz nieaktywny, bez zmiany logiki filtrów.
+- Dolna nawigacja: pięć głównych obszarów — **Dla mnie**, **Etap**, **Wiedza**, **Kalendarz**, **Profil**.
+- Układ ma pozostać responsywny na wąskich ekranach i przy powiększonym tekście.
 
----
+## Ilustracje
 
-## Kompozycja i układ
+Używamy zoptymalizowanych ilustracji WebP w `assets/images/watercolor_*.webp`. Mapowanie modułów i statusów profilu znajduje się w `lib/core/design/illustrations.dart`. Ekrany korzystają z tych samych ilustracji, a widżety obrazów powinny mieć ikonę zastępczą na wypadek braku zasobu. Ilustracja jest dekoracyjna — tekst i semantyka przekazują tę samą istotną informację.
 
-### Zasady
-1. **Asymetria z równowagą** — treść nie jest wyśrodkowana, ale ma wyraźną hierarchię. Nagłówki po lewej, ilustracje po prawej (lub odwrotnie), co tworzy dynamikę.
-2. **Dużo białej przestrzeni** — oddech między sekcjami. Aplikacja ma być "przestrzenna", nie ciasna.
-3. **Karty z miękkimi cieniami** — brak ostrych ram. Karty mają subtelny cień (`BoxShadow` z rozmyciem 20 px) i zaokrąglone rogi (24 px).
-4. **Nawigacja dolna (Bottom Navigation)** — 5 głównych sekcji: Ciąża, Dziecko, Moduły, Notatki, Profil. Ikony niestandardowe.
-5. **Gesty** — przewijanie w poziomie dla etapów ciąży (np. tygodnie), przewijanie pionowe dla treści.
+## Ekrany
 
----
+- **Dla mnie** — etap, codzienna sugestia, rekomendacje i skróty; skrót „Dodaj karmienie” prowadzi bezpośrednio do odpowiedniego formularza.
+- **Etap** — podsumowanie, nawigacja po tygodniach ciąży lub miesiącach życia dziecka oraz treści z lokalnej biblioteki.
+- **Wiedza** — wyszukiwarka, filtry, kategorie, ulubione i ostatnio czytane materiały. Odświeżenie wizualne nie może zmieniać zachowania filtrów.
+- **Szczegóły modułu** — materiały i wskazówki z lokalnych danych; możliwość zapisania ulubionych pozostaje dostępna.
+- **Kalendarz** — lista i widok miesiąca, filtry, dodawanie i edycja wydarzeń, statusy oraz lokalne przypomnienia.
+- **Profil** — podsumowanie etapu, dane i ustawienia podpowiedzi. Osobny ekran edycji zachowuje wybór statusu, perspektywy, roli, dat, pomiarów, zainteresowań, zapis i usuwanie profilu.
+- **Dziennik opieki** — wpisy, filtry, edycja, usuwanie i eksport. Formularz karmienia oraz timer pozostają niezmienione funkcjonalnie.
+- **Zapytaj** — wyszukiwanie w lokalnym katalogu; wyniki prowadzą do pełnych materiałów, bez generowania indywidualnych porad.
+- **Onboarding** — pięć kroków, postęp, możliwość pominięcia i lokalny zapis profilu.
 
-## Dostępność cyfrowa (WCAG 2.1 AA / AAA)
+## Dostępność i zaufanie
 
-### Wymagania
-- [ ] **Kontrast**: tekst `#2D2926` na `#F5EFE6` = 12.5:1 (AAA)
-- [ ] **Rozmiar dotyku**: przyciski min 48×48 dp, odstępy min 8 dp
-- [ ] **Font**: Inter — czytelny przy dysleksji, duże x-height
-- [ ] **Semantyka**: wszystkie elementy opisane (`Semantics` widget w Flutterze)
-- [ ] **Nawigacja głosowa**: wsparcie dla TalkBack / VoiceOver
-- [ ] **Skalowanie tekstu**: wsparcie dla systemowego powiększenia (do 200%)
-- [ ] **Tryb nocny i dzienny** — paleta `Midnight` / `Cream` automatycznie przełączana
-
----
-
-## Prototyp wizualny (opis ekranów)
-
-### Ekran główny
-- Tło: gradient `#F5EFE6` → `#FFF8F0`
-- Nagłówek (Playfair Display, 32 px): "Witaj w Lullabay"
-- Podtytuł (Inter, 16 px, kolor Clay): "Twoja podróż przez ciążę i pierwsze lata dziecka"
-- Karty modułów: Ciąża, Sen, Żywienie, Rozwój — każda z unikalną ilustracją i miękkim cieniem
-
-### Ekran modułu (np. Ciąża — tydzień 12)
-- Nagłówek sekcji: ilustracja płodu / macierzyństwa (lewa strona)
-- Treść (prawa strona): tytuł tygodnia, opis rozwoju, porady z literatury (z odnośnikiem do książki z folderu `books/`)
-- Przycisk "Dodaj notatkę" — delikatny, z ikoną długopisu
-
-### Ekran notatek
-- Tło: `#FFF8F0`
-- Tekst użytkownika (Playfair Display Italic, 18 px) — wygląda jak ręczny wpis w dzienniku
-- Data automatycznie dodawana
-- Możliwość eksportu do PDF
-
----
-
-## Unikalność — co wyróżnia aplikację
-- **Brak generycznych przycisków** — wszystko ma miękkie zaokrąglenia, niestandardowe kształty.
-- **Brak zdjęć** — wyłącznie ilustracje wektorowe, co buduje spójność z materiałami papierowymi.
-- **Brak "medycznego chłodu"** — kolory ziemiste, nie niebieskie i zielone szpitale.
-- **Typografia z charakterem** — serif (Playfair) dla emocji, sans-serif (Inter) dla czytelności.
-- **Animacje naturalne** — nie skokowe, ale płynne, jak oddech.
-
----
-
-## Zatwierdzenie przez użytkownika
-- [ ] Akceptacja palety kolorów `Natural Warm`
-- [ ] Akceptacja fontów (Playfair Display + Inter)
-- [ ] Akceptacja stylu ilustracji (wektorowe, miękkie linie)
-- [ ] Akceptacja zasad dostępności (WCAG 2.1 AA)
-- [ ] Akceptacja braku zdjęć — tylko ilustracje
-- [ ] Decyzja: czy aplikacja ma mieć tryb nocny jako domyślny opcjonalny?
+- Zachowuj semantyczne etykiety, podpowiedzi i rozmiary dotykowe.
+- Obsługuj TalkBack/VoiceOver, klawiaturę ekranową i systemowe powiększenie tekstu.
+- Stany ładowania, błędu, pustych danych i potwierdzenia muszą pozostać czytelne.
+- Treści edukacyjne nie zastępują konsultacji ze specjalistą; nie sugeruj, że orientacyjne zakresy są diagnozą.
+- Dane profilu, wpisy dziennika i wydarzenia pozostają lokalne zgodnie z istniejącym zachowaniem aplikacji.

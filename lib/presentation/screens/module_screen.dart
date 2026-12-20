@@ -3,11 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lullabay/core/design/colors.dart';
+import 'package:lullabay/core/design/illustrations.dart';
 import 'package:lullabay/core/design/typography.dart';
 import 'package:lullabay/core/providers/content_library_provider.dart';
 import 'package:lullabay/core/providers/content_providers.dart';
 import 'package:lullabay/data/models/content_library.dart';
 import 'package:lullabay/data/sources/module_json_loader.dart';
+import 'package:lullabay/presentation/widgets/page_header.dart';
 import 'package:lullabay/presentation/widgets/stage_content_sections.dart';
 
 /// Szczegółowa treść modułu lub pojedynczego materiału z katalogu.
@@ -82,37 +84,20 @@ class ModuleScreen extends ConsumerWidget {
         : module.stages.asMap().entries.toList();
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            hasSelectedStage ? 'MATERIAŁ Z KATALOGU' : 'Z LITERATURY',
-            style: LullabayTypography.labelSmall.copyWith(
-              color: LullabayColors.clay,
-              letterSpacing: 1.4,
-              fontWeight: FontWeight.w600,
-            ),
+          LullabayPageHeader(
+            eyebrow: hasSelectedStage ? 'Materiał z katalogu' : 'Z literatury',
+            title: module.title,
+            subtitle: module.description.isNotEmpty
+                ? module.description
+                : 'Materiały dostępne lokalnie, do odkrywania we własnym tempie.',
+            illustration: LullabayIllustrations.forModule(moduleId),
+            fallbackIcon: Icons.menu_book_outlined,
           ),
-          const SizedBox(height: 8),
-          Text(
-            module.title,
-            style: LullabayTypography.displayLarge.copyWith(
-              fontSize: 28,
-              color: LullabayColors.charcoal,
-            ),
-          ),
-          if (!hasSelectedStage && module.description.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Text(
-              module.description,
-              style: LullabayTypography.bodyMedium.copyWith(
-                color: LullabayColors.charcoal.withOpacity(0.72),
-                height: 1.5,
-              ),
-            ),
-          ],
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
           if (stages.isEmpty)
             const _ModuleMessage(
               title: 'Treści są w przygotowaniu',
@@ -206,10 +191,18 @@ class _ModuleStageCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: LullabayColors.cream,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: LullabayColors.sage.withOpacity(0.38)),
+        boxShadow: [
+          BoxShadow(
+            color: LullabayColors.charcoal.withOpacity(0.035),
+            blurRadius: 16,
+            offset: const Offset(0, 5),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

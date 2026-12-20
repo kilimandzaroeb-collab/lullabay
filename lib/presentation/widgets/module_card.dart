@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lullabay/core/design/colors.dart';
+import 'package:lullabay/core/design/illustrations.dart';
 import 'package:lullabay/core/design/typography.dart';
 import 'package:lullabay/data/models/module_model.dart';
 
@@ -14,41 +15,47 @@ class ModuleCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: () => context.push('/module/${module.id}'),
-      borderRadius: BorderRadius.circular(24),
+      borderRadius: BorderRadius.circular(22),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: LullabayColors.cream,
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: LullabayColors.sage.withOpacity(0.38)),
           boxShadow: [
             BoxShadow(
-              color: LullabayColors.clay.withOpacity(0.08),
-              blurRadius: 24,
-              offset: const Offset(0, 8),
+              color: LullabayColors.charcoal.withOpacity(0.035),
+              blurRadius: 16,
+              offset: const Offset(0, 5),
             ),
           ],
         ),
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Miejsce na ilustrację (SVG) — unikalny wygląd
             Container(
-              width: 64,
-              height: 64,
+              width: 72,
+              height: 72,
               decoration: BoxDecoration(
-                color: LullabayColors.sand,
-                borderRadius: BorderRadius.circular(16),
+                color: LullabayColors.mint.withOpacity(0.65),
+                borderRadius: BorderRadius.circular(18),
               ),
-              child: Center(
-                child: Text(
-                  module.id.substring(0, 2).toUpperCase(),
-                  style: LullabayTypography.displayLarge.copyWith(
-                    fontSize: 18,
-                    color: LullabayColors.clay,
+              clipBehavior: Clip.antiAlias,
+              child: Image.asset(
+                LullabayIllustrations.forModule(module.id),
+                fit: BoxFit.contain,
+                cacheWidth: 216,
+                excludeFromSemantics: true,
+                errorBuilder: (context, error, stackTrace) => const Center(
+                  child: Icon(
+                    Icons.menu_book_outlined,
+                    color: LullabayColors.leaf,
+                    size: 30,
                   ),
                 ),
               ),
             ),
-            const SizedBox(width: 20),
+            const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -56,8 +63,8 @@ class ModuleCard extends StatelessWidget {
                   Text(
                     module.title,
                     style: LullabayTypography.displayLarge.copyWith(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w600,
+                      fontSize: 19,
+                      fontWeight: FontWeight.w700,
                       color: LullabayColors.charcoal,
                     ),
                   ),

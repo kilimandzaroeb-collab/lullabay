@@ -3,12 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lullabay/core/design/colors.dart';
+import 'package:lullabay/core/design/illustrations.dart';
 import 'package:lullabay/core/design/typography.dart';
 import 'package:lullabay/core/providers/content_library_provider.dart';
 import 'package:lullabay/core/providers/content_providers.dart';
 import 'package:lullabay/data/models/content_library.dart';
 import 'package:lullabay/data/sources/module_json_loader.dart';
 import 'package:lullabay/domain/use_cases/knowledge_search_service.dart';
+import 'package:lullabay/presentation/widgets/page_header.dart';
 
 /// Proste wyszukiwanie pytań w lokalnym katalogu, bez generowania porad.
 class AskScreen extends ConsumerStatefulWidget {
@@ -83,27 +85,20 @@ class _AskScreenState extends ConsumerState<AskScreen> {
         : KnowledgeSearchService.search(_submittedQuery!, modules);
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(24, 12, 24, 32),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Czego szukasz?',
-            style: LullabayTypography.displayLarge.copyWith(
-              fontSize: 27,
-              color: LullabayColors.charcoal,
-            ),
+          LullabayPageHeader(
+            eyebrow: 'Lokalny katalog wiedzy',
+            title: 'Czego szukasz?',
+            subtitle:
+                'Wpisz pytanie lub wybierz temat. Pokażemy pasujące materiały '
+                'z katalogu — bez generowania indywidualnych porad.',
+            illustration: LullabayIllustrations.openBook,
+            fallbackIcon: Icons.search_rounded,
           ),
-          const SizedBox(height: 6),
-          Text(
-            'Wpisz pytanie lub wybierz temat. Pokażemy pasujące materiały '
-            'z lokalnego katalogu — bez generowania indywidualnych porad.',
-            style: LullabayTypography.bodyMedium.copyWith(
-              color: LullabayColors.charcoal.withOpacity(0.72),
-              height: 1.45,
-            ),
-          ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 16),
           TextField(
             controller: _searchController,
             textInputAction: TextInputAction.search,

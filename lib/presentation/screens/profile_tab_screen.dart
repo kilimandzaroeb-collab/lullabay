@@ -4,12 +4,14 @@ import 'package:go_router/go_router.dart';
 
 import 'package:lullabay/core/animations/lullabay_animations.dart';
 import 'package:lullabay/core/design/colors.dart';
+import 'package:lullabay/core/design/illustrations.dart';
 import 'package:lullabay/core/design/typography.dart';
 import 'package:lullabay/core/providers/daily_suggestion_provider.dart';
 import 'package:lullabay/core/providers/profile_providers.dart';
 import 'package:lullabay/data/models/daily_suggestion_settings.dart';
 import 'package:lullabay/data/models/module_model.dart';
 import 'package:lullabay/data/models/user_profile.dart';
+import 'package:lullabay/presentation/widgets/page_header.dart';
 import 'package:lullabay/presentation/widgets/stage_summary_card.dart';
 
 /// Zakładka „Profil" — podsumowanie roli i etapu oraz ustawienia
@@ -27,30 +29,14 @@ class ProfileTabScreen extends ConsumerWidget {
       body: SafeArea(
         child: profileAsync.when(
           data: (profile) => SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 LullabayAnimations.fadeSlideUp(
-                  child: Text(
-                    'Profil',
-                    style: LullabayTypography.displayLarge.copyWith(
-                      color: LullabayColors.clay,
-                    ),
-                  ),
+                  child: _ProfileHeader(profile: profile),
                 ),
-                const SizedBox(height: 8),
-                LullabayAnimations.fadeSlideUp(
-                  duration: const Duration(milliseconds: 800),
-                  child: Text(
-                    'Twoje dane zapisujemy lokalnie, na tym urządzeniu. '
-                    'Możesz je zmienić w każdej chwili.',
-                    style: LullabayTypography.bodyMedium.copyWith(
-                      color: LullabayColors.charcoal.withOpacity(0.7),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 28),
+                const SizedBox(height: 16),
                 LullabayAnimations.fadeSlideUp(
                   duration: const Duration(milliseconds: 900),
                   child: StageSummaryCard(profile: profile),
@@ -61,14 +47,33 @@ class ProfileTabScreen extends ConsumerWidget {
                     duration: const Duration(milliseconds: 1000),
                     child: Container(
                       width: double.infinity,
-                      padding: const EdgeInsets.all(24),
+                      padding: const EdgeInsets.all(18),
                       decoration: BoxDecoration(
                         color: LullabayColors.cream,
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: BorderRadius.circular(22),
+                        border: Border.all(
+                          color: LullabayColors.sage.withOpacity(0.38),
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: LullabayColors.charcoal.withOpacity(0.035),
+                            blurRadius: 16,
+                            offset: const Offset(0, 5),
+                          ),
+                        ],
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          Text(
+                            'Dane profilu',
+                            style: LullabayTypography.bodyMedium.copyWith(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              color: LullabayColors.charcoal,
+                            ),
+                          ),
+                          const SizedBox(height: 14),
                           _InfoRow(
                             label: 'Status',
                             value: _statusLabel(profile.status),
@@ -107,7 +112,7 @@ class ProfileTabScreen extends ConsumerWidget {
                               value:
                                   '${profile.babyWeightG!.toStringAsFixed(0)} g',
                             ),
-                          const SizedBox(height: 8),
+                          const Divider(height: 22, color: LullabayColors.border),
                           Text(
                             'Zainteresowania',
                             style: LullabayTypography.labelSmall.copyWith(
@@ -155,17 +160,18 @@ class ProfileTabScreen extends ConsumerWidget {
                   duration: const Duration(milliseconds: 1100),
                   child: SizedBox(
                     width: double.infinity,
-                    child: ElevatedButton(
+                    child: ElevatedButton.icon(
                       onPressed: () => context.push('/profile'),
+                      icon: const Icon(Icons.edit_outlined),
+                      label: const Text('Edytuj profil'),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: LullabayColors.clay,
+                        backgroundColor: LullabayColors.primary,
                         foregroundColor: LullabayColors.cream,
-                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        minimumSize: const Size.fromHeight(52),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),
                         ),
                       ),
-                      child: const Text('Edytuj profil'),
                     ),
                   ),
                 ),
@@ -179,6 +185,41 @@ class ProfileTabScreen extends ConsumerWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _ProfileHeader extends StatelessWidget {
+  final UserProfile? profile;
+
+  const _ProfileHeader({required this.profile});
+
+  @override
+  Widget build(BuildContext context) {
+    final illustration = switch (profile?.status) {
+      ProfileStatus.pregnancy => LullabayIllustrations.pregnancy,
+      ProfileStatus.baby => LullabayIllustrations.caregiverBaby,
+      ProfileStatus.planning => LullabayIllustrations.seedling,
+      _ => LullabayIllustrations.openBook,
+    };
+    final subtitle = switch (profile?.status) {
+      ProfileStatus.pregnancy =>
+        'Twoje dane na czas ciąży. Zapisujemy je lokalnie na tym urządzeniu.',
+      ProfileStatus.baby =>
+        'Twoje dane na etapie rodzicielstwa. Zapisujemy je lokalnie na tym urządzeniu.',
+      ProfileStatus.planning =>
+        'Twoje dane i preferencje do planowania, zapisane tylko na tym urządzeniu.',
+      ProfileStatus.knowledge =>
+        'Odkrywaj tematy na własnych zasadach. Dane pozostają na tym urządzeniu.',
+      _ => 'Ustaw swój etap. Dane zapisujemy lokalnie i możesz zmienić je w każdej chwili.',
+    };
+
+    return LullabayPageHeader(
+      eyebrow: 'Twoja przestrzeń',
+      title: 'Mój profil',
+      subtitle: subtitle,
+      illustration: illustration,
+      fallbackIcon: Icons.person_outline_rounded,
     );
   }
 }
@@ -226,10 +267,11 @@ class _SuggestionPreferencesSection extends ConsumerWidget {
         ref.watch(dailySuggestionSettingsProvider).asData?.value;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: LullabayColors.cream,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: LullabayColors.sage.withOpacity(0.38)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

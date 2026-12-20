@@ -82,15 +82,16 @@ class StageSummaryCard extends StatelessWidget {
     }
 
     final card = Container(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: LullabayColors.cream,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: LullabayColors.sage.withOpacity(0.38)),
         boxShadow: [
           BoxShadow(
-            color: LullabayColors.clay.withOpacity(0.08),
-            blurRadius: 24,
-            offset: const Offset(0, 8),
+            color: LullabayColors.charcoal.withOpacity(0.035),
+            blurRadius: 16,
+            offset: const Offset(0, 5),
           ),
         ],
       ),
@@ -167,7 +168,7 @@ class StageSummaryCard extends StatelessWidget {
     if (onTap == null) return card;
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(24),
+      borderRadius: BorderRadius.circular(22),
       child: card,
     );
   }

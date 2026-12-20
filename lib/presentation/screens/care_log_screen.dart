@@ -168,7 +168,7 @@ class _CareLogScreenState extends ConsumerState<CareLogScreen> {
               label: const Text('Wszystkie'),
               selected: _filter == null,
               onSelected: (_) => setState(() => _filter = null),
-              selectedColor: LullabayColors.sage,
+              selectedColor: LullabayColors.mint,
               backgroundColor: LullabayColors.cream,
             ),
             for (final type in CareEntryType.values)
@@ -176,7 +176,7 @@ class _CareLogScreenState extends ConsumerState<CareLogScreen> {
                 label: Text(type.label),
                 selected: _filter == type,
                 onSelected: (_) => setState(() => _filter = type),
-                selectedColor: LullabayColors.sage,
+                selectedColor: LullabayColors.mint,
                 backgroundColor: LullabayColors.cream,
               ),
           ],
@@ -1816,7 +1816,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
             _endedAt = null;
           }
         }),
-        selectedColor: LullabayColors.sage,
+        selectedColor: LullabayColors.mint,
         backgroundColor: LullabayColors.cream,
       );
 
@@ -1834,7 +1834,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
               ..add(value);
           }
         }),
-        selectedColor: LullabayColors.sage,
+        selectedColor: LullabayColors.mint,
         backgroundColor: LullabayColors.cream,
       );
 
@@ -1842,7 +1842,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
         label: Text(label),
         selected: _category == value,
         onSelected: (_) => setState(() => _category = value),
-        selectedColor: LullabayColors.sage,
+        selectedColor: LullabayColors.mint,
         backgroundColor: LullabayColors.cream,
       );
 
@@ -1853,7 +1853,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
           _category = value;
           _unitController.text = _defaultUnit(widget.type, value);
         }),
-        selectedColor: LullabayColors.sage,
+        selectedColor: LullabayColors.mint,
         backgroundColor: LullabayColors.cream,
       );
 

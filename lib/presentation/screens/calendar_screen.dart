@@ -4,10 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lullabay/core/design/colors.dart';
+import 'package:lullabay/core/design/illustrations.dart';
 import 'package:lullabay/core/design/typography.dart';
 import 'package:lullabay/core/providers/calendar_providers.dart';
 import 'package:lullabay/data/models/calendar_event.dart';
 import 'package:lullabay/data/services/calendar_notification_service.dart';
+import 'package:lullabay/presentation/widgets/page_header.dart';
 
 /// Kalendarz offline: własne wydarzenia i lokalnie zapisane ustawienia przypomnień.
 class CalendarScreen extends ConsumerStatefulWidget {
@@ -80,25 +82,19 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
     final visibleEvents = _filteredEvents(events);
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(24, 28, 24, 32),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Kalendarz',
-            style: LullabayTypography.displayLarge.copyWith(
-              color: LullabayColors.clay,
-            ),
+          LullabayPageHeader(
+            eyebrow: 'Planowanie na spokojnie',
+            title: 'Kalendarz',
+            subtitle:
+                'Wizyty, badania i własne zadania — zapisane na tym urządzeniu.',
+            illustration: LullabayIllustrations.stagePath,
+            fallbackIcon: Icons.calendar_month_outlined,
           ),
-          const SizedBox(height: 8),
-          Text(
-            'Wizyty, badania i własne zadania — zapisane na tym urządzeniu.',
-            style: LullabayTypography.bodyMedium.copyWith(
-              color: LullabayColors.charcoal.withOpacity(0.72),
-              height: 1.45,
-            ),
-          ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 14),
           _ReminderInfoCard(),
           const SizedBox(height: 18),
           SizedBox(
@@ -135,7 +131,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
                   label: Text(_filterLabel(filter)),
                   selected: _filter == filter,
                   onSelected: (_) => setState(() => _filter = filter),
-                  selectedColor: LullabayColors.sage,
+                  selectedColor: LullabayColors.mint,
                   backgroundColor: LullabayColors.cream,
                   labelStyle: LullabayTypography.labelSmall.copyWith(
                     color: LullabayColors.charcoal,
@@ -162,7 +158,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
                 label: const Text('Wszystkie'),
                 selected: _typeFilter == null,
                 onSelected: (_) => setState(() => _typeFilter = null),
-                selectedColor: LullabayColors.sage,
+                selectedColor: LullabayColors.mint,
                 backgroundColor: LullabayColors.cream,
               ),
               ChoiceChip(
@@ -171,7 +167,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
                 onSelected: (_) => setState(
                   () => _typeFilter = CalendarEventType.personal,
                 ),
-                selectedColor: LullabayColors.sage,
+                selectedColor: LullabayColors.mint,
                 backgroundColor: LullabayColors.cream,
               ),
               ChoiceChip(
@@ -180,7 +176,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
                 onSelected: (_) => setState(
                   () => _typeFilter = CalendarEventType.suggested,
                 ),
-                selectedColor: LullabayColors.sage,
+                selectedColor: LullabayColors.mint,
                 backgroundColor: LullabayColors.cream,
               ),
             ],
@@ -203,7 +199,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
                 onSelected: (_) => setState(
                   () => _viewMode = _CalendarViewMode.list,
                 ),
-                selectedColor: LullabayColors.sage,
+                selectedColor: LullabayColors.mint,
                 backgroundColor: LullabayColors.cream,
               ),
               ChoiceChip(
@@ -212,7 +208,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
                 onSelected: (_) => setState(
                   () => _viewMode = _CalendarViewMode.month,
                 ),
-                selectedColor: LullabayColors.sage,
+                selectedColor: LullabayColors.mint,
                 backgroundColor: LullabayColors.cream,
               ),
             ],

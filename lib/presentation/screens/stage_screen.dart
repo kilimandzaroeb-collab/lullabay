@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:lullabay/core/animations/lullabay_animations.dart';
 import 'package:lullabay/core/design/colors.dart';
+import 'package:lullabay/core/design/illustrations.dart';
 import 'package:lullabay/core/design/typography.dart';
 import 'package:lullabay/core/providers/content_providers.dart';
 import 'package:lullabay/core/providers/profile_providers.dart';
@@ -11,6 +12,7 @@ import 'package:lullabay/data/models/user_profile.dart';
 import 'package:lullabay/data/sources/module_json_loader.dart';
 import 'package:lullabay/domain/use_cases/pregnancy_calculator.dart';
 import 'package:lullabay/domain/use_cases/recommendation_service.dart';
+import 'package:lullabay/presentation/widgets/page_header.dart';
 import 'package:lullabay/presentation/widgets/stage_content_sections.dart';
 import 'package:lullabay/presentation/widgets/stage_summary_card.dart';
 
@@ -48,6 +50,22 @@ class StageScreen extends ConsumerWidget {
                     profile.dueDate == null) ||
                 (profile.status == ProfileStatus.baby &&
                     profile.birthDate == null);
+            final heroIllustration = switch (profile.status) {
+              ProfileStatus.pregnancy => LullabayIllustrations.pregnancy,
+              ProfileStatus.baby => LullabayIllustrations.caregiverBaby,
+              ProfileStatus.planning => LullabayIllustrations.seedling,
+              ProfileStatus.knowledge => LullabayIllustrations.openBook,
+            };
+            final heroSubtitle = profile.status == ProfileStatus.knowledge
+                ? 'Nie wybrano konkretnego etapu. Cały katalog wiedzy '
+                    'jest dostępny bez personalizacji według dat.'
+                : missingStageDate
+                    ? 'Dodaj datę w profilu, jeśli chcesz dopasować '
+                        'widok do tygodnia ciąży lub wieku dziecka. '
+                        'Możesz też od razu przeglądać katalog.'
+                    : 'Wiedza uporządkowana w czasie — bez obowiązkowego '
+                        'harmonogramu. Możesz wracać do wcześniejszych okresów '
+                        'i zaglądać do kolejnych.';
             final Widget stageContent;
             if (profile.status == ProfileStatus.knowledge) {
               stageContent = _GeneralKnowledgeOverview(
@@ -87,40 +105,26 @@ class StageScreen extends ConsumerWidget {
             }
 
             return SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(24, 28, 24, 32),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   LullabayAnimations.fadeSlideUp(
-                    child: Text(
-                      profile.status == ProfileStatus.knowledge
+                    child: LullabayPageHeader(
+                      eyebrow: profile.status == ProfileStatus.knowledge
+                          ? 'Twoja biblioteka'
+                          : 'Twoja podróż',
+                      title: profile.status == ProfileStatus.knowledge
                           ? 'Wiedza ogólna'
                           : 'Etap',
-                      style: LullabayTypography.displayLarge.copyWith(
-                        color: LullabayColors.clay,
-                      ),
+                      subtitle: heroSubtitle,
+                      illustration: heroIllustration,
+                      fallbackIcon: Icons.timeline_rounded,
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    profile.status == ProfileStatus.knowledge
-                        ? 'Nie wybrano konkretnego etapu. Cały katalog wiedzy '
-                            'jest dostępny bez personalizacji według dat.'
-                        : missingStageDate
-                            ? 'Dodaj datę w profilu, jeśli chcesz dopasować '
-                                'widok do tygodnia ciąży lub wieku dziecka. '
-                                'Możesz też od razu przeglądać katalog.'
-                            : 'Wiedza uporządkowana w czasie — bez obowiązkowego '
-                                'harmonogramu. Możesz wracać do wcześniejszych okresów '
-                                'i zaglądać do kolejnych.',
-                    style: LullabayTypography.bodyMedium.copyWith(
-                      color: LullabayColors.charcoal.withOpacity(0.72),
-                      height: 1.5,
-                    ),
-                  ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 16),
                   StageSummaryCard(profile: profile),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 16),
                   stageContent,
                 ],
               ),
@@ -498,15 +502,16 @@ class _LiteratureStageCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: LullabayColors.cream,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: LullabayColors.sage.withOpacity(0.38)),
         boxShadow: [
           BoxShadow(
-            color: LullabayColors.charcoal.withOpacity(0.04),
-            blurRadius: 18,
-            offset: const Offset(0, 6),
+            color: LullabayColors.charcoal.withOpacity(0.035),
+            blurRadius: 16,
+            offset: const Offset(0, 5),
           ),
         ],
       ),
@@ -648,7 +653,8 @@ class _GeneralKnowledgeOverview extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: LullabayColors.cream,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: LullabayColors.sage.withOpacity(0.38)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -708,7 +714,8 @@ class _MissingStageDateOverview extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: LullabayColors.cream,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: LullabayColors.sage.withOpacity(0.38)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -781,7 +788,8 @@ class _PlanningOverview extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: LullabayColors.cream,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: LullabayColors.sage.withOpacity(0.38)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

@@ -10,7 +10,7 @@ import 'package:lullabay/core/providers/daily_suggestion_provider.dart';
 import 'package:lullabay/core/providers/profile_providers.dart';
 import 'package:lullabay/domain/use_cases/daily_suggestion_service.dart';
 
-/// Karta „Dziś dla Was” — jedna spokojna, dopasowana podpowiedź bez serii.
+/// Karta „Mały krok na dziś” — jedna spokojna, dopasowana podpowiedź bez serii.
 class DailySuggestionSection extends ConsumerWidget {
   const DailySuggestionSection({super.key});
 
@@ -108,6 +108,8 @@ class DailySuggestionSection extends ConsumerWidget {
   }
 }
 
+enum _DailySuggestionAction { muteTopic, changeInterests }
+
 class _DailySuggestionCard extends StatelessWidget {
   final DailySuggestion suggestion;
   final VoidCallback onOpen;
@@ -127,16 +129,16 @@ class _DailySuggestionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: LullabayColors.cream,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: LullabayColors.sage.withOpacity(0.75)),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: LullabayColors.sage.withOpacity(0.68)),
         boxShadow: [
           BoxShadow(
-            color: LullabayColors.clay.withOpacity(0.06),
-            blurRadius: 18,
-            offset: const Offset(0, 5),
+            color: LullabayColors.clay.withOpacity(0.045),
+            blurRadius: 14,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
@@ -145,99 +147,133 @@ class _DailySuggestionCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.wb_sunny_outlined, color: LullabayColors.clay),
+              Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  color: LullabayColors.peach.withOpacity(0.45),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.wb_sunny_outlined,
+                  size: 18,
+                  color: LullabayColors.clay,
+                ),
+              ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Dziś dla Was',
-                  style: LullabayTypography.displayLarge.copyWith(
-                    fontSize: 20,
-                    color: LullabayColors.leaf,
+                  'Mały krok na dziś',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: LullabayTypography.bodyMedium.copyWith(
+                    fontSize: 15,
+                    color: LullabayColors.charcoal,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
-              Text(
-                'około 2 min',
-                style: LullabayTypography.labelSmall.copyWith(
-                  color: LullabayColors.charcoal.withOpacity(0.65),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                decoration: BoxDecoration(
+                  color: LullabayColors.peach.withOpacity(0.4),
+                  borderRadius: BorderRadius.circular(20),
                 ),
+                child: Text(
+                  'około 2 min',
+                  style: LullabayTypography.labelSmall.copyWith(
+                    fontSize: 10,
+                    color: LullabayColors.clay,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              PopupMenuButton<_DailySuggestionAction>(
+                tooltip: 'Ustawienia podpowiedzi',
+                padding: EdgeInsets.zero,
+                iconSize: 19,
+                onSelected: (action) {
+                  if (action == _DailySuggestionAction.muteTopic) {
+                    onMuteTopic();
+                  } else {
+                    onChangeInterests();
+                  }
+                },
+                itemBuilder: (context) => const [
+                  PopupMenuItem(
+                    value: _DailySuggestionAction.muteTopic,
+                    child: Text('Wycisz ten temat'),
+                  ),
+                  PopupMenuItem(
+                    value: _DailySuggestionAction.changeInterests,
+                    child: Text('Zmień zainteresowania'),
+                  ),
+                ],
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 8),
           Text(
             suggestion.text,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
             style: LullabayTypography.bodyMedium.copyWith(
+              fontSize: 14,
               color: LullabayColors.charcoal,
               fontWeight: FontWeight.w600,
-              height: 1.5,
+              height: 1.4,
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 5),
           Text(
-            '${suggestion.moduleTitle} • ${suggestion.stageTitle} • ${suggestion.scope}',
+            '${suggestion.moduleTitle} • ${suggestion.reason}',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: LullabayTypography.labelSmall.copyWith(
+              fontSize: 10,
               color: LullabayColors.leaf,
               fontWeight: FontWeight.w600,
             ),
           ),
-          const SizedBox(height: 6),
-          Text(
-            'Dlaczego to teraz? ${suggestion.reason}',
-            style: LullabayTypography.labelSmall.copyWith(
-              color: LullabayColors.charcoal.withOpacity(0.76),
-              height: 1.45,
-            ),
-          ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 8),
           Wrap(
-            spacing: 8,
-            runSpacing: 8,
+            spacing: 4,
+            runSpacing: 0,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               ElevatedButton.icon(
                 onPressed: onOpen,
-                icon: const Icon(Icons.menu_book_outlined),
+                icon: const Icon(Icons.menu_book_outlined, size: 17),
                 label: const Text('Zobacz'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: LullabayColors.clay,
                   foregroundColor: LullabayColors.cream,
-                  minimumSize: const Size(112, 48),
+                  minimumSize: const Size(104, 48),
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(13),
+                  ),
                 ),
               ),
-              OutlinedButton(
+              TextButton(
                 onPressed: onSkip,
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: LullabayColors.clay,
-                  minimumSize: const Size(96, 48),
+                style: TextButton.styleFrom(
+                  foregroundColor: LullabayColors.leaf,
+                  minimumSize: const Size(84, 48),
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
                 ),
                 child: const Text('Pomiń'),
               ),
             ],
           ),
-          const SizedBox(height: 6),
-          Wrap(
-            spacing: 4,
-            runSpacing: 0,
-            children: [
-              TextButton.icon(
-                onPressed: onMuteTopic,
-                icon: const Icon(Icons.volume_off_outlined, size: 18),
-                label: const Text('Wycisz temat'),
-              ),
-              TextButton.icon(
-                onPressed: onChangeInterests,
-                icon: const Icon(Icons.tune, size: 18),
-                label: const Text('Zmień zainteresowania'),
-              ),
-            ],
-          ),
+          const SizedBox(height: 3),
           Text(
-            'To propozycja edukacyjna, nie pilna porada medyczna. '
-            'Możesz wrócić do niej, kiedy chcesz.',
+            'Treść edukacyjna — nie zastępuje porady specjalisty.',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: LullabayTypography.labelSmall.copyWith(
-              color: LullabayColors.charcoal.withOpacity(0.55),
-              height: 1.4,
+              fontSize: 10,
+              color: LullabayColors.charcoal.withOpacity(0.58),
             ),
           ),
         ],
@@ -254,44 +290,45 @@ class _NoDailySuggestion extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(18),
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: LullabayColors.cream,
         borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: LullabayColors.sage.withOpacity(0.55)),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
-          const _SuggestionHeading(),
-          const SizedBox(height: 8),
-          Text(
-            'Nie mamy teraz dopasowanej podpowiedzi. Zainteresowania '
-            'i wyciszone tematy możesz zmienić w profilu.',
-            style: LullabayTypography.bodyMedium.copyWith(
-              color: LullabayColors.charcoal.withOpacity(0.7),
+          const Icon(Icons.wb_sunny_outlined, color: LullabayColors.clay),
+          const SizedBox(width: 9),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Mały krok na dziś',
+                  style: LullabayTypography.bodyMedium.copyWith(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  'Brak dopasowanej podpowiedzi. Zainteresowania i wyciszone tematy zmienisz w profilu.',
+                  style: LullabayTypography.labelSmall.copyWith(
+                    fontSize: 11,
+                    color: LullabayColors.charcoal.withOpacity(0.7),
+                  ),
+                ),
+              ],
             ),
           ),
-          TextButton.icon(
+          IconButton(
+            tooltip: 'Ustawienia podpowiedzi',
             onPressed: onOpenSettings,
-            icon: const Icon(Icons.tune),
-            label: const Text('Ustawienia podpowiedzi'),
+            icon: const Icon(Icons.tune, color: LullabayColors.leaf),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _SuggestionHeading extends StatelessWidget {
-  const _SuggestionHeading();
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      'Dziś dla Was',
-      style: LullabayTypography.displayLarge.copyWith(
-        fontSize: 20,
-        color: LullabayColors.leaf,
       ),
     );
   }

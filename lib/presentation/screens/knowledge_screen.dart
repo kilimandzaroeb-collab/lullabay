@@ -114,7 +114,15 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
               height: 1.45,
             ),
           ),
-          const SizedBox(height: 20),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: () => context.push('/zapytaj'),
+              icon: const Icon(Icons.help_outline, size: 18),
+              label: const Text('Zapytaj o temat'),
+            ),
+          ),
+          const SizedBox(height: 8),
           TextField(
             controller: _searchController,
             onChanged: (value) => setState(() => _query = value),

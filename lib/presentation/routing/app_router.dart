@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../data/models/care_entry.dart';
 import '../../data/repositories/user_profile_repository.dart';
+import '../screens/ask_screen.dart';
 import '../screens/calendar_screen.dart';
 import '../screens/care_log_screen.dart';
 import '../screens/dashboard_screen.dart';
@@ -83,6 +84,10 @@ class AppRouter {
       GoRoute(
         path: '/profile',
         builder: (context, state) => const ProfileScreen(),
+      ),
+      GoRoute(
+        path: '/zapytaj',
+        builder: (context, state) => const AskScreen(),
       ),
       GoRoute(
         path: '/opieka',

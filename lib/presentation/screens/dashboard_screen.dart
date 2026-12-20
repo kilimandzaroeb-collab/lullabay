@@ -836,7 +836,7 @@ class _ShortcutsSection extends StatelessWidget {
               _ShortcutPill(
                 icon: Icons.help_outline,
                 label: 'Zapytaj',
-                onTap: () => context.go('/wiedza'),
+                onTap: () => context.push('/zapytaj'),
               ),
               const SizedBox(width: 8),
               _ShortcutPill(

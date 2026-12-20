@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:lullabay/core/animations/lullabay_animations.dart';
 import 'package:lullabay/core/design/colors.dart';
+import 'package:lullabay/core/design/illustrations.dart';
 import 'package:lullabay/core/design/typography.dart';
 import 'package:lullabay/core/providers/content_library_provider.dart';
 import 'package:lullabay/core/providers/content_providers.dart';
@@ -94,7 +95,7 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
     final recommendations = _recommendedArticles(allArticles, profile);
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(18, 12, 18, 24),
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -106,7 +107,7 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
                   child: Text(
                     'Wiedza',
                     style: LullabayTypography.displayLarge.copyWith(
-                      fontSize: 25,
+                      fontSize: 23,
                       color: LullabayColors.charcoal,
                     ),
                   ),
@@ -122,22 +123,14 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 1),
-          Text(
-            'Odkrywaj materiały dla siebie i swojej rodziny.',
-            style: LullabayTypography.labelSmall.copyWith(
-              fontSize: 12,
-              color: LullabayColors.mutedText,
-            ),
-          ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           TextField(
             controller: _searchController,
             onChanged: (value) => setState(() => _query = value),
             textInputAction: TextInputAction.search,
             decoration: InputDecoration(
               isDense: true,
-              hintText: 'Szukaj treści, np. sen lub karmienie…',
+              hintText: 'Czego szukasz? np. karmienie, sen…',
               prefixIcon: const Icon(Icons.search, color: LullabayColors.clay),
               suffixIcon: _query.isEmpty
                   ? null
@@ -152,13 +145,13 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
               filled: true,
               fillColor: LullabayColors.cream,
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(12),
                 borderSide: BorderSide(
                   color: LullabayColors.clay.withOpacity(0.3),
                 ),
               ),
               enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(12),
                 borderSide: BorderSide(
                   color: LullabayColors.clay.withOpacity(0.3),
                 ),
@@ -210,7 +203,7 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
                   child: Text(
                     'Kategorie',
                     style: LullabayTypography.displayLarge.copyWith(
-                      fontSize: 18,
+                      fontSize: 17,
                       color: LullabayColors.charcoal,
                     ),
                   ),
@@ -238,7 +231,7 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
                   ? 'Polecane dla Ciebie'
                   : 'Materiały do odkrycia',
               style: LullabayTypography.displayLarge.copyWith(
-                fontSize: 20,
+                fontSize: 18,
                 color: LullabayColors.leaf,
               ),
             ),
@@ -361,6 +354,7 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
             return _KnowledgeCategoryCard(
               title: _categoryTitle(module.id),
               icon: _categoryIcon(module.id),
+              imageAsset: LullabayIllustrations.forModule(module.id),
               tint: _categoryTint(module.id),
               selected: _selectedModuleId == module.id,
               onTap: () => setState(() {
@@ -698,6 +692,7 @@ class _KnowledgeArticle {
 class _KnowledgeCategoryCard extends StatelessWidget {
   final String title;
   final IconData icon;
+  final String imageAsset;
   final Color tint;
   final bool selected;
   final VoidCallback onTap;
@@ -705,6 +700,7 @@ class _KnowledgeCategoryCard extends StatelessWidget {
   const _KnowledgeCategoryCard({
     required this.title,
     required this.icon,
+    required this.imageAsset,
     required this.tint,
     required this.selected,
     required this.onTap,
@@ -732,22 +728,37 @@ class _KnowledgeCategoryCard extends StatelessWidget {
               ),
             ),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Container(
-                    width: 42,
+                    width: 50,
                     height: 42,
                     decoration: BoxDecoration(
-                      color: LullabayColors.cream.withOpacity(0.72),
-                      shape: BoxShape.circle,
+                      color: LullabayColors.cream,
+                      borderRadius: BorderRadius.circular(11),
+                      border: Border.all(
+                        color: LullabayColors.border.withOpacity(0.6),
+                      ),
                     ),
                     alignment: Alignment.center,
-                    child: Icon(
-                      icon,
-                      size: 24,
-                      color: LullabayColors.primaryDark,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(10),
+                      child: Image.asset(
+                        imageAsset,
+                        width: 50,
+                        height: 42,
+                        fit: BoxFit.contain,
+                        cacheWidth: 150,
+                        cacheHeight: 126,
+                        excludeFromSemantics: true,
+                        errorBuilder: (context, error, stackTrace) => Icon(
+                          icon,
+                          size: 24,
+                          color: LullabayColors.primaryDark,
+                        ),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 6),
@@ -833,10 +844,22 @@ class _KnowledgeArticleCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(11),
                 ),
                 alignment: Alignment.center,
-                child: Icon(
-                  _icon,
-                  size: 30,
-                  color: LullabayColors.primaryDark,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(11),
+                  child: Image.asset(
+                    LullabayIllustrations.forModule(article.moduleId),
+                    width: 58,
+                    height: 68,
+                    fit: BoxFit.cover,
+                    cacheWidth: 174,
+                    cacheHeight: 204,
+                    excludeFromSemantics: true,
+                    errorBuilder: (context, error, stackTrace) => Icon(
+                      _icon,
+                      size: 30,
+                      color: LullabayColors.primaryDark,
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(width: 10),

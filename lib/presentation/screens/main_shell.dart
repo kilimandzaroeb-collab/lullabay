@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lullabay/core/design/colors.dart';
+import 'package:lullabay/core/design/typography.dart';
 
 /// Powłoka z prostą, lekką nawigacją inspirowaną makietą.
 class MainShell extends StatelessWidget {
@@ -113,6 +114,16 @@ class _ShellDestinationButton extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 160),
+              width: 22,
+              height: 2,
+              decoration: BoxDecoration(
+                color: selected ? color : Colors.transparent,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            const SizedBox(height: 3),
             Icon(
               selected ? destination.selectedIcon : destination.icon,
               size: 20,
@@ -124,8 +135,8 @@ class _ShellDestinationButton extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontFamily: 'Inter',
-                fontSize: 9.5,
+                fontFamily: LullabayTypography.fontFamily,
+                fontSize: 10,
                 height: 1,
                 fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
                 color: color,

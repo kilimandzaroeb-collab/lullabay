@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lullabay/core/design/colors.dart';
+import 'package:lullabay/core/design/illustrations.dart';
 import 'package:lullabay/core/design/typography.dart';
 import 'package:lullabay/core/providers/profile_providers.dart';
 import 'package:lullabay/data/models/user_profile.dart';
@@ -291,7 +292,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   Widget _page(List<Widget> children) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
+      padding: const EdgeInsets.fromLTRB(22, 14, 22, 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: children,
@@ -359,7 +360,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               'Wybierz etap,\nna którym jesteś',
               textAlign: TextAlign.center,
               style: LullabayTypography.displayLarge.copyWith(
-                fontSize: 25,
+                fontSize: 23,
                 height: 1.15,
                 color: LullabayColors.charcoal,
               ),
@@ -380,6 +381,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       const SizedBox(height: 20),
       _StageChoiceCard(
         icon: Icons.eco_outlined,
+        imageAsset: LullabayIllustrations.seedling,
         label: 'Planuję dziecko',
         selected: _status == ProfileStatus.planning,
         onTap: () => setState(() {
@@ -390,6 +392,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       const SizedBox(height: 9),
       _StageChoiceCard(
         icon: Icons.pregnant_woman,
+        imageAsset: LullabayIllustrations.pregnancy,
         label: 'Jestem w ciąży',
         selected: _status == ProfileStatus.pregnancy,
         onTap: () => setState(() {
@@ -400,6 +403,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       const SizedBox(height: 9),
       _StageChoiceCard(
         icon: Icons.baby_changing_station,
+        imageAsset: LullabayIllustrations.caregiverBaby,
         label: 'Jestem rodzicem / opiekunem',
         selected: _status == ProfileStatus.baby,
         onTap: () => setState(() {
@@ -410,6 +414,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       const SizedBox(height: 9),
       _StageChoiceCard(
         icon: Icons.menu_book_outlined,
+        imageAsset: LullabayIllustrations.openBook,
         label: 'Tylko szukam wiedzy',
         selected: _status == ProfileStatus.knowledge,
         onTap: () => setState(() {
@@ -826,12 +831,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
 class _StageChoiceCard extends StatelessWidget {
   final IconData icon;
+  final String imageAsset;
   final String label;
   final bool selected;
   final VoidCallback onTap;
 
   const _StageChoiceCard({
     required this.icon,
+    required this.imageAsset,
     required this.label,
     required this.selected,
     required this.onTap,
@@ -850,8 +857,8 @@ class _StageChoiceCard extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(12),
           child: Container(
-            constraints: const BoxConstraints(minHeight: 62),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+            constraints: const BoxConstraints(minHeight: 58),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
               color: selected ? LullabayColors.mint : LullabayColors.cream,
               borderRadius: BorderRadius.circular(12),
@@ -872,10 +879,21 @@ class _StageChoiceCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(10),
                   ),
                   alignment: Alignment.center,
-                  child: Icon(
-                    icon,
-                    size: 23,
-                    color: LullabayColors.primaryDark,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(9),
+                    child: Image.asset(
+                      imageAsset,
+                      width: 40,
+                      height: 40,
+                      fit: BoxFit.cover,
+                      cacheWidth: 120,
+                      excludeFromSemantics: true,
+                      errorBuilder: (context, error, stackTrace) => Icon(
+                        icon,
+                        size: 23,
+                        color: LullabayColors.primaryDark,
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -883,7 +901,7 @@ class _StageChoiceCard extends StatelessWidget {
                   child: Text(
                     label,
                     style: LullabayTypography.bodyMedium.copyWith(
-                      fontSize: 14,
+                      fontSize: 13,
                       color: LullabayColors.charcoal,
                       fontWeight: FontWeight.w600,
                     ),

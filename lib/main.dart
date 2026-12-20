@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/design/colors.dart';
+import 'core/design/typography.dart';
 import 'presentation/routing/app_router.dart';
 
 void main() {
@@ -34,7 +35,7 @@ class LullabayApp extends StatelessWidget {
       title: 'Lullabay',
       theme: ThemeData(
         useMaterial3: true,
-        fontFamily: 'Inter',
+        fontFamily: LullabayTypography.fontFamily,
         colorScheme: colorScheme,
         scaffoldBackgroundColor: LullabayColors.sand,
         appBarTheme: const AppBarTheme(
@@ -44,8 +45,8 @@ class LullabayApp extends StatelessWidget {
           elevation: 0,
           scrolledUnderElevation: 0,
           titleTextStyle: TextStyle(
-            fontFamily: 'Inter',
-            fontSize: 18,
+            fontFamily: LullabayTypography.fontFamily,
+            fontSize: 16,
             fontWeight: FontWeight.w600,
             color: LullabayColors.charcoal,
           ),
@@ -58,8 +59,8 @@ class LullabayApp extends StatelessWidget {
             vertical: 12,
           ),
           hintStyle: const TextStyle(
-            fontFamily: 'Inter',
-            fontSize: 13,
+            fontFamily: LullabayTypography.fontFamily,
+            fontSize: 12,
             color: LullabayColors.mutedText,
           ),
           border: OutlineInputBorder(
@@ -84,7 +85,7 @@ class LullabayApp extends StatelessWidget {
             foregroundColor: LullabayColors.cream,
             minimumSize: const Size.fromHeight(46),
             textStyle: const TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: LullabayTypography.fontFamily,
               fontSize: 14,
               fontWeight: FontWeight.w600,
             ),
@@ -102,7 +103,7 @@ class LullabayApp extends StatelessWidget {
             borderRadius: BorderRadius.circular(18),
           ),
           labelStyle: const TextStyle(
-            fontFamily: 'Inter',
+            fontFamily: LullabayTypography.fontFamily,
             fontSize: 12,
             color: LullabayColors.charcoal,
           ),

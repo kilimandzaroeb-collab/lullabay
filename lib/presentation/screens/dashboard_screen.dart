@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:lullabay/core/animations/lullabay_animations.dart';
 import 'package:lullabay/core/design/colors.dart';
+import 'package:lullabay/core/design/illustrations.dart';
 import 'package:lullabay/core/design/typography.dart';
 import 'package:lullabay/core/providers/calendar_providers.dart';
 import 'package:lullabay/core/providers/content_library_provider.dart';
@@ -65,7 +66,7 @@ class _DashboardContent extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(18, 14, 18, 30),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -75,7 +76,7 @@ class _DashboardContent extends ConsumerWidget {
               profile: profile,
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           LullabayAnimations.fadeSlideUp(
             duration: const Duration(milliseconds: 850),
             child: _DashboardStageCard(
@@ -85,17 +86,17 @@ class _DashboardContent extends ConsumerWidget {
               ),
             ),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 14),
           const DailySuggestionSection(),
-          const SizedBox(height: 22),
+          const SizedBox(height: 16),
           _RecommendationsSection(),
-          const SizedBox(height: 18),
+          const SizedBox(height: 16),
           _ShortcutsSection(profile: profile),
-          const SizedBox(height: 26),
+          const SizedBox(height: 22),
           _NextEventSection(),
-          const SizedBox(height: 26),
+          const SizedBox(height: 22),
           const WeeklyDigestSection(),
-          const SizedBox(height: 26),
+          const SizedBox(height: 22),
           _ForYouSection(profile: profile),
           const SizedBox(height: 20),
         ],
@@ -139,6 +140,19 @@ class _DashboardHeader extends StatelessWidget {
     }
   }
 
+  String _contextIllustration(UserProfile profile) {
+    switch (profile.status) {
+      case ProfileStatus.pregnancy:
+        return LullabayIllustrations.pregnancy;
+      case ProfileStatus.baby:
+        return LullabayIllustrations.caregiverBaby;
+      case ProfileStatus.planning:
+        return LullabayIllustrations.seedling;
+      case ProfileStatus.knowledge:
+        return LullabayIllustrations.openBook;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final currentProfile = profile;
@@ -150,7 +164,7 @@ class _DashboardHeader extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: LullabayTypography.displayLarge.copyWith(
-              fontSize: 22,
+              fontSize: 20,
               color: LullabayColors.charcoal,
             ),
           ),
@@ -167,10 +181,20 @@ class _DashboardHeader extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  _contextIcon(currentProfile),
-                  size: 16,
-                  color: LullabayColors.leaf,
+                ClipOval(
+                  child: Image.asset(
+                    _contextIllustration(currentProfile),
+                    width: 18,
+                    height: 18,
+                    fit: BoxFit.cover,
+                    cacheWidth: 54,
+                    excludeFromSemantics: true,
+                    errorBuilder: (context, error, stackTrace) => Icon(
+                      _contextIcon(currentProfile),
+                      size: 16,
+                      color: LullabayColors.leaf,
+                    ),
+                  ),
                 ),
                 const SizedBox(width: 5),
                 Flexible(
@@ -230,14 +254,14 @@ class _DashboardStageCard extends StatelessWidget {
       label: '$topLabel $title. $actionLabel.',
       child: Material(
         color: LullabayColors.cream,
-        borderRadius: BorderRadius.circular(17),
+        borderRadius: BorderRadius.circular(15),
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(17),
+          borderRadius: BorderRadius.circular(15),
           child: Container(
-            padding: const EdgeInsets.fromLTRB(15, 13, 13, 13),
+            padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(17),
+              borderRadius: BorderRadius.circular(15),
               border: Border.all(color: LullabayColors.border),
               boxShadow: [
                 BoxShadow(
@@ -268,7 +292,7 @@ class _DashboardStageCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: LullabayTypography.displayLarge.copyWith(
-                          fontSize: 19,
+                          fontSize: 18,
                           height: 1.2,
                           color: LullabayColors.charcoal,
                         ),
@@ -317,66 +341,28 @@ class _StagePathIllustration extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ExcludeSemantics(
-      child: Container(
-        width: 66,
-        height: 78,
-        decoration: BoxDecoration(
-          color: LullabayColors.butter.withOpacity(0.58),
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: CustomPaint(painter: _StagePathPainter()),
-            ),
-            const Positioned(
-              right: 8,
-              top: 8,
-              child: Icon(
-                Icons.spa_outlined,
-                size: 20,
-                color: LullabayColors.leaf,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(18),
+        child: SizedBox(
+          width: 72,
+          height: 72,
+          child: Image.asset(
+            LullabayIllustrations.stagePath,
+            fit: BoxFit.cover,
+            alignment: Alignment.centerRight,
+            cacheWidth: 216,
+            excludeFromSemantics: true,
+            errorBuilder: (context, error, stackTrace) => const ColoredBox(
+              color: LullabayColors.butter,
+              child: Center(
+                child: Icon(Icons.spa_outlined, color: LullabayColors.leaf),
               ),
             ),
-            const Positioned(
-              left: 9,
-              bottom: 8,
-              child: Icon(
-                Icons.circle,
-                size: 10,
-                color: LullabayColors.clay,
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
   }
-}
-
-class _StagePathPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = LullabayColors.leaf.withOpacity(0.46)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 4
-      ..strokeCap = StrokeCap.round;
-    final path = Path()
-      ..moveTo(size.width * 0.18, size.height * 0.82)
-      ..cubicTo(
-        size.width * 0.78,
-        size.height * 0.70,
-        size.width * 0.08,
-        size.height * 0.37,
-        size.width * 0.77,
-        size.height * 0.25,
-      );
-    canvas.drawPath(path, paint);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 /// Nagłówek sekcji dashboardu.
@@ -389,7 +375,7 @@ class _SectionTitle extends StatelessWidget {
     return Text(
       title,
       style: LullabayTypography.displayLarge.copyWith(
-        fontSize: 20,
+        fontSize: 18,
         color: LullabayColors.leaf,
       ),
     );
@@ -431,7 +417,7 @@ class _RecommendationsSection extends ConsumerWidget {
               );
             }
             return SizedBox(
-              height: 148,
+              height: 136,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: recs.length,
@@ -443,7 +429,7 @@ class _RecommendationsSection extends ConsumerWidget {
             );
           },
           loading: () => const SizedBox(
-            height: 150,
+            height: 136,
             child: Center(
               child: SizedBox(
                 width: 24,
@@ -487,18 +473,18 @@ class _RecommendationCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 166,
-      height: 148,
+      width: 156,
+      height: 136,
       child: Material(
         color: LullabayColors.cream,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(15),
         child: InkWell(
           onTap: () => context.push('/module/${rec.moduleId}'),
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(15),
           child: Container(
-            padding: const EdgeInsets.all(13),
+            padding: const EdgeInsets.all(11),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(15),
               border: Border.all(color: LullabayColors.sage.withOpacity(0.45)),
               boxShadow: [
                 BoxShadow(

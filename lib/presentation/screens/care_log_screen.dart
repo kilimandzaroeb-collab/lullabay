@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lullabay/core/design/colors.dart';
+import 'package:lullabay/core/design/illustrations.dart';
 import 'package:lullabay/core/design/typography.dart';
 import 'package:lullabay/core/providers/care_entry_provider.dart';
 import 'package:lullabay/core/providers/profile_providers.dart';
@@ -113,7 +114,7 @@ class _CareLogScreenState extends ConsumerState<CareLogScreen> {
     final latestFeeding = _latestFeeding(entries);
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 100),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
       children: [
         _InfoCard(
           icon: Icons.lock_outline,
@@ -1034,10 +1035,20 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
-                    Icons.child_care,
-                    size: 15,
-                    color: LullabayColors.primaryDark,
+                  ClipOval(
+                    child: Image.asset(
+                      LullabayIllustrations.caregiverBaby,
+                      width: 22,
+                      height: 22,
+                      fit: BoxFit.cover,
+                      cacheWidth: 66,
+                      excludeFromSemantics: true,
+                      errorBuilder: (context, error, stackTrace) => const Icon(
+                        Icons.child_care,
+                        size: 15,
+                        color: LullabayColors.primaryDark,
+                      ),
+                    ),
                   ),
                   const SizedBox(width: 4),
                   Text(
@@ -1061,7 +1072,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
       body: SafeArea(
         top: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(18, 8, 18, 16),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),
           children: [
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
@@ -1126,7 +1137,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
                         child: Text(
                           _formatFeedingDuration(elapsed),
                           style: LullabayTypography.displayLarge.copyWith(
-                            fontSize: 30,
+                            fontSize: 28,
                             fontWeight: FontWeight.w700,
                             color: LullabayColors.charcoal,
                           ),

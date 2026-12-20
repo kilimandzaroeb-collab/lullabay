@@ -61,7 +61,14 @@ void main() {
 
     await tester.tap(find.text('Otwórz formularz'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Zapisz'));
+    await tester.ensureVisible(find.text('Lewa'));
+    await tester.tap(find.text('Lewa'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Pomiń'));
+    await tester.tap(find.text('Pomiń'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Zapisz bez mierzenia czasu'));
+    await tester.tap(find.text('Zapisz bez mierzenia czasu'));
     await tester.pumpAndSettle();
 
     expect(savedEntry, isNotNull);

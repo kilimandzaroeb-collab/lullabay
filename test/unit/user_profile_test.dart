@@ -28,6 +28,25 @@ void main() {
       expect(restored.updatedAt, DateTime(2026, 12, 14, 10, 30));
     });
 
+    test('tryb wiedzy ogólnej zachowuje się w lokalnym JSON', () {
+      final profile = UserProfile(
+        status: ProfileStatus.knowledge,
+        gender: ProfileGender.man,
+        interests: const ['Sen dziecka'],
+        updatedAt: DateTime(2026, 12, 12),
+      );
+
+      final restored = UserProfile.fromJson(profile.toJson());
+
+      expect(restored.status, ProfileStatus.knowledge);
+      expect(restored.gender, ProfileGender.man);
+      expect(restored.dueDate, isNull);
+      expect(restored.birthDate, isNull);
+      expect(restored.role, isNull);
+      expect(restored.interests, ['Sen dziecka']);
+      expect(restored.shouldHighlightCoParentingContent, isFalse);
+    });
+
     test('nieznany status w JSON → pregnancy (domyślny)', () {
       final profile = UserProfile.fromJson({
         'status': 'coś-nieznanego',
@@ -67,6 +86,7 @@ void main() {
     test('statusy i role odtwarzane są z wartości JSON', () {
       expect(profileStatusFromValue('baby'), ProfileStatus.baby);
       expect(profileStatusFromValue('planning'), ProfileStatus.planning);
+      expect(profileStatusFromValue('knowledge'), ProfileStatus.knowledge);
       expect(profileStatusFromValue(null), ProfileStatus.pregnancy);
       expect(profileGenderFromValue('man'), ProfileGender.man);
       expect(profileGenderFromValue('woman'), ProfileGender.woman);
@@ -82,6 +102,7 @@ void main() {
         availableRolesFor(ProfileStatus.pregnancy),
         contains(ProfileRole.expectantFather),
       );
+      expect(availableRolesFor(ProfileStatus.knowledge), isEmpty);
     });
   });
 }

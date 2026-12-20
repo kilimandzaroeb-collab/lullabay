@@ -4,8 +4,8 @@
 /// Zapisywany lokalnie (shared_preferences, JSON) — offline-first, bez konta.
 /// Na podstawie profilu aplikacja dobiera adekwatne materiały z literatury.
 
-/// Status użytkownika — na jakim etapie jest.
-enum ProfileStatus { pregnancy, baby, planning }
+/// Główny kontekst użytkownika: etap rodziny albo ogólne przeglądanie wiedzy.
+enum ProfileStatus { pregnancy, baby, planning, knowledge }
 
 /// Płeć/perspektywa wybrana dobrowolnie do personalizacji treści.
 enum ProfileGender { woman, man, other, preferNotToSay }
@@ -148,6 +148,8 @@ List<ProfileRole> availableRolesFor(ProfileStatus status) {
         ProfileRole.other,
         ProfileRole.preferNotToSay,
       ];
+    case ProfileStatus.knowledge:
+      return const [];
   }
 }
 
@@ -161,6 +163,21 @@ extension ProfileStatusX on ProfileStatus {
         return 'baby';
       case ProfileStatus.planning:
         return 'planning';
+      case ProfileStatus.knowledge:
+        return 'knowledge';
+    }
+  }
+
+  String get label {
+    switch (this) {
+      case ProfileStatus.pregnancy:
+        return 'Ciąża';
+      case ProfileStatus.baby:
+        return 'Dziecko';
+      case ProfileStatus.planning:
+        return 'Planowanie';
+      case ProfileStatus.knowledge:
+        return 'Wiedza ogólna';
     }
   }
 }
@@ -172,6 +189,8 @@ ProfileStatus profileStatusFromValue(String? value) {
       return ProfileStatus.baby;
     case 'planning':
       return ProfileStatus.planning;
+    case 'knowledge':
+      return ProfileStatus.knowledge;
     case 'pregnancy':
     default:
       return ProfileStatus.pregnancy;
@@ -234,12 +253,14 @@ class UserProfile {
     required this.updatedAt,
   });
 
-  /// Highlight existing co-parenting and partner-support content for men who
-  /// are not the person carrying the pregnancy, or for a declared father role.
-  bool get shouldHighlightCoParentingContent =>
-      (gender == ProfileGender.man && role != ProfileRole.pregnantPerson) ||
-      role == ProfileRole.expectantFather ||
-      role == ProfileRole.father;
+  /// Highlight existing co-parenting and partner-support content only when a
+  /// family stage is selected; gender does not imply a role in general-knowledge mode.
+  bool get shouldHighlightCoParentingContent {
+    if (status == ProfileStatus.knowledge) return false;
+    return (gender == ProfileGender.man && role != ProfileRole.pregnantPerson) ||
+        role == ProfileRole.expectantFather ||
+        role == ProfileRole.father;
+  }
 
   factory UserProfile.fromJson(Map<String, dynamic> json) {
     return UserProfile(

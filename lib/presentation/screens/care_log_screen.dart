@@ -1052,14 +1052,24 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
               _sideChip('left', 'Lewa'),
               _sideChip('right', 'Prawa'),
               _sideChip('both', 'Obie'),
+              _sideChip('skip', 'Pomiń'),
             ],
           ),
           const SizedBox(height: 10),
           _timerPanel(
-            description: 'Timer jest opcjonalny. Zapisz karmienie także bez czasu i bez wskazania strony.',
+            description:
+                'Timer jest opcjonalny. Zapisz karmienie także bez czasu i bez wskazania strony.',
           ),
           const SizedBox(height: 10),
           _durationField(),
+          Align(
+            alignment: Alignment.center,
+            child: TextButton.icon(
+              onPressed: _saveWithoutTimer,
+              icon: const Icon(Icons.edit_note_outlined),
+              label: const Text('Zapisz bez mierzenia czasu'),
+            ),
+          ),
         ],
         if (_feedingMethods.any((method) => method != 'breastfeeding')) ...[
           const SizedBox(height: 12),
@@ -1087,6 +1097,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
             _sideChip('left', 'Lewa'),
             _sideChip('right', 'Prawa'),
             _sideChip('both', 'Obie'),
+            _sideChip('skip', 'Pomiń'),
           ],
         ),
         const SizedBox(height: 12),
@@ -1335,20 +1346,38 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
               height: 1.4,
             ),
           ),
-          const SizedBox(height: 8),
-          Semantics(
-            liveRegion: _timerRunning,
-            label: 'Czas zapisu ${_formatDuration(elapsed)}',
-            child: Text(
-              _formatDuration(elapsed),
-              style: LullabayTypography.displayLarge.copyWith(
-                fontSize: 24,
-                color: LullabayColors.leaf,
+          const SizedBox(height: 12),
+          Center(
+            child: Container(
+              width: 184,
+              height: 184,
+              decoration: BoxDecoration(
+                color: LullabayColors.cream,
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: _timerRunning
+                      ? LullabayColors.leaf
+                      : LullabayColors.sage,
+                  width: 8,
+                ),
+              ),
+              alignment: Alignment.center,
+              child: Semantics(
+                liveRegion: _timerRunning,
+                label: 'Czas zapisu ${_formatDuration(elapsed)}',
+                child: Text(
+                  _formatDuration(elapsed),
+                  style: LullabayTypography.displayLarge.copyWith(
+                    fontSize: 30,
+                    color: LullabayColors.charcoal,
+                  ),
+                ),
               ),
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 12),
           Wrap(
+            alignment: WrapAlignment.center,
             spacing: 8,
             runSpacing: 8,
             children: [
@@ -1374,7 +1403,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
                 ElevatedButton.icon(
                   onPressed: _finishTimer,
                   icon: const Icon(Icons.stop),
-                  label: const Text('Zakończ'),
+                  label: const Text('Zakończ i podsumuj'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: LullabayColors.clay,
                     foregroundColor: LullabayColors.cream,
@@ -1458,21 +1487,18 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
         backgroundColor: LullabayColors.cream,
       );
 
-  Widget _sideChip(String value, String label) => FilterChip(
+  Widget _sideChip(String value, String label) => ChoiceChip(
         label: Text(label),
-        selected: _breastSides.contains(value),
+        selected: value == 'skip'
+            ? _breastSides.isEmpty
+            : _breastSides.contains(value),
         onSelected: (selected) => setState(() {
-          if (value == 'both') {
+          if (value == 'skip' || !selected) {
+            _breastSides.clear();
+          } else {
             _breastSides
               ..clear()
-              ..addAll(selected ? ['both'] : []);
-          } else {
-            _breastSides.remove('both');
-            if (selected) {
-              _breastSides.add(value);
-            } else {
-              _breastSides.remove(value);
-            }
+              ..add(value);
           }
         }),
         selectedColor: LullabayColors.sage,
@@ -1572,6 +1598,26 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
       _durationController.text = minutes.toStringAsFixed(1);
       _durationEdited = false;
     });
+  }
+
+  void _saveWithoutTimer() {
+    final wasTimerStarted = _timerStarted;
+    final hasManualDuration = _durationEdited;
+    _stopwatch
+      ..stop()
+      ..reset();
+    _ticker?.cancel();
+    setState(() {
+      _timerStarted = false;
+      _timerRunning = false;
+      _timerFinished = false;
+      if (wasTimerStarted && !hasManualDuration) {
+        _durationController.clear();
+      }
+      _durationEdited = hasManualDuration;
+      if (wasTimerStarted) _endedAt = null;
+    });
+    _save();
   }
 
   void _save() {

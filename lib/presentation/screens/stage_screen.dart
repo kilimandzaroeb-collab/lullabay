@@ -43,9 +43,23 @@ class StageScreen extends ConsumerWidget {
               );
             }
 
+            final missingStageDate =
+                (profile.status == ProfileStatus.pregnancy &&
+                    profile.dueDate == null) ||
+                (profile.status == ProfileStatus.baby &&
+                    profile.birthDate == null);
             final Widget stageContent;
-            if (profile.status == ProfileStatus.planning) {
+            if (profile.status == ProfileStatus.knowledge) {
+              stageContent = _GeneralKnowledgeOverview(
+                onOpenKnowledge: () => context.go('/wiedza'),
+              );
+            } else if (profile.status == ProfileStatus.planning) {
               stageContent = _PlanningOverview(
+                onOpenKnowledge: () => context.go('/wiedza'),
+              );
+            } else if (missingStageDate) {
+              stageContent = _MissingStageDateOverview(
+                onAddDate: () => context.push('/profile'),
                 onOpenKnowledge: () => context.go('/wiedza'),
               );
             } else {
@@ -79,7 +93,9 @@ class StageScreen extends ConsumerWidget {
                 children: [
                   LullabayAnimations.fadeSlideUp(
                     child: Text(
-                      'Etap',
+                      profile.status == ProfileStatus.knowledge
+                          ? 'Wiedza ogólna'
+                          : 'Etap',
                       style: LullabayTypography.displayLarge.copyWith(
                         color: LullabayColors.clay,
                       ),
@@ -87,9 +103,16 @@ class StageScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Wiedza uporządkowana w czasie — bez obowiązkowego '
-                    'harmonogramu. Możesz wracać do wcześniejszych okresów '
-                    'i zaglądać do kolejnych.',
+                    profile.status == ProfileStatus.knowledge
+                        ? 'Nie wybrano konkretnego etapu. Cały katalog wiedzy '
+                            'jest dostępny bez personalizacji według dat.'
+                        : missingStageDate
+                            ? 'Dodaj datę w profilu, jeśli chcesz dopasować '
+                                'widok do tygodnia ciąży lub wieku dziecka. '
+                                'Możesz też od razu przeglądać katalog.'
+                            : 'Wiedza uporządkowana w czasie — bez obowiązkowego '
+                                'harmonogramu. Możesz wracać do wcześniejszych okresów '
+                                'i zaglądać do kolejnych.',
                     style: LullabayTypography.bodyMedium.copyWith(
                       color: LullabayColors.charcoal.withOpacity(0.72),
                       height: 1.5,
@@ -605,6 +628,130 @@ class _EducationalDisclaimer extends StatelessWidget {
                 color: LullabayColors.charcoal.withOpacity(0.65),
                 height: 1.45,
               ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _GeneralKnowledgeOverview extends StatelessWidget {
+  final VoidCallback onOpenKnowledge;
+
+  const _GeneralKnowledgeOverview({required this.onOpenKnowledge});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: LullabayColors.cream,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Wiedza, którą wybierasz sama lub sam',
+            style: LullabayTypography.displayLarge.copyWith(
+              fontSize: 22,
+              color: LullabayColors.charcoal,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Nie musisz podawać dat ani wybierać etapu. Przeglądaj tematy '
+            'we własnym tempie; cały katalog pozostaje dostępny.',
+            style: LullabayTypography.bodyMedium.copyWith(
+              color: LullabayColors.charcoal.withOpacity(0.75),
+              height: 1.5,
+            ),
+          ),
+          const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: onOpenKnowledge,
+              icon: const Icon(Icons.menu_book_outlined),
+              label: const Text('Otwórz katalog Wiedza'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: LullabayColors.clay,
+                foregroundColor: LullabayColors.cream,
+                minimumSize: const Size.fromHeight(48),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MissingStageDateOverview extends StatelessWidget {
+  final VoidCallback onAddDate;
+  final VoidCallback onOpenKnowledge;
+
+  const _MissingStageDateOverview({
+    required this.onAddDate,
+    required this.onOpenKnowledge,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: LullabayColors.cream,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Datę możesz dodać później',
+            style: LullabayTypography.displayLarge.copyWith(
+              fontSize: 22,
+              color: LullabayColors.charcoal,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Bez daty nie dopasowujemy widoku do tygodnia ciąży ani wieku dziecka. '
+            'Możesz ją uzupełnić teraz albo po prostu przeglądać materiały.',
+            style: LullabayTypography.bodyMedium.copyWith(
+              color: LullabayColors.charcoal.withOpacity(0.75),
+              height: 1.5,
+            ),
+          ),
+          const SizedBox(height: 14),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: onAddDate,
+              icon: const Icon(Icons.edit_calendar_outlined),
+              label: const Text('Uzupełnij profil'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: LullabayColors.clay,
+                foregroundColor: LullabayColors.cream,
+                minimumSize: const Size.fromHeight(48),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
+            ),
+          ),
+          Align(
+            alignment: Alignment.center,
+            child: TextButton.icon(
+              onPressed: onOpenKnowledge,
+              icon: const Icon(Icons.menu_book_outlined),
+              label: const Text('Przeglądaj katalog Wiedza'),
             ),
           ),
         ],

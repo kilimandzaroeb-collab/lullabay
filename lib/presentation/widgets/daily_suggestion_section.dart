@@ -226,8 +226,10 @@ class _DailySuggestionCard extends StatelessWidget {
           ),
           const SizedBox(height: 5),
           Text(
-            '${suggestion.moduleTitle} • ${suggestion.reason}',
-            maxLines: 1,
+            suggestion.scope.startsWith('Katalog Wiedza')
+                ? 'Z katalogu Wiedza • ${suggestion.moduleTitle} • ${suggestion.reason}'
+                : '${suggestion.moduleTitle} • ${suggestion.reason}',
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: LullabayTypography.labelSmall.copyWith(
               fontSize: 10,

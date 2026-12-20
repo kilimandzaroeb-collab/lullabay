@@ -26,8 +26,9 @@ class Recommendation {
   });
 }
 
-/// Dobór rekomendacji „Najważniejsze teraz" na podstawie profilu:
-/// najpierw etap (tydzień ciąży / wiek dziecka), potem zainteresowania.
+/// Dobór rekomendacji „Najważniejsze teraz” na podstawie profilu.
+/// Profile etapowe używają dat i zainteresowań; tryb wiedzy ogólnej nie
+/// zakłada etapu i uzupełnia pulę treściami do swobodnego odkrywania.
 /// Treści pochodzą wyłącznie z książek (assets/data/*.json).
 class RecommendationService {
   static const int maxRecommendations = 3;
@@ -100,6 +101,10 @@ class RecommendationService {
           }
         }
         break;
+      case ProfileStatus.knowledge:
+        // Bez wybranego etapu nie tworzymy rekomendacji etapowych; niżej
+        // uwzględniamy zainteresowania i ogólne materiały z katalogu.
+        break;
     }
 
     // Dla perspektywy mężczyzny lub ról taty wyróżniamy istniejący materiał
@@ -125,7 +130,9 @@ class RecommendationService {
             source: stage.referenceBooks.isNotEmpty
                 ? stage.referenceBooks.first
                 : parenting.firstReference,
-            reason: 'Dopasowano do wybranej perspektywy i etapu.',
+            reason: profile.status == ProfileStatus.knowledge
+                ? 'Dopasowano do wybranej perspektywy.'
+                : 'Dopasowano do wybranej perspektywy i etapu.',
             moduleId: 'parenting',
           ));
           break;
@@ -140,17 +147,61 @@ class RecommendationService {
       if (moduleId == null) continue;
       final content = modules[moduleId];
       if (content == null || content.stages.isEmpty) continue;
-      final tip = content.stages.first.tips.first;
-      if (result.any((r) => r.text == tip)) continue;
-      result.add(Recommendation(
-        text: tip,
-        source: content.firstReference,
-        reason: 'na podstawie zainteresowania: $interest',
+      final recommendation = _firstRecommendationFromModule(
+        content,
         moduleId: moduleId,
-      ));
+        reason: 'na podstawie zainteresowania: $interest',
+      );
+      if (recommendation == null ||
+          result.any((item) => item.text == recommendation.text)) {
+        continue;
+      }
+      result.add(recommendation);
+    }
+
+    // A general-knowledge profile has no current stage. If the user has not
+    // selected interests (or has room after those selections), keep the
+    // dashboard useful with clearly unanchored picks from the full catalog.
+    if (profile.status == ProfileStatus.knowledge &&
+        result.length < maxRecommendations) {
+      for (final entry in modules.entries) {
+        if (result.length >= maxRecommendations) break;
+        final recommendation = _firstRecommendationFromModule(
+          entry.value,
+          moduleId: entry.key,
+          reason: 'Propozycja do swobodnego odkrywania w katalogu Wiedza.',
+        );
+        if (recommendation == null ||
+            result.any((item) => item.text == recommendation.text)) {
+          continue;
+        }
+        result.add(recommendation);
+      }
     }
 
     return result;
+  }
+
+  static Recommendation? _firstRecommendationFromModule(
+    ModuleContent content, {
+    required String moduleId,
+    required String reason,
+  }) {
+    for (final stage in content.stages) {
+      for (final rawTip in stage.tips) {
+        final tip = rawTip.trim();
+        if (tip.isEmpty) continue;
+        return Recommendation(
+          text: tip,
+          source: stage.referenceBooks.isNotEmpty
+              ? stage.referenceBooks.first
+              : content.firstReference,
+          reason: reason,
+          moduleId: moduleId,
+        );
+      }
+    }
+    return null;
   }
 
   /// Etap ciąży dla danego tygodnia (weekRange typu "1-12").

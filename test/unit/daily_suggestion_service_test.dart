@@ -94,6 +94,48 @@ void main() {
       expect(suggestion.source, 'Źródło drugiego trymestru');
     });
 
+    test('wiedza ogólna pokazuje tylko wybrany temat bez sugerowania wieku', () {
+      final profile = UserProfile(
+        status: ProfileStatus.knowledge,
+        interests: const ['Sen dziecka'],
+        updatedAt: asOf,
+      );
+
+      final suggestion = DailySuggestionService.forProfile(
+        profile: profile,
+        modules: {'sleep': _sleepModule()},
+        date: asOf,
+      );
+
+      expect(suggestion, isNotNull);
+      expect(suggestion!.article.moduleId, 'sleep');
+      expect(suggestion.scope, 'Katalog Wiedza • swobodne odkrywanie');
+      expect(suggestion.scope, isNot(contains('miesięcy')));
+      expect(suggestion.reason, contains('Sen dziecka'));
+    });
+
+    test('bez zainteresowań tryb wiedzy ogólnej nie zakłada etapu', () {
+      final profile = UserProfile(
+        status: ProfileStatus.knowledge,
+        updatedAt: asOf,
+      );
+
+      final suggestion = DailySuggestionService.forProfile(
+        profile: profile,
+        modules: {
+          'sleep': _sleepModule(),
+          'pregnancy': _pregnancyModule(),
+        },
+        date: asOf,
+      );
+
+      expect(suggestion, isNotNull);
+      expect(suggestion!.scope, 'Katalog Wiedza • swobodne odkrywanie');
+      expect(suggestion.reason, contains('swobodnego odkrywania'));
+      expect(suggestion.scope, isNot(contains('tygodnie')));
+      expect(suggestion.scope, isNot(contains('miesięcy')));
+    });
+
     test('mężczyzna w ciąży może poznać treść rodzicielską z wyprzedzeniem', () {
       final profile = UserProfile(
         status: ProfileStatus.pregnancy,

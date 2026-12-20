@@ -25,7 +25,8 @@ class DailySuggestion {
   });
 }
 
-/// Dobiera wskazówkę offline na podstawie etapu, zainteresowań i wyciszeń.
+/// Dobiera wskazówkę offline na podstawie etapu, zainteresowań, katalogu
+/// ogólnego i wyciszeń.
 class DailySuggestionService {
   static DailySuggestion? forProfile({
     required UserProfile profile,
@@ -34,7 +35,7 @@ class DailySuggestionService {
     Set<String> mutedTopicIds = const <String>{},
   }) {
     final candidates = <DailySuggestion>[];
-    for (final moduleId in _preferredModuleIds(profile)) {
+    for (final moduleId in _preferredModuleIds(profile, modules.keys)) {
       if (mutedTopicIds.contains(moduleId)) continue;
       final module = modules[moduleId];
       if (module == null) continue;
@@ -58,8 +59,15 @@ class DailySuggestionService {
           stageTitle: stage.title,
           scope: _scope(
             stage,
-            previewForUpcomingStage: profile.status != ProfileStatus.baby &&
+            previewForUpcomingStage:
+                (profile.status == ProfileStatus.pregnancy ||
+                    profile.status == ProfileStatus.planning) &&
                 stage.ageRange != null,
+            generalExploration: profile.status == ProfileStatus.knowledge,
+            unanchoredPregnancy: profile.status == ProfileStatus.pregnancy &&
+                profile.dueDate == null,
+            unanchoredBaby: profile.status == ProfileStatus.baby &&
+                profile.birthDate == null,
           ),
           text: tip,
           source: stage.referenceBooks.isNotEmpty
@@ -77,7 +85,10 @@ class DailySuggestionService {
     return candidates[dayNumber.abs() % candidates.length];
   }
 
-  static List<String> _preferredModuleIds(UserProfile profile) {
+  static List<String> _preferredModuleIds(
+    UserProfile profile,
+    Iterable<String> availableModuleIds,
+  ) {
     final selectedModules = <String>[];
     for (final interest in profile.interests) {
       final moduleId = RecommendationService.interestModuleMap[interest];
@@ -108,6 +119,12 @@ class DailySuggestionService {
           ...defaults,
           ...perspectiveModules,
         ]);
+      case ProfileStatus.knowledge:
+        return unique([
+          ...perspectiveModules,
+          ...selectedModules,
+          ...availableModuleIds,
+        ]);
     }
   }
 
@@ -127,11 +144,39 @@ class DailySuggestionService {
         if (module.stages[i].ageRange != null) i,
     ];
 
+    if (profile.status == ProfileStatus.knowledge) {
+      final contentStageIndices = [
+        for (var i = 0; i < module.stages.length; i++)
+          if (module.stages[i].tips.any((tip) => tip.trim().isNotEmpty)) i,
+      ];
+      if (contentStageIndices.isEmpty) return null;
+
+      // Rotate through available material without attaching it to the user's
+      // pregnancy week or a child's age.
+      final dayNumber = DateTime.utc(asOf.year, asOf.month, asOf.day)
+          .difference(DateTime.utc(2020, 1, 1))
+          .inDays;
+      final moduleOffset = moduleId.codeUnits.fold<int>(
+        0,
+        (sum, unit) => sum + unit,
+      );
+      final selected = (dayNumber.abs() + moduleOffset) %
+          contentStageIndices.length;
+      return contentStageIndices[selected];
+    }
+
     if (profile.status == ProfileStatus.pregnancy ||
         profile.status == ProfileStatus.planning) {
       if (pregnancyStageIndices.isNotEmpty) {
-        if (profile.status == ProfileStatus.planning || profile.dueDate == null) {
+        if (profile.status == ProfileStatus.planning) {
           return pregnancyStageIndices.first;
+        }
+        if (profile.dueDate == null) {
+          final hasPregnancyInterest = profile.interests.any(
+            (interest) =>
+                RecommendationService.interestModuleMap[interest] == moduleId,
+          );
+          return hasPregnancyInterest ? pregnancyStageIndices.first : null;
         }
         final info = PregnancyCalculator.fromDueDate(profile.dueDate!, now: asOf);
         final week = info.week.clamp(1, 40).toInt();
@@ -162,11 +207,24 @@ class DailySuggestionService {
   static String _scope(
     ModuleStageContent stage, {
     required bool previewForUpcomingStage,
+    required bool generalExploration,
+    required bool unanchoredPregnancy,
+    required bool unanchoredBaby,
   }) {
+    if (generalExploration) {
+      return 'Katalog Wiedza • swobodne odkrywanie';
+    }
     if (stage.weekRange != null) {
-      return 'Ciąża • tygodnie ${stage.weekRange!.replaceAll('-', '–')}';
+      final range = stage.weekRange!.replaceAll('-', '–');
+      if (unanchoredPregnancy) {
+        return 'Materiał z katalogu • tygodnie $range (bez dopasowania do daty)';
+      }
+      return 'Ciąża • tygodnie $range';
     }
     final ageRange = stage.ageRange ?? 'zakres wieku niepodany';
+    if (unanchoredBaby) {
+      return 'Materiał z katalogu • $ageRange (bez dopasowania do daty)';
+    }
     return previewForUpcomingStage
         ? 'Dziecko • $ageRange (do poznania z wyprzedzeniem)'
         : 'Dziecko • $ageRange';
@@ -182,6 +240,9 @@ class DailySuggestionService {
     }
     final roleContext = _roleContext(profile.role);
     if (matchedInterest != null) {
+      if (profile.status == ProfileStatus.knowledge) {
+        return 'Wybrano na podstawie zainteresowania „$matchedInterest”.';
+      }
       if (profile.status != ProfileStatus.baby && moduleId != 'pregnancy') {
         return 'Wybrano na podstawie zainteresowania „$matchedInterest”; '
             'materiał można poznać z wyprzedzeniem.';
@@ -190,16 +251,27 @@ class DailySuggestionService {
     }
     if (moduleId == 'parenting' &&
         profile.shouldHighlightCoParentingContent &&
+        profile.status == ProfileStatus.knowledge) {
+      return 'Dopasowano do wybranej perspektywy.';
+    }
+    if (moduleId == 'parenting' &&
+        profile.shouldHighlightCoParentingContent &&
         profile.status != ProfileStatus.baby) {
       return 'Wybrano do poznania z wyprzedzeniem na podstawie Twojej perspektywy.';
     }
     switch (profile.status) {
       case ProfileStatus.pregnancy:
-        return 'Dopasowano do aktualnego tygodnia ciąży$roleContext.';
+        return profile.dueDate == null
+            ? 'Propozycja z katalogu ciąży; nie dopasowano jej do tygodnia.'
+            : 'Dopasowano do aktualnego tygodnia ciąży$roleContext.';
       case ProfileStatus.baby:
-        return 'Dopasowano do wieku dziecka$roleContext.';
+        return profile.birthDate == null
+            ? 'Propozycja z katalogu opieki; nie dopasowano jej do wieku.'
+            : 'Dopasowano do wieku dziecka$roleContext.';
       case ProfileStatus.planning:
         return 'Dopasowano do etapu przygotowań$roleContext.';
+      case ProfileStatus.knowledge:
+        return 'Propozycja do swobodnego odkrywania w katalogu Wiedza.';
     }
   }
 

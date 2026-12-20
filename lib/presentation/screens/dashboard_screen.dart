@@ -84,7 +84,9 @@ class _DashboardContent extends ConsumerWidget {
             duration: const Duration(milliseconds: 850),
             child: _DashboardStageCard(
               profile: profile,
-              onTap: () => context.go('/etap'),
+              onTap: () => context.go(
+                profile?.status == ProfileStatus.knowledge ? '/wiedza' : '/etap',
+              ),
             ),
           ),
           const SizedBox(height: 18),
@@ -123,6 +125,8 @@ class _DashboardHeader extends StatelessWidget {
         return PregnancyCalculator.fromBirthDate(profile.birthDate!).label;
       case ProfileStatus.planning:
         return 'Planowanie';
+      case ProfileStatus.knowledge:
+        return 'Wiedza ogólna';
     }
   }
 
@@ -134,6 +138,8 @@ class _DashboardHeader extends StatelessWidget {
         return Icons.baby_changing_station;
       case ProfileStatus.planning:
         return Icons.eco_outlined;
+      case ProfileStatus.knowledge:
+        return Icons.menu_book_outlined;
     }
   }
 
@@ -206,6 +212,7 @@ class _DashboardStageCard extends StatelessWidget {
     final currentProfile = profile;
     var title = 'Twój etap';
     var subtitle = 'Dopasuj aplikację do swojej sytuacji.';
+    var actionLabel = 'Przewodnik po etapie';
     double? progress;
     PregnancySizeComparison? comparison;
 
@@ -237,11 +244,17 @@ class _DashboardStageCard extends StatelessWidget {
     } else if (currentProfile?.status == ProfileStatus.planning) {
       title = 'Planowanie';
       subtitle = 'Przygotowania do dziecka';
+    } else if (currentProfile?.status == ProfileStatus.knowledge) {
+      title = 'Wiedza ogólna';
+      subtitle = 'Odkrywaj tematy w swoim tempie';
+      actionLabel = 'Przeglądaj wiedzę';
     }
 
     return Semantics(
       button: true,
-      label: 'Twój etap: $title. Otwórz przewodnik po etapie.',
+      label: currentProfile?.status == ProfileStatus.knowledge
+          ? 'Wiedza ogólna. Przeglądaj katalog Wiedza.'
+          : 'Twój etap: $title. Otwórz przewodnik po etapie.',
       child: Material(
         color: LullabayColors.cream,
         borderRadius: BorderRadius.circular(22),
@@ -271,7 +284,9 @@ class _DashboardStageCard extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'TWÓJ ETAP',
+                            currentProfile?.status == ProfileStatus.knowledge
+                                ? 'WIEDZA'
+                                : 'TWÓJ ETAP',
                             style: LullabayTypography.labelSmall.copyWith(
                               fontSize: 10,
                               color: LullabayColors.clay,
@@ -338,7 +353,7 @@ class _DashboardStageCard extends StatelessWidget {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(
-                                'Przewodnik po etapie',
+                                actionLabel,
                                 style: LullabayTypography.labelSmall.copyWith(
                                   fontSize: 11,
                                   color: LullabayColors.leaf,
@@ -498,7 +513,7 @@ class _RecommendationsSection extends ConsumerWidget {
           data: (recs) {
             if (recs.isEmpty) {
               return const _EmptyNote(
-                'Brak rekomendacji dla Twojego etapu.',
+                'Wybierz interesujące tematy w profilu lub odkrywaj pełny katalog wiedzy.',
               );
             }
             return SizedBox(

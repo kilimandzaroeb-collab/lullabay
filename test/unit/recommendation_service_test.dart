@@ -180,6 +180,44 @@ void main() {
       expect(recs[0].reason, contains('planowanie'));
     });
 
+    test('wiedza ogólna: rekomendacje wynikają z wybranych zainteresowań', () {
+      final profile = UserProfile(
+        status: ProfileStatus.knowledge,
+        interests: const ['Sen dziecka'],
+        updatedAt: DateTime.now(),
+      );
+
+      final recs = RecommendationService.forProfile(profile, {
+        'sleep': _sleepContent(),
+      });
+
+      expect(recs, hasLength(1));
+      expect(recs.single.text, 'Tip K');
+      expect(recs.single.reason, contains('Sen dziecka'));
+      expect(recs.single.moduleId, 'sleep');
+    });
+
+    test('wiedza ogólna bez zainteresowań dostaje ogólne treści katalogu', () {
+      final profile = UserProfile(
+        status: ProfileStatus.knowledge,
+        updatedAt: DateTime.now(),
+      );
+
+      final recs = RecommendationService.forProfile(profile, {
+        'pregnancy': _pregnancyContent(),
+        'development': _developmentContent(),
+      });
+
+      expect(recs, hasLength(2));
+      expect(recs.map((item) => item.moduleId), ['pregnancy', 'development']);
+      expect(
+        recs.every((item) => item.reason.contains('katalogu Wiedza')),
+        isTrue,
+      );
+      expect(recs.every((item) => !item.reason.contains('tygodnia')), isTrue);
+      expect(recs.every((item) => !item.reason.contains('wieku')), isTrue);
+    });
+
     test('brak modułów → pusta lista (bez wywalania)', () {
       final profile = UserProfile(
         status: ProfileStatus.pregnancy,

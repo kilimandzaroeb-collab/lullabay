@@ -7,9 +7,8 @@ import 'package:lullabay/data/models/user_profile.dart';
 /// Formularz profilu użytkownika — współdzielony przez ekran startowy
 /// (onboarding) i ekran edycji profilu.
 ///
-/// Użytkownik deklaruje: status (ciąża / dziecko / planowanie), datę
-/// (termin porodu lub urodzenia), potrzeby oraz — opcjonalnie — wzrost
-/// i wagę dziecka po wizycie u ginekologa.
+/// Użytkownik deklaruje etap lub ogólne przeglądanie wiedzy, opcjonalne daty,
+/// potrzeby oraz — opcjonalnie — wzrost i wagę dziecka po wizycie u ginekologa.
 class ProfileForm extends StatefulWidget {
   /// Istniejący profil (edycja) — null przy pierwszym uzupełnieniu.
   final UserProfile? initialProfile;
@@ -121,23 +120,26 @@ class _ProfileFormState extends State<ProfileForm> {
   }
 
   Future<void> _submit() async {
-    if (_role == null || !availableRolesFor(_status).contains(_role)) {
-      _showMessage('Wybierz swoją rolę lub „Wolę nie określać”.');
-      return;
+    if (_status != ProfileStatus.knowledge) {
+      if (_role == null || !availableRolesFor(_status).contains(_role)) {
+        _showMessage('Wybierz rolę lub „Wolę nie określać”.');
+        return;
+      }
+      if (_status == ProfileStatus.pregnancy && _dueDate == null) {
+        _showMessage('Wybierz przewidywany termin porodu, aby kontynuować.');
+        return;
+      }
+      if (_status == ProfileStatus.baby && _birthDate == null) {
+        _showMessage('Wybierz datę urodzenia dziecka, aby kontynuować.');
+        return;
+      }
     }
-    if (_status == ProfileStatus.pregnancy && _dueDate == null) {
-      _showMessage('Wybierz przewidywany termin porodu, aby kontynuować.');
-      return;
-    }
-    if (_status == ProfileStatus.baby && _birthDate == null) {
-      _showMessage('Wybierz datę urodzenia dziecka, aby kontynuować.');
-      return;
-    }
+
     setState(() => _saving = true);
     final profile = UserProfile(
       status: _status,
       gender: _gender,
-      role: _role,
+      role: _status == ProfileStatus.knowledge ? null : _role,
       dueDate: _status == ProfileStatus.pregnancy ? _dueDate : null,
       birthDate: _status == ProfileStatus.baby ? _birthDate : null,
       interests: _interests.toList(),
@@ -149,8 +151,11 @@ class _ProfileFormState extends State<ProfileForm> {
           : null,
       updatedAt: DateTime.now(),
     );
-    await widget.onSave(profile);
-    if (mounted) setState(() => _saving = false);
+    try {
+      await widget.onSave(profile);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
   }
 
   @override
@@ -160,36 +165,51 @@ class _ProfileFormState extends State<ProfileForm> {
       children: [
         // --- Status ---
         Text(
-          'Na jakim etapie jesteś?',
+          'Wybierz etap lub tryb korzystania',
           style: LullabayTypography.displayLarge.copyWith(
             fontSize: 20,
             color: LullabayColors.charcoal,
           ),
         ),
         const SizedBox(height: 12),
-        Row(
-          children: [
-            _StatusCard(
-              icon: Icons.pregnant_woman,
-              label: 'Ciąża',
-              selected: _status == ProfileStatus.pregnancy,
-              onTap: () => _selectStatus(ProfileStatus.pregnancy),
-            ),
-            const SizedBox(width: 12),
-            _StatusCard(
-              icon: Icons.baby_changing_station,
-              label: 'Dziecko',
-              selected: _status == ProfileStatus.baby,
-              onTap: () => _selectStatus(ProfileStatus.baby),
-            ),
-            const SizedBox(width: 12),
-            _StatusCard(
-              icon: Icons.favorite_border,
-              label: 'Planowanie',
-              selected: _status == ProfileStatus.planning,
-              onTap: () => _selectStatus(ProfileStatus.planning),
-            ),
-          ],
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final cardWidth = (constraints.maxWidth - 12) / 2;
+            return Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              children: [
+                _StatusCard(
+                  width: cardWidth,
+                  icon: Icons.favorite_border,
+                  label: 'Planuję dziecko',
+                  selected: _status == ProfileStatus.planning,
+                  onTap: () => _selectStatus(ProfileStatus.planning),
+                ),
+                _StatusCard(
+                  width: cardWidth,
+                  icon: Icons.pregnant_woman,
+                  label: 'Jestem w ciąży',
+                  selected: _status == ProfileStatus.pregnancy,
+                  onTap: () => _selectStatus(ProfileStatus.pregnancy),
+                ),
+                _StatusCard(
+                  width: cardWidth,
+                  icon: Icons.baby_changing_station,
+                  label: 'Rodzic / opiekun',
+                  selected: _status == ProfileStatus.baby,
+                  onTap: () => _selectStatus(ProfileStatus.baby),
+                ),
+                _StatusCard(
+                  width: cardWidth,
+                  icon: Icons.menu_book_outlined,
+                  label: 'Tylko szukam wiedzy',
+                  selected: _status == ProfileStatus.knowledge,
+                  onTap: () => _selectStatus(ProfileStatus.knowledge),
+                ),
+              ],
+            );
+          },
         ),
         const SizedBox(height: 24),
         Text(
@@ -229,45 +249,47 @@ class _ProfileFormState extends State<ProfileForm> {
             );
           }).toList(),
         ),
-        const SizedBox(height: 24),
-        Text(
-          'Kim jesteś na tym etapie?',
-          style: LullabayTypography.displayLarge.copyWith(
-            fontSize: 20,
-            color: LullabayColors.charcoal,
+        if (_status != ProfileStatus.knowledge) ...[
+          const SizedBox(height: 24),
+          Text(
+            'Kim jesteś na tym etapie?',
+            style: LullabayTypography.displayLarge.copyWith(
+              fontSize: 20,
+              color: LullabayColors.charcoal,
+            ),
           ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          'Dopasujemy język i podpowiedzi. Możesz wybrać „Wolę nie określać”.',
-          style: LullabayTypography.labelSmall.copyWith(
-            color: LullabayColors.charcoal.withOpacity(0.6),
+          const SizedBox(height: 4),
+          Text(
+            'Rola pomaga dopasować język i podpowiedzi. Jeśli nie chcesz jej określać, wybierz „Wolę nie określać”.',
+            style: LullabayTypography.labelSmall.copyWith(
+              color: LullabayColors.charcoal.withOpacity(0.6),
+            ),
           ),
-        ),
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: availableRolesFor(_status).map((role) {
-            final selected = _role == role;
-            return ChoiceChip(
-              label: Text(role.label),
-              selected: selected,
-              onSelected: (_) => setState(() => _role = role),
-              selectedColor: LullabayColors.sage.withOpacity(0.5),
-              backgroundColor: LullabayColors.cream,
-              labelStyle: LullabayTypography.labelSmall.copyWith(
-                color: selected ? LullabayColors.leaf : LullabayColors.charcoal,
-              ),
-            );
-          }).toList(),
-        ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: availableRolesFor(_status).map((role) {
+              final selected = _role == role;
+              return ChoiceChip(
+                label: Text(role.label),
+                selected: selected,
+                onSelected: (_) => setState(() => _role = role),
+                selectedColor: LullabayColors.sage.withOpacity(0.5),
+                backgroundColor: LullabayColors.cream,
+                labelStyle: LullabayTypography.labelSmall.copyWith(
+                  color: selected ? LullabayColors.leaf : LullabayColors.charcoal,
+                ),
+              );
+            }).toList(),
+          ),
+        ],
         const SizedBox(height: 28),
 
         // --- Data ---
         if (_status == ProfileStatus.pregnancy) ...[
           _DateField(
-            label: 'Przewidywany termin porodu (EDD)',
+            label: 'Przewidywany termin porodu',
             value: _dueDate,
             onTap: () => _pickDate(isDueDate: true),
           ),
@@ -416,14 +438,16 @@ class _ProfileFormState extends State<ProfileForm> {
   }
 }
 
-/// Karta wyboru statusu (ciąża / dziecko / planowanie).
+/// Karta wyboru kontekstu profilu.
 class _StatusCard extends StatelessWidget {
+  final double width;
   final IconData icon;
   final String label;
   final bool selected;
   final VoidCallback onTap;
 
   const _StatusCard({
+    required this.width,
     required this.icon,
     required this.label,
     required this.selected,
@@ -432,17 +456,19 @@ class _StatusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Expanded(
+    return SizedBox(
+      width: width,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(18),
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 8),
+          constraints: const BoxConstraints(minHeight: 104),
+          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
           decoration: BoxDecoration(
             color: selected
                 ? LullabayColors.sage.withOpacity(0.35)
                 : LullabayColors.cream,
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(18),
             border: Border.all(
               color: selected
                   ? LullabayColors.leaf
@@ -451,16 +477,18 @@ class _StatusCard extends StatelessWidget {
             ),
           ),
           child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(
                 icon,
-                size: 32,
+                size: 28,
                 color: selected ? LullabayColors.leaf : LullabayColors.clay,
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
               Text(
                 label,
                 style: LullabayTypography.labelSmall.copyWith(
+                  fontSize: 12,
                   color: selected
                       ? LullabayColors.leaf
                       : LullabayColors.charcoal.withOpacity(0.7),

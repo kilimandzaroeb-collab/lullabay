@@ -35,30 +35,50 @@ class StageSummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final String big;
     final String sub;
-    final double progress;
+    final double? progress;
     PregnancySizeComparison? sizeComparison;
 
-    if (profile?.status == ProfileStatus.pregnancy &&
-        profile!.dueDate != null) {
-      final info = PregnancyCalculator.fromDueDate(profile!.dueDate!);
-      if (showPregnancySizeComparison) {
-        sizeComparison = PregnancySizeComparison.forWeek(info.week);
+    if (profile?.status == ProfileStatus.pregnancy) {
+      final dueDate = profile!.dueDate;
+      if (dueDate == null) {
+        big = 'Ciąża';
+        sub = 'Termin porodu możesz dodać w profilu.';
+        progress = null;
+      } else {
+        final info = PregnancyCalculator.fromDueDate(dueDate);
+        if (showPregnancySizeComparison) {
+          sizeComparison = PregnancySizeComparison.forWeek(info.week);
+        }
+        big = info.weekDayLabel;
+        sub = info.overdue
+            ? 'Termin porodu: ${formatDate(info.dueDate)} • po terminie'
+            : 'Termin porodu: ${formatDate(info.dueDate)} • za ${info.daysUntilDue} dni';
+        progress = (info.week / 40).clamp(0.0, 1.0).toDouble();
       }
-      big = info.weekDayLabel;
-      sub = info.overdue
-          ? 'Termin porodu: ${formatDate(info.dueDate)} • po terminie'
-          : 'Termin porodu: ${formatDate(info.dueDate)} • za ${info.daysUntilDue} dni';
-      progress = (info.week / 40).clamp(0.0, 1.0);
-    } else if (profile?.status == ProfileStatus.baby &&
-        profile!.birthDate != null) {
-      final age = PregnancyCalculator.fromBirthDate(profile!.birthDate!);
-      big = age.label;
-      sub = 'Urodzone: ${formatDate(profile!.birthDate!)}';
-      progress = (age.months / 12).clamp(0.0, 1.0);
-    } else {
+    } else if (profile?.status == ProfileStatus.baby) {
+      final birthDate = profile!.birthDate;
+      if (birthDate == null) {
+        big = 'Dziecko';
+        sub = 'Datę urodzenia możesz dodać w profilu.';
+        progress = null;
+      } else {
+        final age = PregnancyCalculator.fromBirthDate(birthDate);
+        big = age.label;
+        sub = 'Urodzone: ${formatDate(birthDate)}';
+        progress = (age.months / 12).clamp(0.0, 1.0).toDouble();
+      }
+    } else if (profile?.status == ProfileStatus.planning) {
       big = 'Planowanie';
       sub = 'Przygotowania do dziecka';
       progress = 0.0;
+    } else if (profile?.status == ProfileStatus.knowledge) {
+      big = 'Wiedza ogólna';
+      sub = 'Odkrywaj tematy w swoim tempie';
+      progress = null;
+    } else {
+      big = 'Uzupełnij profil';
+      sub = 'Wybierz etap lub przeglądaj wiedzę ogólną.';
+      progress = null;
     }
 
     final card = Container(
@@ -78,7 +98,9 @@ class StageSummaryCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Twój etap',
+            profile?.status == ProfileStatus.knowledge
+                ? 'Twoja przestrzeń'
+                : 'Twój etap',
             style: LullabayTypography.labelSmall.copyWith(
               color: LullabayColors.clay,
               fontWeight: FontWeight.w600,
@@ -104,22 +126,26 @@ class StageSummaryCard extends StatelessWidget {
             const SizedBox(height: 14),
             _PregnancySizeComparisonView(comparison: sizeComparison!),
           ],
-          const SizedBox(height: 16),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: LinearProgressIndicator(
-              value: progress,
-              minHeight: 8,
-              backgroundColor: LullabayColors.sage.withOpacity(0.3),
-              valueColor: const AlwaysStoppedAnimation(LullabayColors.leaf),
+          if (progress != null) ...[
+            const SizedBox(height: 16),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: LinearProgressIndicator(
+                value: progress,
+                minHeight: 8,
+                backgroundColor: LullabayColors.sage.withOpacity(0.3),
+                valueColor: const AlwaysStoppedAnimation(LullabayColors.leaf),
+              ),
             ),
-          ),
+          ],
           if (onTap != null) ...[
             const SizedBox(height: 12),
             Row(
               children: [
                 Text(
-                  'Zobacz pełny widok etapu',
+                  profile?.status == ProfileStatus.knowledge
+                      ? 'Otwórz katalog wiedzy'
+                      : 'Zobacz pełny widok etapu',
                   style: LullabayTypography.labelSmall.copyWith(
                     color: LullabayColors.leaf,
                     fontWeight: FontWeight.w600,

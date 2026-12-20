@@ -17,16 +17,7 @@ import 'package:lullabay/presentation/widgets/stage_summary_card.dart';
 class ProfileTabScreen extends ConsumerWidget {
   const ProfileTabScreen({super.key});
 
-  String _statusLabel(ProfileStatus status) {
-    switch (status) {
-      case ProfileStatus.pregnancy:
-        return 'Ciąża';
-      case ProfileStatus.baby:
-        return 'Dziecko';
-      case ProfileStatus.planning:
-        return 'Planowanie';
-    }
-  }
+  String _statusLabel(ProfileStatus status) => status.label;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -126,7 +117,9 @@ class ProfileTabScreen extends ConsumerWidget {
                           const SizedBox(height: 8),
                           if (profile.interests.isEmpty)
                             Text(
-                              'Nie wybrano — dobieramy materiały tylko na podstawie etapu.',
+                              profile.status == ProfileStatus.knowledge
+                                  ? 'Nie wybrano — możesz przeglądać cały katalog wiedzy.'
+                                  : 'Nie wybrano — dobieramy materiały tylko na podstawie etapu.',
                               style: LullabayTypography.labelSmall.copyWith(
                                 color: LullabayColors.charcoal.withOpacity(0.6),
                                 fontStyle: FontStyle.italic,

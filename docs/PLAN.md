@@ -51,6 +51,7 @@ Onboarding powinien być krótki, podzielony na ekrany i możliwy do pominięcia
 - Wspieram osobę w ciąży.
 - Chcę zdobyć wiedzę ogólną.
 - Możliwość zaznaczenia więcej niż jednej odpowiedzi.
+- Opcjonalna perspektywa treści: kobieta, mężczyzna, inna lub pominięcie. Nie zastępuje ona roli użytkownika ani nie przesądza, kto jest w ciąży.
 
 **Ekran 3 — Etap**
 - Dla planowania: opcjonalne informacje o przygotowaniach.
@@ -68,7 +69,7 @@ Nie należy prosić o dostęp do powiadomień od razu przy pierwszym uruchomieni
 
 ### 4.2. Zmiana sytuacji użytkownika
 
-Etap, termin, zainteresowania i role można zmienić w profilu. Jeśli zmiana wpływa na dashboard, aplikacja wyjaśnia, co się zmieni. Stare artykuły, ulubione i wpisy użytkownika pozostają dostępne.
+Etap, termin, zainteresowania, rolę i opcjonalną perspektywę treści można zmienić w profilu. Perspektywa kobiety/mężczyzny nie zastępuje roli (np. osoba w ciąży, partner(ka), mama, tata) i nie służy do wnioskowania, kto jest w ciąży. Jeśli zmiana wpływa na dashboard, aplikacja wyjaśnia, co się zmieni. Stare artykuły, ulubione i wpisy użytkownika pozostają dostępne.
 
 ## 5. Jak działa dashboard „Dla mnie”
 

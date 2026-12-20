@@ -7,10 +7,49 @@
 /// Status użytkownika — na jakim etapie jest.
 enum ProfileStatus { pregnancy, baby, planning }
 
+/// Płeć/perspektywa wybrana dobrowolnie do personalizacji treści.
+enum ProfileGender { woman, man, other, preferNotToSay }
+
+extension ProfileGenderX on ProfileGender {
+  String get value {
+    switch (this) {
+      case ProfileGender.woman:
+        return 'woman';
+      case ProfileGender.man:
+        return 'man';
+      case ProfileGender.other:
+        return 'other';
+      case ProfileGender.preferNotToSay:
+        return 'prefer_not_to_say';
+    }
+  }
+
+  String get label {
+    switch (this) {
+      case ProfileGender.woman:
+        return 'Kobieta';
+      case ProfileGender.man:
+        return 'Mężczyzna';
+      case ProfileGender.other:
+        return 'Inna';
+      case ProfileGender.preferNotToSay:
+        return 'Wolę nie podawać';
+    }
+  }
+}
+
+ProfileGender? profileGenderFromValue(String? value) {
+  for (final gender in ProfileGender.values) {
+    if (gender.value == value) return gender;
+  }
+  return null;
+}
+
 /// Rola, z której użytkownik korzysta z aplikacji.
 enum ProfileRole {
   pregnantPerson,
   planningPerson,
+  expectantFather,
   mother,
   father,
   partner,
@@ -27,6 +66,8 @@ extension ProfileRoleX on ProfileRole {
         return 'pregnant_person';
       case ProfileRole.planningPerson:
         return 'planning_person';
+      case ProfileRole.expectantFather:
+        return 'expectant_father';
       case ProfileRole.mother:
         return 'mother';
       case ProfileRole.father:
@@ -50,6 +91,8 @@ extension ProfileRoleX on ProfileRole {
         return 'Jestem w ciąży';
       case ProfileRole.planningPerson:
         return 'Planuję ciążę';
+      case ProfileRole.expectantFather:
+        return 'Jestem przyszłym tatą';
       case ProfileRole.mother:
         return 'Jestem mamą';
       case ProfileRole.father:
@@ -80,6 +123,7 @@ List<ProfileRole> availableRolesFor(ProfileStatus status) {
     case ProfileStatus.pregnancy:
       return const [
         ProfileRole.pregnantPerson,
+        ProfileRole.expectantFather,
         ProfileRole.partner,
         ProfileRole.supportingPerson,
         ProfileRole.other,
@@ -98,6 +142,7 @@ List<ProfileRole> availableRolesFor(ProfileStatus status) {
     case ProfileStatus.planning:
       return const [
         ProfileRole.planningPerson,
+        ProfileRole.expectantFather,
         ProfileRole.partner,
         ProfileRole.supportingPerson,
         ProfileRole.other,
@@ -144,11 +189,16 @@ const List<String> availableInterests = [
   'Przygotowanie do porodu',
   'Aktywność fizyczna',
   'Relacje i komunikacja',
+  'Wsparcie partnerki i rola ojca',
 ];
 
 class UserProfile {
   /// Na jakim etapie jest użytkownik.
   final ProfileStatus status;
+
+  /// Dobrowolnie wybrana perspektywa do personalizacji treści.
+  /// Null oznacza, że użytkownik jej nie podał lub ma starszy profil.
+  final ProfileGender? gender;
 
   /// Rola użytkownika w wybranym etapie; null dla starszych profili.
   final ProfileRole? role;
@@ -174,6 +224,7 @@ class UserProfile {
 
   const UserProfile({
     required this.status,
+    this.gender,
     this.role,
     this.dueDate,
     this.birthDate,
@@ -183,9 +234,17 @@ class UserProfile {
     required this.updatedAt,
   });
 
+  /// Highlight existing co-parenting and partner-support content for men who
+  /// are not the person carrying the pregnancy, or for a declared father role.
+  bool get shouldHighlightCoParentingContent =>
+      (gender == ProfileGender.man && role != ProfileRole.pregnantPerson) ||
+      role == ProfileRole.expectantFather ||
+      role == ProfileRole.father;
+
   factory UserProfile.fromJson(Map<String, dynamic> json) {
     return UserProfile(
       status: profileStatusFromValue(json['status'] as String?),
+      gender: profileGenderFromValue(json['gender'] as String?),
       role: profileRoleFromValue(json['role'] as String?),
       dueDate: json['dueDate'] != null
           ? DateTime.parse(json['dueDate'] as String)
@@ -206,6 +265,7 @@ class UserProfile {
   Map<String, dynamic> toJson() {
     return {
       'status': status.value,
+      'gender': gender?.value,
       'role': role?.value,
       'dueDate': dueDate?.toIso8601String(),
       'birthDate': birthDate?.toIso8601String(),
@@ -218,6 +278,7 @@ class UserProfile {
 
   UserProfile copyWith({
     ProfileStatus? status,
+    ProfileGender? gender,
     ProfileRole? role,
     DateTime? dueDate,
     DateTime? birthDate,
@@ -228,6 +289,7 @@ class UserProfile {
   }) {
     return UserProfile(
       status: status ?? this.status,
+      gender: gender ?? this.gender,
       role: role ?? this.role,
       dueDate: dueDate ?? this.dueDate,
       birthDate: birthDate ?? this.birthDate,

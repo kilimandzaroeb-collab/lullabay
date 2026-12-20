@@ -13,19 +13,19 @@
     {
       "ageRange": "0-3 miesiące",
       "title": "Wsparcie rodzica",
-      "content": "Pierwsze miesiące to czas adaptacji. 'How Not to Hate Your Husband After Kids' podkreśla znaczenie komunikacji między partnerami i podziału obowiązków. 'The Nurture Revolution' pokazuje, jak bliskość fizyczna buduje zdrowy mózg dziecka.",
-      "tips": ["Rozmawiaj z partnerem o oczekiwaniach.", "Dziel obowiązki równomiernie.", "Szukaj wsparcia w grupach rodziców."]
+      "content": "Pierwsze miesiące to czas adaptacji. Spokojna komunikacja, wspólne ustalanie oczekiwań i elastyczny podział obowiązków mogą wspierać rodzinę. Każdy rodzic może budować własną relację z dzieckiem przez codzienną opiekę i czułe reagowanie.",
+      "tips": ["Rozmawiajcie o potrzebach i oczekiwaniach.", "Ustalcie podział codziennych obowiązków, który odpowiada Waszej sytuacji.", "Szukajcie wsparcia, gdy go potrzebujecie."]
     },
     {
       "ageRange": "3-6 miesięcy",
       "title": "Granice z miłością",
-      "content": "Dziecko zaczyna testować granice. 'No Bad Kids' i 'Positive Discipline' pokazują, jak stawiać granice bez kar i nagród — z szacunkiem i konsekwencją.",
+      "content": "Dziecko stopniowo poznaje granice. Spokojne, jasne reakcje i konsekwentne zasady mogą pomagać mu zrozumieć, czego się spodziewać — z uwzględnieniem jego wieku i potrzeb.",
       "tips": ["Stawiaj granice spokojnie i konsekwentnie.", "Unikaj krzyku i kar cielesnych.", "Chwal wysiłek, nie tylko wynik."]
     },
     {
       "ageRange": "6-12 miesięcy",
       "title": "Komunikacja",
-      "content": "Dziecko zaczyna rozumieć proste polecenia i wyrażać potrzeby. 'Communicating with Kids' opisuje techniki aktywnego słuchania i jasnej komunikacji.",
+      "content": "Dziecko stopniowo rozumie proste komunikaty i wyraża potrzeby. Uważne słuchanie, jasne zdania i obserwowanie sygnałów dziecka mogą ułatwiać codzienną komunikację.",
       "tips": ["Używaj krótkich, jasnych zdań.", "Obserwuj mowę ciała dziecka.", "Reaguj na potrzeby, zanim dziecko zacznie płakać."]
     }
   ]

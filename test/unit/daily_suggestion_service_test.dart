@@ -52,6 +52,21 @@ ModuleContent _sleepModule() => const ModuleContent(
       ],
     );
 
+ModuleContent _parentingModule() => const ModuleContent(
+      moduleId: 'parenting',
+      title: 'Rodzicielstwo',
+      description: '',
+      referenceBooks: ['Materiały o rodzicielstwie'],
+      stages: [
+        ModuleStageContent(
+          ageRange: '0-3 miesiące',
+          title: 'Wsparcie rodzica',
+          content: '',
+          tips: ['Rozmawiajcie o oczekiwaniach.'],
+        ),
+      ],
+    );
+
 void main() {
   group('DailySuggestionService', () {
     final asOf = DateTime(2026, 12, 12);
@@ -77,6 +92,27 @@ void main() {
       expect(suggestion.scope, contains('13–27'));
       expect(suggestion.reason, contains('Przygotowanie do porodu'));
       expect(suggestion.source, 'Źródło drugiego trymestru');
+    });
+
+    test('mężczyzna w ciąży może poznać treść rodzicielską z wyprzedzeniem', () {
+      final profile = UserProfile(
+        status: ProfileStatus.pregnancy,
+        gender: ProfileGender.man,
+        role: ProfileRole.partner,
+        dueDate: asOf.add(const Duration(days: 182)),
+        updatedAt: asOf,
+      );
+
+      final suggestion = DailySuggestionService.forProfile(
+        profile: profile,
+        modules: {'parenting': _parentingModule()},
+        date: asOf,
+      );
+
+      expect(suggestion, isNotNull);
+      expect(suggestion!.article.moduleId, 'parenting');
+      expect(suggestion.scope, contains('do poznania z wyprzedzeniem'));
+      expect(suggestion.text, 'Rozmawiajcie o oczekiwaniach.');
     });
 
     test('dobiera moduł zainteresowania i etap wieku dziecka', () {

@@ -33,6 +33,7 @@ class ProfileForm extends StatefulWidget {
 
 class _ProfileFormState extends State<ProfileForm> {
   late ProfileStatus _status;
+  ProfileGender? _gender;
   ProfileRole? _role;
   DateTime? _dueDate;
   DateTime? _birthDate;
@@ -46,6 +47,7 @@ class _ProfileFormState extends State<ProfileForm> {
     super.initState();
     final p = widget.initialProfile;
     _status = p?.status ?? ProfileStatus.pregnancy;
+    _gender = p?.gender;
     _role = p?.role;
     _dueDate = p?.dueDate;
     _birthDate = p?.birthDate;
@@ -68,7 +70,16 @@ class _ProfileFormState extends State<ProfileForm> {
   void _selectStatus(ProfileStatus status) {
     setState(() {
       _status = status;
-      if (!availableRolesFor(status).contains(_role)) _role = null;
+      if ((status == ProfileStatus.pregnancy ||
+              status == ProfileStatus.planning) &&
+          _role == ProfileRole.father) {
+        _role = ProfileRole.expectantFather;
+      } else if (status == ProfileStatus.baby &&
+          _role == ProfileRole.expectantFather) {
+        _role = ProfileRole.father;
+      } else if (!availableRolesFor(status).contains(_role)) {
+        _role = null;
+      }
     });
   }
 
@@ -125,6 +136,7 @@ class _ProfileFormState extends State<ProfileForm> {
     setState(() => _saving = true);
     final profile = UserProfile(
       status: _status,
+      gender: _gender,
       role: _role,
       dueDate: _status == ProfileStatus.pregnancy ? _dueDate : null,
       birthDate: _status == ProfileStatus.baby ? _birthDate : null,
@@ -178,6 +190,44 @@ class _ProfileFormState extends State<ProfileForm> {
               onTap: () => _selectStatus(ProfileStatus.planning),
             ),
           ],
+        ),
+        const SizedBox(height: 24),
+        Text(
+          'Płeć / perspektywa treści (opcjonalnie)',
+          style: LullabayTypography.displayLarge.copyWith(
+            fontSize: 20,
+            color: LullabayColors.charcoal,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          'Opcjonalnie wybierz perspektywę kobiety lub mężczyzny — pomoże to '
+          'dobrać materiały m.in. o wsparciu partnerki i roli ojca. Nie określa '
+          'to, kto jest w ciąży ani Twojej roli. Możesz wybrać „Inna” lub '
+          '„Wolę nie podawać”, albo pominąć to pytanie.',
+          style: LullabayTypography.labelSmall.copyWith(
+            color: LullabayColors.charcoal.withOpacity(0.6),
+            height: 1.45,
+          ),
+        ),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: ProfileGender.values.map((gender) {
+            final selected = _gender == gender;
+            return ChoiceChip(
+              label: Text(gender.label),
+              selected: selected,
+              onSelected: (value) =>
+                  setState(() => _gender = value ? gender : null),
+              selectedColor: LullabayColors.sage.withOpacity(0.5),
+              backgroundColor: LullabayColors.cream,
+              labelStyle: LullabayTypography.labelSmall.copyWith(
+                color: selected ? LullabayColors.leaf : LullabayColors.charcoal,
+              ),
+            );
+          }).toList(),
         ),
         const SizedBox(height: 24),
         Text(

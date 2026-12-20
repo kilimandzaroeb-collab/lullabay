@@ -42,6 +42,7 @@ class RecommendationService {
     'Przygotowanie do porodu': 'pregnancy',
     'Aktywność fizyczna': 'pregnancy',
     'Relacje i komunikacja': 'parenting',
+    'Wsparcie partnerki i rola ojca': 'parenting',
   };
 
   static List<Recommendation> forProfile(
@@ -99,6 +100,37 @@ class RecommendationService {
           }
         }
         break;
+    }
+
+    // Dla perspektywy mężczyzny lub ról taty wyróżniamy istniejący materiał
+    // o wspólnym rodzicielstwie, wsparciu partnerki i relacji z dzieckiem.
+    if (profile.shouldHighlightCoParentingContent &&
+        result.length < maxRecommendations) {
+      final parenting = modules['parenting'];
+      if (parenting != null && parenting.stages.isNotEmpty) {
+        final parentingStage = profile.status == ProfileStatus.baby &&
+                profile.birthDate != null
+            ? stageForAgeMonths(
+                parenting,
+                PregnancyCalculator.fromBirthDate(profile.birthDate!).months,
+              )
+            : parenting.stages.first;
+        final stage = parentingStage ?? parenting.stages.first;
+        for (final tip in stage.tips) {
+          if (tip.trim().isEmpty || result.any((item) => item.text == tip)) {
+            continue;
+          }
+          result.add(Recommendation(
+            text: tip,
+            source: stage.referenceBooks.isNotEmpty
+                ? stage.referenceBooks.first
+                : parenting.firstReference,
+            reason: 'Dopasowano do wybranej perspektywy i etapu.',
+            moduleId: 'parenting',
+          ));
+          break;
+        }
+      }
     }
 
     // 2) Rekomendacje z zainteresowań (uzupełnienie do limitu).

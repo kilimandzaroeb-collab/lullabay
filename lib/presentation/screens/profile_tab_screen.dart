@@ -83,6 +83,10 @@ class ProfileTabScreen extends ConsumerWidget {
                             value: _statusLabel(profile.status),
                           ),
                           _InfoRow(
+                            label: 'Perspektywa treści',
+                            value: profile.gender?.label ?? 'Nie określono',
+                          ),
+                          _InfoRow(
                             label: 'Twoja rola',
                             value: profile.role?.label ?? 'Nie określono',
                           ),

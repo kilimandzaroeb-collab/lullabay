@@ -86,16 +86,28 @@ class DailySuggestionService {
       }
     }
 
+    List<String> unique(List<String> ids) => ids.toSet().toList();
+    final perspectiveModules = profile.shouldHighlightCoParentingContent
+        ? const ['parenting']
+        : const <String>[];
+
     switch (profile.status) {
       case ProfileStatus.pregnancy:
-        return ['pregnancy', ...selectedModules.where((id) => id != 'pregnancy')];
       case ProfileStatus.planning:
-        return ['pregnancy', ...selectedModules.where((id) => id != 'pregnancy')];
+        return unique([
+          'pregnancy',
+          ...perspectiveModules,
+          ...selectedModules,
+        ]);
       case ProfileStatus.baby:
         final defaults = selectedModules.isEmpty
             ? const ['development', 'sleep', 'nutrition', 'parenting', 'play']
             : const ['development'];
-        return [...selectedModules, ...defaults.where((id) => !selectedModules.contains(id))];
+        return unique([
+          ...selectedModules,
+          ...defaults,
+          ...perspectiveModules,
+        ]);
     }
   }
 
@@ -130,8 +142,11 @@ class DailySuggestionService {
       // A selected baby-care topic can be useful to explore ahead of time,
       // but it is labelled as upcoming content rather than the current stage.
       final isSelectedInterest = profile.interests.any(
-        (interest) => RecommendationService.interestModuleMap[interest] == moduleId,
-      );
+            (interest) =>
+                RecommendationService.interestModuleMap[interest] == moduleId,
+          ) ||
+          (moduleId == 'parenting' &&
+              profile.shouldHighlightCoParentingContent);
       return isSelectedInterest && ageStageIndices.isNotEmpty
           ? ageStageIndices.first
           : null;
@@ -173,6 +188,11 @@ class DailySuggestionService {
       }
       return 'Dopasowano do etapu$roleContext i tematu „$matchedInterest”.';
     }
+    if (moduleId == 'parenting' &&
+        profile.shouldHighlightCoParentingContent &&
+        profile.status != ProfileStatus.baby) {
+      return 'Wybrano do poznania z wyprzedzeniem na podstawie Twojej perspektywy.';
+    }
     switch (profile.status) {
       case ProfileStatus.pregnancy:
         return 'Dopasowano do aktualnego tygodnia ciąży$roleContext.';
@@ -189,6 +209,8 @@ class DailySuggestionService {
         return ' i Twojej roli osoby w ciąży';
       case ProfileRole.planningPerson:
         return ' i Twojej roli osoby planującej ciążę';
+      case ProfileRole.expectantFather:
+        return ' i Twojej roli przyszłego taty';
       case ProfileRole.mother:
         return ' i Twojej roli mamy';
       case ProfileRole.father:

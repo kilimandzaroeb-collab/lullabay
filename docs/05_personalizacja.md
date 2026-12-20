@@ -15,8 +15,9 @@ To, co jest adekwatne dla użytkownika, określane jest **wyłącznie w oparciu 
 Na starcie użytkownik podaje dane, na podstawie których aplikacja dobiera materiały:
 
 **Zrealizowano:**
-- Model `UserProfile` (`lib/data/models/user_profile.dart`) — status, data porodu/urodzenia, potrzeby, opcjonalny wzrost/waga
+- Model `UserProfile` (`lib/data/models/user_profile.dart`) — status, opcjonalna perspektywa kobiety/mężczyzny (z opcjami „Inna” i „Wolę nie podawać”), rola, data porodu/urodzenia, potrzeby, opcjonalny wzrost/waga
 - Zapis lokalny: `shared_preferences` (JSON) — `UserProfileRepository` (Isar zostaje dla treści; wymaga build_runner)
+- Rola i perspektywa są odrębnymi ustawieniami: etap ciąży nie oznacza automatycznie, że użytkownik jest osobą w ciąży. Profile z perspektywą mężczyzny oraz role „przyszły tata” i „tata” wyróżniają istniejące materiały o rodzicielstwie; użytkownik może też wybrać ten temat w zainteresowaniach.
 - Kalkulator dat: `PregnancyCalculator` (`lib/domain/use_cases/pregnancy_calculator.dart`) — tydzień/dzień ciąży, EDD, wiek dziecka + testy jednostkowe
 - Ekran startowy `OnboardingScreen` (`/onboarding`) — formularz: status, data, potrzeby, opcjonalne pomiary
 - Ekran edycji `ProfileScreen` (`/profile`) — zmiana danych w każdej chwili + usuwanie profilu
@@ -26,6 +27,8 @@ Na starcie użytkownik podaje dane, na podstawie których aplikacja dobiera mate
 | Dane | Przykład | Do czego służy |
 |---|---|---|
 | Status | ciąża / dziecko do 1 r.ż. / planowanie | wybór ścieżki |
+| Perspektywa treści (opcjonalnie) | kobieta / mężczyzna / inna / wolę nie podawać | dobór treści; nie zastępuje wyboru roli |
+| Rola | osoba w ciąży / przyszły tata / partner(ka) / mama / tata / opiekun | kontekst doświadczenia użytkownika |
 | Data porodu (EDD) lub data urodzenia | 2027-03-15 | obliczanie tygodnia/dnia, etapu |
 | Wiek dziecka (jeśli po porodzie) | 4 miesiące | kamienie milowe, sen, żywienie |
 | Potrzeby / zainteresowania | sen, karmienie, poród, aktywność | dobór widgetów |

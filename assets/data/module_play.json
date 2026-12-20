@@ -11,19 +11,19 @@
     {
       "ageRange": "0-3 miesiące",
       "title": "Sensoryka",
-      "content": "Zmysły dziecka rozwijają się intensywnie. 'Montessori Toddler' podkreśla znaczenie prostych, naturalnych materiałów i ograniczenia bodźców. Zabawy sensoryczne (miękkie tkaniny, dźwięki natury) wspierają rozwój mózgu.",
+      "content": "Zmysły dziecka rozwijają się intensywnie. Proste, naturalne materiały i spokojne otoczenie mogą ułatwiać łagodne odkrywanie dźwięków, faktur i kształtów.",
       "tips": ["Używaj naturalnych materiałów (bawełna, drewno).", "Unikaj zbyt jasnych świateł i głośnych dźwięków.", "Obserwuj reakcje dziecka."]
     },
     {
       "ageRange": "3-6 miesięcy",
       "title": "Eksploracja",
-      "content": "Dziecko zaczyna chwytać przedmioty i badać je ustami. 'Mental Models for Kids' zachęca do tworzenia prostych wyzwań poznawczych (np. przedmiot za zasłoną).",
+      "content": "Dziecko zaczyna chwytać przedmioty i badać je ustami. Prosta zabawa z bezpiecznym, odpowiednim do wieku przedmiotem częściowo ukrytym za materiałem może zachęcać do odkrywania.",
       "tips": ["Zaproponuj przedmioty o różnych teksturach.", "Zachęcaj do chwytania i przekładania.", "Bądź obecny, ale pozwól dziecku odkrywać."]
     },
     {
       "ageRange": "6-12 miesięcy",
       "title": "Kreatywność",
-      "content": "Dziecko zaczyna budować, burzyć i eksperymentować. 'The Montessori Potential' pokazuje, jak proste materiały (pudełka, drewniane klocki) rozwijają kreatywność i samodzielność.",
+      "content": "Dziecko zaczyna budować, burzyć i eksperymentować. Proste, bezpieczne materiały, takie jak większe pudełka lub klocki odpowiednie do wieku, mogą zachęcać do kreatywnej zabawy.",
       "tips": ["Zaproponuj proste materiały do budowania.", "Pozwól dziecku samodzielnie rozwiązywać małe problemy.", "Chwal wysiłek i kreatywność, nie tylko wynik."]
     }
   ]

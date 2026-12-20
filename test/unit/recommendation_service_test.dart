@@ -72,6 +72,23 @@ ModuleContent _sleepContent() {
   );
 }
 
+ModuleContent _parentingContent() {
+  return const ModuleContent(
+    moduleId: 'parenting',
+    title: 'Rodzicielstwo',
+    description: '',
+    referenceBooks: ['Materiały o rodzicielstwie'],
+    stages: [
+      ModuleStageContent(
+        ageRange: '0-3 miesiące',
+        title: 'Wsparcie rodzica',
+        content: 'Komunikacja i wspólny podział obowiązków.',
+        tips: ['Rozmawiajcie o oczekiwaniach.'],
+      ),
+    ],
+  );
+}
+
 void main() {
   group('RecommendationService', () {
     test('ciąża: rekomendacje z etapu zgodnego z tygodniem', () {
@@ -91,6 +108,26 @@ void main() {
       expect(recs[0].source, 'Ciąża dla bystrzaków');
       expect(recs[0].reason, contains('tydzień'));
       expect(recs[0].moduleId, 'pregnancy');
+    });
+
+    test('mężczyzna w etapie ciąży dostaje też materiał o rodzicielstwie', () {
+      final profile = UserProfile(
+        status: ProfileStatus.pregnancy,
+        gender: ProfileGender.man,
+        role: ProfileRole.partner,
+        dueDate: DateTime.now().add(const Duration(days: 90)),
+        updatedAt: DateTime.now(),
+      );
+
+      final recs = RecommendationService.forProfile(profile, {
+        'pregnancy': _pregnancyContent(),
+        'parenting': _parentingContent(),
+      });
+
+      expect(recs, hasLength(3));
+      expect(recs.last.moduleId, 'parenting');
+      expect(recs.last.text, 'Rozmawiajcie o oczekiwaniach.');
+      expect(recs.last.reason, contains('perspektywy'));
     });
 
     test('dziecko: rekomendacje z etapu zgodnego z wiekiem', () {

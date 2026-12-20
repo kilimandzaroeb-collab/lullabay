@@ -167,6 +167,7 @@ class _StageTimelineViewState extends State<_StageTimelineView> {
 
     final stage = RecommendationService.stageForWeek(module, _selectedWeek);
     if (stage == null) return const _NoStageData();
+    final parentingModule = widget.modules['parenting'];
 
     final contentRange = _formatRange(stage.weekRange);
     return Column(
@@ -201,6 +202,36 @@ class _StageTimelineViewState extends State<_StageTimelineView> {
           curiosities: stage.curiosities,
           tips: stage.tips,
         ),
+        if (widget.profile.shouldHighlightCoParentingContent &&
+            parentingModule != null) ...[
+          const SizedBox(height: 20),
+          _NoticeCard(
+            icon: Icons.people_outline,
+            title: 'Materiały o wsparciu i rodzicielstwie',
+            message:
+                'Dodaliśmy też materiał o komunikacji, podziale obowiązków '
+                'i wspólnym budowaniu relacji z dzieckiem.',
+          ),
+          const SizedBox(height: 12),
+          _LiteratureStageCard(
+            moduleTitle: parentingModule.title,
+            stageTitle: parentingModule.stages.isEmpty
+                ? 'Wsparcie rodzica'
+                : parentingModule.stages.first.title,
+            rangeLabel: parentingModule.stages.isEmpty
+                ? 'Materiał do poznania z wyprzedzeniem'
+                : 'Do poznania z wyprzedzeniem • '
+                    '${parentingModule.stages.first.ageRange ?? 'po porodzie'}',
+            content: parentingModule.stages.isEmpty
+                ? ''
+                : parentingModule.stages.first.content,
+            bodyChanges: const [],
+            curiosities: const [],
+            tips: parentingModule.stages.isEmpty
+                ? const []
+                : parentingModule.stages.first.tips,
+          ),
+        ],
         const SizedBox(height: 12),
         const _EducationalDisclaimer(
           text:

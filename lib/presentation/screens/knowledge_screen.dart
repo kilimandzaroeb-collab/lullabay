@@ -36,6 +36,7 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
   _KnowledgeCollectionFilter _collectionFilter =
       _KnowledgeCollectionFilter.all;
   bool _shortReadsOnly = false;
+  bool _showAllCategories = false;
 
   @override
   void initState() {
@@ -93,41 +94,49 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
     final recommendations = _recommendedArticles(allArticles, profile);
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(24, 28, 24, 32),
+      padding: const EdgeInsets.fromLTRB(18, 12, 18, 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          LullabayAnimations.fadeSlideUp(
-            child: Text(
-              'Wiedza',
-              style: LullabayTypography.displayLarge.copyWith(
-                color: LullabayColors.clay,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(
+                child: LullabayAnimations.fadeSlideUp(
+                  child: Text(
+                    'Wiedza',
+                    style: LullabayTypography.displayLarge.copyWith(
+                      fontSize: 25,
+                      color: LullabayColors.charcoal,
+                    ),
+                  ),
+                ),
               ),
-            ),
+              IconButton(
+                tooltip: 'Zapytaj o temat',
+                onPressed: () => context.push('/zapytaj'),
+                icon: const Icon(
+                  Icons.chat_bubble_outline_rounded,
+                  color: LullabayColors.primaryDark,
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 1),
           Text(
-            'Szukaj w materiałach i filtruj je według etapu lub tematu. '
-            'Ulubione i historia czytania zapisują się lokalnie.',
-            style: LullabayTypography.bodyMedium.copyWith(
-              color: LullabayColors.charcoal.withOpacity(0.72),
-              height: 1.45,
+            'Odkrywaj materiały dla siebie i swojej rodziny.',
+            style: LullabayTypography.labelSmall.copyWith(
+              fontSize: 12,
+              color: LullabayColors.mutedText,
             ),
           ),
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton.icon(
-              onPressed: () => context.push('/zapytaj'),
-              icon: const Icon(Icons.help_outline, size: 18),
-              label: const Text('Zapytaj o temat'),
-            ),
-          ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 12),
           TextField(
             controller: _searchController,
             onChanged: (value) => setState(() => _query = value),
             textInputAction: TextInputAction.search,
             decoration: InputDecoration(
+              isDense: true,
               hintText: 'Szukaj treści, np. sen lub karmienie…',
               prefixIcon: const Icon(Icons.search, color: LullabayColors.clay),
               suffixIcon: _query.isEmpty
@@ -156,15 +165,7 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
               ),
             ),
           ),
-          const SizedBox(height: 20),
-          Text(
-            'Filtry',
-            style: LullabayTypography.bodyMedium.copyWith(
-              color: LullabayColors.charcoal,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 11),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
@@ -174,50 +175,60 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
                     label: Text(_stageFilterLabel(filter)),
                     selected: _stageFilter == filter,
                     onSelected: (_) => setState(() => _stageFilter = filter),
-                    selectedColor: LullabayColors.sage,
+                    selectedColor: LullabayColors.mint,
                     backgroundColor: LullabayColors.cream,
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 6),
                 ],
                 FilterChip(
                   label: const Text('Czas: <5 min'),
                   selected: _shortReadsOnly,
                   onSelected: (selected) =>
                       setState(() => _shortReadsOnly = selected),
-                  selectedColor: LullabayColors.sage,
+                  selectedColor: LullabayColors.mint,
                   backgroundColor: LullabayColors.cream,
                 ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 8),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
+                const SizedBox(width: 6),
                 for (final filter in _KnowledgeCollectionFilter.values) ...[
                   ChoiceChip(
                     label: Text(_collectionFilterLabel(filter, library)),
                     selected: _collectionFilter == filter,
                     onSelected: (_) => setState(() => _collectionFilter = filter),
-                    selectedColor: LullabayColors.sage,
+                    selectedColor: LullabayColors.mint,
                     backgroundColor: LullabayColors.cream,
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 6),
                 ],
               ],
             ),
           ),
           if (_query.trim().isEmpty) ...[
-            const SizedBox(height: 18),
-            Text(
-              'Kategorie',
-              style: LullabayTypography.bodyMedium.copyWith(
-                color: LullabayColors.charcoal,
-                fontWeight: FontWeight.w600,
-              ),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Kategorie',
+                    style: LullabayTypography.displayLarge.copyWith(
+                      fontSize: 18,
+                      color: LullabayColors.charcoal,
+                    ),
+                  ),
+                ),
+                TextButton(
+                  onPressed: () => setState(
+                    () => _showAllCategories = !_showAllCategories,
+                  ),
+                  style: TextButton.styleFrom(
+                    foregroundColor: LullabayColors.primaryDark,
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    minimumSize: const Size(48, 36),
+                  ),
+                  child: Text(_showAllCategories ? 'Mniej' : 'Wszystkie'),
+                ),
+              ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 5),
             _buildCategoryGrid(modules),
           ],
           if (!_hasActiveFilters && recommendations.isNotEmpty) ...[
@@ -313,10 +324,24 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
   }
 
   Widget _buildCategoryGrid(Map<String, ModuleContent> modules) {
-    final categories = mvpModules
-        .where((module) => modules.containsKey(module.id))
-        .toList(growable: false);
-    if (categories.isEmpty) return const SizedBox.shrink();
+    const categoryOrder = [
+      'nutrition',
+      'development',
+      'sleep',
+      'pregnancy',
+      'parenting',
+      'play',
+    ];
+    final modulesById = {for (final module in mvpModules) module.id: module};
+    final categories = <Module>[
+      for (final id in categoryOrder)
+        if (modules.containsKey(id) && modulesById.containsKey(id))
+          modulesById[id]!,
+    ];
+    final visibleCategories = _showAllCategories
+        ? categories
+        : categories.take(4).toList(growable: false);
+    if (visibleCategories.isEmpty) return const SizedBox.shrink();
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -324,15 +349,15 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
         return GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          itemCount: categories.length,
+          itemCount: visibleCategories.length,
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: columns,
-            crossAxisSpacing: 10,
-            mainAxisSpacing: 10,
-            childAspectRatio: columns == 2 ? 1.65 : 1.8,
+            crossAxisSpacing: 9,
+            mainAxisSpacing: 9,
+            childAspectRatio: columns == 2 ? 1.48 : 1.55,
           ),
           itemBuilder: (context, index) {
-            final module = categories[index];
+            final module = visibleCategories[index];
             return _KnowledgeCategoryCard(
               title: _categoryTitle(module.id),
               icon: _categoryIcon(module.id),
@@ -379,32 +404,32 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
   }
 
   String _categoryTitle(String moduleId) => switch (moduleId) {
-        'pregnancy' => 'Ciąża i poród',
+        'pregnancy' => 'Zdrowie i wizyty',
         'sleep' => 'Sen i odpoczynek',
-        'nutrition' => 'Karmienie i żywienie',
-        'development' => 'Rozwój dziecka',
+        'nutrition' => 'Karmienie piersią',
+        'development' => 'Rozwój i zabawa',
         'parenting' => 'Relacje i rodzicielstwo',
         'play' => 'Zabawy i Montessori',
         _ => 'Pozostałe materiały',
       };
 
   IconData _categoryIcon(String moduleId) => switch (moduleId) {
-        'pregnancy' => Icons.favorite_border,
+        'pregnancy' => Icons.medical_services_outlined,
         'sleep' => Icons.bedtime_outlined,
-        'nutrition' => Icons.restaurant_outlined,
-        'development' => Icons.child_care,
+        'nutrition' => Icons.child_care,
+        'development' => Icons.toys_outlined,
         'parenting' => Icons.people_outline,
-        'play' => Icons.toys_outlined,
+        'play' => Icons.extension_outlined,
         _ => Icons.menu_book_outlined,
       };
 
   Color _categoryTint(String moduleId) => switch (moduleId) {
-        'pregnancy' => LullabayColors.dustyRose,
-        'sleep' => LullabayColors.midnight,
+        'pregnancy' => LullabayColors.mint,
+        'sleep' => LullabayColors.sky,
         'nutrition' => LullabayColors.peach,
-        'development' => LullabayColors.sage,
-        'parenting' => LullabayColors.clay,
-        'play' => LullabayColors.sage,
+        'development' => LullabayColors.butter,
+        'parenting' => LullabayColors.sage,
+        'play' => LullabayColors.dustyRose,
         _ => LullabayColors.sage,
       };
 
@@ -692,52 +717,54 @@ class _KnowledgeCategoryCard extends StatelessWidget {
       selected: selected,
       label: 'Kategoria: $title',
       child: Material(
-        color: LullabayColors.cream,
-        borderRadius: BorderRadius.circular(16),
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(14),
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(16),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          borderRadius: BorderRadius.circular(14),
+          child: Ink(
             decoration: BoxDecoration(
-              color: selected ? tint.withOpacity(0.16) : LullabayColors.cream,
-              borderRadius: BorderRadius.circular(16),
+              color: tint.withOpacity(selected ? 0.9 : 0.68),
+              borderRadius: BorderRadius.circular(14),
               border: Border.all(
-                color: selected ? tint : LullabayColors.sage.withOpacity(0.58),
-                width: selected ? 2 : 1,
+                color: selected ? LullabayColors.primaryDark : Colors.transparent,
+                width: selected ? 1.5 : 1,
               ),
             ),
-            child: Row(
-              children: [
-                Container(
-                  width: 38,
-                  height: 38,
-                  decoration: BoxDecoration(
-                    color: tint.withOpacity(0.18),
-                    shape: BoxShape.circle,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(
+                      color: LullabayColors.cream.withOpacity(0.72),
+                      shape: BoxShape.circle,
+                    ),
+                    alignment: Alignment.center,
+                    child: Icon(
+                      icon,
+                      size: 24,
+                      color: LullabayColors.primaryDark,
+                    ),
                   ),
-                  child: Icon(icon, size: 21, color: tint),
-                ),
-                const SizedBox(width: 9),
-                Expanded(
-                  child: Text(
+                  const SizedBox(height: 6),
+                  Text(
                     title,
                     maxLines: 2,
+                    textAlign: TextAlign.center,
                     overflow: TextOverflow.ellipsis,
                     style: LullabayTypography.labelSmall.copyWith(
                       color: LullabayColors.charcoal,
                       fontSize: 12,
+                      height: 1.2,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                ),
-                const SizedBox(width: 4),
-                Icon(
-                  selected ? Icons.check_circle : Icons.chevron_right,
-                  size: 18,
-                  color: selected ? tint : LullabayColors.clay,
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -759,115 +786,131 @@ class _KnowledgeArticleCard extends StatelessWidget {
     required this.onToggleFavorite,
   });
 
+  Color get _tint => switch (article.moduleId) {
+        'nutrition' => LullabayColors.peach,
+        'development' || 'play' => LullabayColors.butter,
+        'sleep' => LullabayColors.sky,
+        'pregnancy' => LullabayColors.mint,
+        _ => LullabayColors.dustyRose,
+      };
+
+  IconData get _icon => switch (article.moduleId) {
+        'nutrition' => Icons.child_care,
+        'development' || 'play' => Icons.toys_outlined,
+        'sleep' => Icons.nightlight_outlined,
+        'pregnancy' => Icons.medical_services_outlined,
+        _ => Icons.favorite_border_rounded,
+      };
+
   @override
   Widget build(BuildContext context) {
     return Material(
       color: LullabayColors.cream,
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(15),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
-        child: Padding(
-          padding: const EdgeInsets.all(18),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        borderRadius: BorderRadius.circular(15),
+        child: Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(15),
+            border: Border.all(color: LullabayColors.border),
+            boxShadow: [
+              BoxShadow(
+                color: LullabayColors.charcoal.withOpacity(0.035),
+                blurRadius: 10,
+                offset: const Offset(0, 3),
+              ),
+            ],
+          ),
+          child: Row(
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      article.moduleTitle.toUpperCase(),
+              Container(
+                width: 58,
+                height: 68,
+                decoration: BoxDecoration(
+                  color: _tint,
+                  borderRadius: BorderRadius.circular(11),
+                ),
+                alignment: Alignment.center,
+                child: Icon(
+                  _icon,
+                  size: 30,
+                  color: LullabayColors.primaryDark,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      article.moduleTitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: LullabayTypography.labelSmall.copyWith(
-                        color: LullabayColors.clay,
-                        letterSpacing: 1,
+                        fontSize: 10,
+                        color: LullabayColors.primaryDark,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                  ),
-                  Icon(
-                    article.isPregnancy
-                        ? Icons.pregnant_woman
-                        : Icons.child_care,
-                    color: LullabayColors.leaf,
-                    size: 19,
-                  ),
-                  IconButton(
-                    tooltip: isFavorite
-                        ? 'Usuń z ulubionych'
-                        : 'Zapisz w ulubionych',
-                    onPressed: onToggleFavorite,
-                    icon: Icon(
-                      isFavorite ? Icons.bookmark : Icons.bookmark_border,
-                      color: LullabayColors.clay,
+                    const SizedBox(height: 2),
+                    Text(
+                      article.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: LullabayTypography.bodyMedium.copyWith(
+                        fontSize: 13,
+                        height: 1.25,
+                        color: LullabayColors.charcoal,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              Text(
-                article.title,
-                style: LullabayTypography.displayLarge.copyWith(
-                  fontSize: 21,
-                  color: LullabayColors.charcoal,
-                ),
-              ),
-              const SizedBox(height: 5),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.schedule_outlined,
+                          size: 13,
+                          color: LullabayColors.mutedText,
+                        ),
+                        const SizedBox(width: 3),
+                        Text(
+                          '${article.estimatedReadMinutes} min czytania',
+                          style: LullabayTypography.labelSmall.copyWith(
+                            fontSize: 10,
+                            color: LullabayColors.mutedText,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
                       article.scope,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: LullabayTypography.labelSmall.copyWith(
-                        color: LullabayColors.leaf,
-                        fontWeight: FontWeight.w600,
+                        fontSize: 9,
+                        color: LullabayColors.mutedText,
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  const Icon(
-                    Icons.schedule_outlined,
-                    size: 14,
-                    color: LullabayColors.clay,
-                  ),
-                  const SizedBox(width: 3),
-                  Text(
-                    'ok. ${article.estimatedReadMinutes} min',
-                    style: LullabayTypography.labelSmall.copyWith(
-                      fontSize: 11,
-                      color: LullabayColors.charcoal.withOpacity(0.64),
-                    ),
-                  ),
-                ],
-              ),
-              if (article.excerpt.isNotEmpty) ...[
-                const SizedBox(height: 10),
-                Text(
-                  article.excerpt,
-                  style: LullabayTypography.bodyMedium.copyWith(
-                    color: LullabayColors.charcoal.withOpacity(0.78),
-                    height: 1.45,
-                  ),
+                  ],
                 ),
-              ],
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Text(
-                    'Czytaj materiał',
-                    style: LullabayTypography.labelSmall.copyWith(
-                      color: LullabayColors.clay,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const Spacer(),
-                  const Icon(
-                    Icons.arrow_forward,
-                    size: 17,
-                    color: LullabayColors.clay,
-                  ),
-                ],
+              ),
+              const SizedBox(width: 2),
+              IconButton(
+                tooltip: isFavorite
+                    ? 'Usuń z ulubionych'
+                    : 'Zapisz w ulubionych',
+                visualDensity: VisualDensity.compact,
+                constraints: const BoxConstraints.tightFor(width: 40, height: 44),
+                onPressed: onToggleFavorite,
+                icon: Icon(
+                  isFavorite ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+                  size: 20,
+                  color: LullabayColors.primaryDark,
+                ),
               ),
             ],
           ),

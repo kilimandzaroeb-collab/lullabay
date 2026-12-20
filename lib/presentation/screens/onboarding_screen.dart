@@ -351,20 +351,30 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   Widget _buildStageStep() {
     return _page([
-      Text(
-        'Wybierz etap, na którym jesteś',
-        style: LullabayTypography.displayLarge.copyWith(
-          fontSize: 27,
-          color: LullabayColors.charcoal,
-          height: 1.15,
-        ),
-      ),
       const SizedBox(height: 8),
-      Text(
-        'Dzięki temu dopasujemy podpowiedzi. Możesz zmienić ten wybór w każdej chwili. Jeśli wolisz, zacznij od wiedzy ogólnej bez roli i dat.',
-        style: LullabayTypography.bodyMedium.copyWith(
-          color: LullabayColors.charcoal.withOpacity(0.72),
-          height: 1.45,
+      Center(
+        child: Column(
+          children: [
+            Text(
+              'Wybierz etap,\nna którym jesteś',
+              textAlign: TextAlign.center,
+              style: LullabayTypography.displayLarge.copyWith(
+                fontSize: 25,
+                height: 1.15,
+                color: LullabayColors.charcoal,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Dzięki temu dopasujemy porady i kalendarz do Twoich potrzeb.',
+              textAlign: TextAlign.center,
+              style: LullabayTypography.bodyMedium.copyWith(
+                fontSize: 13,
+                color: LullabayColors.charcoal.withOpacity(0.76),
+                height: 1.4,
+              ),
+            ),
+          ],
         ),
       ),
       const SizedBox(height: 20),
@@ -377,7 +387,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           _normalizeRole();
         }),
       ),
-      const SizedBox(height: 10),
+      const SizedBox(height: 9),
       _StageChoiceCard(
         icon: Icons.pregnant_woman,
         label: 'Jestem w ciąży',
@@ -387,7 +397,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           _normalizeRole();
         }),
       ),
-      const SizedBox(height: 10),
+      const SizedBox(height: 9),
       _StageChoiceCard(
         icon: Icons.baby_changing_station,
         label: 'Jestem rodzicem / opiekunem',
@@ -397,7 +407,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           _normalizeRole();
         }),
       ),
-      const SizedBox(height: 10),
+      const SizedBox(height: 9),
       _StageChoiceCard(
         icon: Icons.menu_book_outlined,
         label: 'Tylko szukam wiedzy',
@@ -834,32 +844,39 @@ class _StageChoiceCard extends StatelessWidget {
       selected: selected,
       label: label,
       child: Material(
-        color: LullabayColors.cream,
-        borderRadius: BorderRadius.circular(16),
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(12),
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(12),
           child: Container(
-            constraints: const BoxConstraints(minHeight: 66),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            constraints: const BoxConstraints(minHeight: 62),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
             decoration: BoxDecoration(
-              color: selected
-                  ? LullabayColors.sage.withOpacity(0.28)
-                  : LullabayColors.cream,
-              borderRadius: BorderRadius.circular(16),
+              color: selected ? LullabayColors.mint : LullabayColors.cream,
+              borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: selected
-                    ? LullabayColors.leaf
-                    : LullabayColors.clay.withOpacity(0.22),
-                width: selected ? 2 : 1,
+                color: selected ? LullabayColors.primary : LullabayColors.border,
+                width: selected ? 1.5 : 1,
               ),
             ),
             child: Row(
               children: [
-                Icon(
-                  icon,
-                  size: 28,
-                  color: selected ? LullabayColors.leaf : LullabayColors.clay,
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: selected
+                        ? LullabayColors.cream.withOpacity(0.8)
+                        : LullabayColors.sand,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  alignment: Alignment.center,
+                  child: Icon(
+                    icon,
+                    size: 23,
+                    color: LullabayColors.primaryDark,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -873,13 +890,14 @@ class _StageChoiceCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Icon(
-                  selected ? Icons.check_circle : Icons.circle_outlined,
-                  size: 20,
-                  color: selected
-                      ? LullabayColors.leaf
-                      : LullabayColors.sage,
-                ),
+                if (selected)
+                  const Icon(
+                    Icons.check_circle_rounded,
+                    size: 20,
+                    color: LullabayColors.primaryDark,
+                  )
+                else
+                  const SizedBox(width: 20),
               ],
             ),
           ),

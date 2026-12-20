@@ -61,6 +61,8 @@ void main() {
 
     await tester.tap(find.text('Otwórz formularz'));
     await tester.pumpAndSettle();
+    expect(find.text('Dodaj karmienie'), findsOneWidget);
+    expect(find.text('00:00:00'), findsOneWidget);
     await tester.ensureVisible(find.text('Lewa'));
     await tester.tap(find.text('Lewa'));
     await tester.pumpAndSettle();

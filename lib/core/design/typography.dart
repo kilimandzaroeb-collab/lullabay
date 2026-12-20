@@ -1,27 +1,29 @@
 import 'package:flutter/material.dart';
 
+import 'colors.dart';
+
 class LullabayTypography {
   static const TextStyle displayLarge = TextStyle(
-    fontFamily: 'Playfair Display',
-    fontSize: 36,
+    fontFamily: 'Inter',
+    fontSize: 28,
     fontWeight: FontWeight.w700,
-    height: 1.2,
-    color: Color(0xFF2D2926),
+    height: 1.18,
+    color: LullabayColors.text,
   );
 
   static const TextStyle bodyMedium = TextStyle(
     fontFamily: 'Inter',
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: FontWeight.w400,
-    height: 1.6,
-    color: Color(0xFF2D2926),
+    height: 1.5,
+    color: LullabayColors.text,
   );
 
   static const TextStyle labelSmall = TextStyle(
     fontFamily: 'Inter',
-    fontSize: 14,
+    fontSize: 12,
     fontWeight: FontWeight.w400,
     height: 1.4,
-    color: Color(0xFF8B6F5A),
+    color: LullabayColors.primary,
   );
 }

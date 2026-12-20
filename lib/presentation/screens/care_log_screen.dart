@@ -7,8 +7,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lullabay/core/design/colors.dart';
 import 'package:lullabay/core/design/typography.dart';
 import 'package:lullabay/core/providers/care_entry_provider.dart';
+import 'package:lullabay/core/providers/profile_providers.dart';
 import 'package:lullabay/core/utils/care_entry_pdf_export.dart';
 import 'package:lullabay/data/models/care_entry.dart';
+import 'package:lullabay/domain/use_cases/pregnancy_calculator.dart';
 
 /// Private care logs stored on the current device. The screen intentionally
 /// contains no diagnostic, developmental scoring, or feeding-intake estimate.
@@ -283,11 +285,16 @@ class _CareLogScreenState extends ConsumerState<CareLogScreen> {
       // The editor can still be used; the save operation will retry storage.
     }
     if (!mounted) return;
+    final birthDate = ref.read(userProfileProvider).asData?.value?.birthDate;
+    final contextLabel = selectedType == CareEntryType.feeding && birthDate != null
+        ? PregnancyCalculator.fromBirthDate(birthDate).label
+        : null;
     final result = await showDialog<CareEntry>(
       context: context,
       builder: (dialogContext) => CareEntryEditorDialog(
         type: selectedType,
         initialEntry: entry,
+        contextLabel: contextLabel,
       ),
     );
     if (result == null || !mounted) return;
@@ -786,11 +793,13 @@ class _CareEntryCard extends StatelessWidget {
 class CareEntryEditorDialog extends StatefulWidget {
   final CareEntryType type;
   final CareEntry? initialEntry;
+  final String? contextLabel;
 
   const CareEntryEditorDialog({
     super.key,
     required this.type,
     this.initialEntry,
+    this.contextLabel,
   });
 
   @override
@@ -816,6 +825,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
   bool _timerRunning = false;
   bool _timerFinished = false;
   bool _durationEdited = false;
+  bool _showManualDuration = false;
   String? _validationMessage;
 
   @override
@@ -850,6 +860,8 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
           ? ''
           : (entry!.durationSeconds! / 60).toStringAsFixed(1),
     );
+    _showManualDuration = widget.type == CareEntryType.feeding &&
+        entry?.durationSeconds != null;
     _stopwatch = Stopwatch();
   }
 
@@ -869,6 +881,13 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.type == CareEntryType.feeding) {
+      return Dialog.fullscreen(child: _buildFeedingPage());
+    }
+    return _buildStandardDialog();
+  }
+
+  Widget _buildStandardDialog() {
     return AlertDialog(
       title: Text(
         '${widget.initialEntry == null ? 'Dodaj' : 'Edytuj'} ${widget.type.label.toLowerCase()}',
@@ -971,6 +990,309 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
         ),
       ],
     );
+  }
+
+  Widget _buildFeedingPage() {
+    final isBreastfeeding = _feedingMethods.contains('breastfeeding');
+    final hasBottleMethod =
+        _feedingMethods.any((method) => method != 'breastfeeding');
+    final elapsed = _stopwatch.elapsed;
+    final progress = _timerStarted
+        ? (elapsed.inSeconds % 3600) / 3600.0
+        : 0.0;
+
+    return Scaffold(
+      backgroundColor: LullabayColors.sand,
+      appBar: AppBar(
+        backgroundColor: LullabayColors.sand,
+        foregroundColor: LullabayColors.charcoal,
+        leading: IconButton(
+          tooltip: 'Wstecz',
+          onPressed: () => Navigator.of(context).pop(),
+          icon: const Icon(Icons.arrow_back_rounded),
+        ),
+        titleSpacing: 0,
+        title: Text(
+          widget.initialEntry == null ? 'Dodaj karmienie' : 'Edytuj karmienie',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: LullabayTypography.bodyMedium.copyWith(
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            color: LullabayColors.charcoal,
+          ),
+        ),
+        actions: [
+          if (widget.contextLabel != null)
+            Container(
+              margin: const EdgeInsets.symmetric(vertical: 11),
+              padding: const EdgeInsets.symmetric(horizontal: 9),
+              decoration: BoxDecoration(
+                color: LullabayColors.mint,
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.child_care,
+                    size: 15,
+                    color: LullabayColors.primaryDark,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    widget.contextLabel!,
+                    style: LullabayTypography.labelSmall.copyWith(
+                      fontSize: 10,
+                      color: LullabayColors.primaryDark,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          IconButton(
+            tooltip: 'Zmień datę i godzinę',
+            onPressed: _pickStartDateTime,
+            icon: const Icon(Icons.schedule_outlined),
+          ),
+        ],
+      ),
+      body: SafeArea(
+        top: false,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(18, 8, 18, 16),
+          children: [
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  _methodChip('breastfeeding', 'Pierś'),
+                  const SizedBox(width: 6),
+                  _methodChip('expressed_milk', 'Mleko odciągnięte'),
+                  const SizedBox(width: 6),
+                  _methodChip('formula', 'Mieszanka'),
+                  const SizedBox(width: 6),
+                  _methodChip('other', 'Inny typ'),
+                ],
+              ),
+            ),
+            if (isBreastfeeding) ...[
+              const SizedBox(height: 16),
+              Text(
+                'Wybierz stronę:',
+                style: LullabayTypography.bodyMedium.copyWith(
+                  fontSize: 13,
+                  color: LullabayColors.charcoal,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 6),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    _sideChip('left', 'Lewa'),
+                    const SizedBox(width: 6),
+                    _sideChip('right', 'Prawa'),
+                    const SizedBox(width: 6),
+                    _sideChip('both', 'Obie'),
+                    const SizedBox(width: 6),
+                    _sideChip('skip', 'Pomiń'),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
+              Center(
+                child: SizedBox.square(
+                  dimension: 202,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      SizedBox.square(
+                        dimension: 194,
+                        child: CircularProgressIndicator(
+                          value: progress,
+                          strokeWidth: 9,
+                          backgroundColor: LullabayColors.sage.withOpacity(0.5),
+                          valueColor: const AlwaysStoppedAnimation(
+                            LullabayColors.primary,
+                          ),
+                        ),
+                      ),
+                      Semantics(
+                        liveRegion: _timerRunning,
+                        label: 'Czas karmienia ${_formatFeedingDuration(elapsed)}',
+                        child: Text(
+                          _formatFeedingDuration(elapsed),
+                          style: LullabayTypography.displayLarge.copyWith(
+                            fontSize: 30,
+                            fontWeight: FontWeight.w700,
+                            color: LullabayColors.charcoal,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: _timerRunning
+                          ? _pauseTimer
+                          : _timerStarted && !_timerFinished
+                              ? _resumeTimer
+                              : _startTimer,
+                      icon: Icon(
+                        _timerRunning ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                        size: 18,
+                      ),
+                      label: Text(
+                        _timerRunning
+                            ? 'Pauza'
+                            : _timerStarted && !_timerFinished
+                                ? 'Wznów'
+                                : 'Start',
+                      ),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: LullabayColors.primaryDark,
+                        side: const BorderSide(color: LullabayColors.border),
+                        backgroundColor: LullabayColors.cream,
+                        minimumSize: const Size.fromHeight(42),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: _switchBreastSide,
+                      icon: const Icon(Icons.swap_horiz_rounded, size: 18),
+                      label: const Text('Zmień stronę'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: LullabayColors.primaryDark,
+                        side: const BorderSide(color: LullabayColors.border),
+                        backgroundColor: LullabayColors.cream,
+                        minimumSize: const Size.fromHeight(42),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              Align(
+                alignment: Alignment.center,
+                child: TextButton.icon(
+                  onPressed: () => setState(
+                    () => _showManualDuration = !_showManualDuration,
+                  ),
+                  icon: const Icon(Icons.edit_note_outlined, size: 18),
+                  label: Text(
+                    _showManualDuration
+                        ? 'Ukryj ręczny czas'
+                        : 'Wpisz czas ręcznie',
+                  ),
+                  style: TextButton.styleFrom(
+                    foregroundColor: LullabayColors.primaryDark,
+                    minimumSize: const Size.fromHeight(38),
+                  ),
+                ),
+              ),
+              if (_showManualDuration) ...[
+                const SizedBox(height: 2),
+                _durationField(),
+              ],
+            ],
+            if (hasBottleMethod) ...[
+              const SizedBox(height: 12),
+              _amountField(label: 'Ilość (opcjonalnie)', unit: 'ml'),
+            ],
+            if (_feedingMethods.contains('other')) ...[
+              const SizedBox(height: 10),
+              _titleField('Nazwa skonfigurowanego typu'),
+            ],
+            const SizedBox(height: 8),
+            TextField(
+              controller: _noteController,
+              textCapitalization: TextCapitalization.sentences,
+              minLines: 1,
+              maxLines: 3,
+              maxLength: 500,
+              decoration: const InputDecoration(
+                hintText: 'Notatka (opcjonalnie)',
+                prefixIcon: Icon(Icons.edit_note_outlined),
+              ),
+            ),
+            if (_validationMessage != null) ...[
+              const SizedBox(height: 6),
+              Text(
+                _validationMessage!,
+                style: const TextStyle(color: Color(0xFFB3261E)),
+              ),
+            ],
+          ],
+        ),
+      ),
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Container(
+          decoration: const BoxDecoration(
+            color: LullabayColors.cream,
+            border: Border(
+              top: BorderSide(color: LullabayColors.border, width: 0.7),
+            ),
+          ),
+          padding: const EdgeInsets.fromLTRB(18, 9, 18, 3),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: isBreastfeeding &&
+                          _timerStarted &&
+                          !_timerFinished
+                      ? _finishTimer
+                      : _save,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: LullabayColors.primary,
+                    foregroundColor: LullabayColors.cream,
+                    minimumSize: const Size.fromHeight(46),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(9),
+                    ),
+                  ),
+                  child: Text(
+                    isBreastfeeding && _timerStarted && !_timerFinished
+                        ? 'Zakończ i podsumuj'
+                        : 'Zapisz karmienie',
+                  ),
+                ),
+              ),
+              if (isBreastfeeding)
+                TextButton(
+                  onPressed: _saveWithoutTimer,
+                  style: TextButton.styleFrom(
+                    foregroundColor: LullabayColors.primaryDark,
+                    minimumSize: const Size.fromHeight(38),
+                  ),
+                  child: const Text('Zapisz bez mierzenia czasu'),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _formatFeedingDuration(Duration duration) {
+    final hours = duration.inHours;
+    final minutes = duration.inMinutes.remainder(60);
+    final seconds = duration.inSeconds.remainder(60);
+    return '${hours.toString().padLeft(2, '0')}:'
+        '${minutes.toString().padLeft(2, '0')}:'
+        '${seconds.toString().padLeft(2, '0')}';
   }
 
   String get _noteLabel => switch (widget.type) {
@@ -1573,6 +1895,15 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
     _stopwatch.stop();
     _ticker?.cancel();
     setState(() => _timerRunning = false);
+  }
+
+  void _switchBreastSide() {
+    setState(() {
+      final nextSide = _breastSides.contains('left') ? 'right' : 'left';
+      _breastSides
+        ..clear()
+        ..add(nextSide);
+    });
   }
 
   void _resumeTimer() {

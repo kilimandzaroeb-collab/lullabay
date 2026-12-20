@@ -1,12 +1,41 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-/// Powłoka aplikacji z dolną nawigacją (plan, sekcja 3):
-/// Dla mnie, Etap, Wiedza, Kalendarz, Profil.
+import 'package:lullabay/core/design/colors.dart';
+
+/// Powłoka z prostą, lekką nawigacją inspirowaną makietą.
 class MainShell extends StatelessWidget {
   final StatefulNavigationShell navigationShell;
 
   const MainShell({super.key, required this.navigationShell});
+
+  static const _destinations = <_ShellDestination>[
+    _ShellDestination(
+      icon: Icons.home_outlined,
+      selectedIcon: Icons.home_rounded,
+      label: 'Dla mnie',
+    ),
+    _ShellDestination(
+      icon: Icons.timeline_outlined,
+      selectedIcon: Icons.timeline_rounded,
+      label: 'Etap',
+    ),
+    _ShellDestination(
+      icon: Icons.menu_book_outlined,
+      selectedIcon: Icons.menu_book_rounded,
+      label: 'Wiedza',
+    ),
+    _ShellDestination(
+      icon: Icons.calendar_today_outlined,
+      selectedIcon: Icons.calendar_today_rounded,
+      label: 'Kalendarz',
+    ),
+    _ShellDestination(
+      icon: Icons.person_outline_rounded,
+      selectedIcon: Icons.person_rounded,
+      label: 'Profil',
+    ),
+  ];
 
   void _onTap(int index) {
     navigationShell.goBranch(
@@ -19,36 +48,91 @@ class MainShell extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: navigationShell,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: navigationShell.currentIndex,
-        onDestinationSelected: _onTap,
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
-            label: 'Dla mnie',
+      bottomNavigationBar: DecoratedBox(
+        decoration: const BoxDecoration(
+          color: LullabayColors.cream,
+          border: Border(
+            top: BorderSide(color: LullabayColors.border, width: 0.7),
           ),
-          NavigationDestination(
-            icon: Icon(Icons.timeline_outlined),
-            selectedIcon: Icon(Icons.timeline),
-            label: 'Etap',
+        ),
+        child: SafeArea(
+          top: false,
+          child: SizedBox(
+            height: 54,
+            child: Row(
+              children: [
+                for (var index = 0; index < _destinations.length; index++)
+                  Expanded(
+                    child: _ShellDestinationButton(
+                      destination: _destinations[index],
+                      selected: navigationShell.currentIndex == index,
+                      onTap: () => _onTap(index),
+                    ),
+                  ),
+              ],
+            ),
           ),
-          NavigationDestination(
-            icon: Icon(Icons.menu_book_outlined),
-            selectedIcon: Icon(Icons.menu_book),
-            label: 'Wiedza',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.calendar_today_outlined),
-            selectedIcon: Icon(Icons.calendar_today),
-            label: 'Kalendarz',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            selectedIcon: Icon(Icons.person),
-            label: 'Profil',
-          ),
-        ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ShellDestination {
+  final IconData icon;
+  final IconData selectedIcon;
+  final String label;
+
+  const _ShellDestination({
+    required this.icon,
+    required this.selectedIcon,
+    required this.label,
+  });
+}
+
+class _ShellDestinationButton extends StatelessWidget {
+  final _ShellDestination destination;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _ShellDestinationButton({
+    required this.destination,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final color = selected ? LullabayColors.primaryDark : LullabayColors.mutedText;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: destination.label,
+      child: InkWell(
+        onTap: onTap,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              selected ? destination.selectedIcon : destination.icon,
+              size: 20,
+              color: color,
+            ),
+            const SizedBox(height: 2),
+            Text(
+              destination.label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 9.5,
+                height: 1,
+                fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                color: color,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

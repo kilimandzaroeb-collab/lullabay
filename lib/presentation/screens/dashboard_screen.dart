@@ -12,7 +12,6 @@ import 'package:lullabay/core/providers/profile_providers.dart';
 import 'package:lullabay/data/models/calendar_event.dart';
 import 'package:lullabay/data/models/content_library.dart';
 import 'package:lullabay/data/models/module_model.dart';
-import 'package:lullabay/data/models/pregnancy_size_comparison.dart';
 import 'package:lullabay/data/models/user_profile.dart';
 import 'package:lullabay/data/sources/module_json_loader.dart';
 import 'package:lullabay/domain/use_cases/pregnancy_calculator.dart';
@@ -61,10 +60,7 @@ class _DashboardContent extends ConsumerWidget {
 
   const _DashboardContent({required this.profile});
 
-  String _greeting() {
-    final hour = DateTime.now().hour;
-    return hour >= 18 ? 'Dobry wieczór' : 'Dzień dobry';
-  }
+  String _greeting() => 'Cześć!';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -154,8 +150,8 @@ class _DashboardHeader extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: LullabayTypography.displayLarge.copyWith(
-              fontSize: 27,
-              color: LullabayColors.clay,
+              fontSize: 22,
+              color: LullabayColors.charcoal,
             ),
           ),
         ),
@@ -204,190 +200,108 @@ class _DashboardStageCard extends StatelessWidget {
 
   const _DashboardStageCard({required this.profile, required this.onTap});
 
-  String _formatDate(DateTime date) =>
-      '${date.day.toString().padLeft(2, '0')}.${date.month.toString().padLeft(2, '0')}.${date.year}';
-
   @override
   Widget build(BuildContext context) {
     final currentProfile = profile;
-    var title = 'Twój etap';
-    var subtitle = 'Dopasuj aplikację do swojej sytuacji.';
+    var title = 'Wybierz swój etap';
     var actionLabel = 'Przewodnik po etapie';
-    double? progress;
-    PregnancySizeComparison? comparison;
+    var topLabel = 'Twój etap:';
 
     if (currentProfile?.status == ProfileStatus.pregnancy) {
       final dueDate = currentProfile!.dueDate;
-      if (dueDate != null) {
-        final info = PregnancyCalculator.fromDueDate(dueDate);
-        title = info.weekDayLabel;
-        subtitle = info.overdue
-            ? 'Termin porodu: ${_formatDate(info.dueDate)} • po terminie'
-            : 'Termin porodu: ${_formatDate(info.dueDate)} • za ${info.daysUntilDue} dni';
-        progress = (info.week / 40).clamp(0.0, 1.0).toDouble();
-        comparison = PregnancySizeComparison.forWeek(info.week);
-      } else {
-        title = 'Ciąża';
-        subtitle = 'Otwórz przewodnik po etapie';
-      }
+      title = dueDate == null
+          ? 'Ciąża'
+          : PregnancyCalculator.fromDueDate(dueDate).weekDayLabel;
     } else if (currentProfile?.status == ProfileStatus.baby) {
       final birthDate = currentProfile!.birthDate;
-      if (birthDate != null) {
-        final age = PregnancyCalculator.fromBirthDate(birthDate);
-        title = age.label;
-        subtitle = 'Data urodzenia: ${_formatDate(birthDate)}';
-        progress = (age.months / 12).clamp(0.0, 1.0).toDouble();
-      } else {
-        title = 'Etap dziecka';
-        subtitle = 'Otwórz przewodnik po etapie';
-      }
+      title = birthDate == null
+          ? 'Etap dziecka'
+          : PregnancyCalculator.fromBirthDate(birthDate).label;
     } else if (currentProfile?.status == ProfileStatus.planning) {
       title = 'Planowanie';
-      subtitle = 'Przygotowania do dziecka';
     } else if (currentProfile?.status == ProfileStatus.knowledge) {
-      title = 'Wiedza ogólna';
-      subtitle = 'Odkrywaj tematy w swoim tempie';
+      topLabel = 'Twoja przestrzeń:';
+      title = 'Odkrywaj w swoim tempie';
       actionLabel = 'Przeglądaj wiedzę';
     }
 
     return Semantics(
       button: true,
-      label: currentProfile?.status == ProfileStatus.knowledge
-          ? 'Wiedza ogólna. Przeglądaj katalog Wiedza.'
-          : 'Twój etap: $title. Otwórz przewodnik po etapie.',
+      label: '$topLabel $title. $actionLabel.',
       child: Material(
         color: LullabayColors.cream,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(17),
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(17),
           child: Container(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(15, 13, 13, 13),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: LullabayColors.sage.withOpacity(0.45)),
+              borderRadius: BorderRadius.circular(17),
+              border: Border.all(color: LullabayColors.border),
               boxShadow: [
                 BoxShadow(
-                  color: LullabayColors.clay.withOpacity(0.06),
-                  blurRadius: 16,
-                  offset: const Offset(0, 5),
+                  color: LullabayColors.charcoal.withOpacity(0.045),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
                 ),
               ],
             ),
-            child: Column(
+            child: Row(
               children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        topLabel,
+                        style: LullabayTypography.bodyMedium.copyWith(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: LullabayColors.charcoal,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: LullabayTypography.displayLarge.copyWith(
+                          fontSize: 19,
+                          height: 1.2,
+                          color: LullabayColors.charcoal,
+                        ),
+                      ),
+                      const SizedBox(height: 9),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(
-                            currentProfile?.status == ProfileStatus.knowledge
-                                ? 'WIEDZA'
-                                : 'TWÓJ ETAP',
-                            style: LullabayTypography.labelSmall.copyWith(
-                              fontSize: 10,
-                              color: LullabayColors.clay,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 1.1,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            title,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: LullabayTypography.displayLarge.copyWith(
-                              fontSize: 22,
-                              height: 1.12,
-                              color: LullabayColors.charcoal,
-                            ),
-                          ),
-                          const SizedBox(height: 5),
-                          Text(
-                            subtitle,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: LullabayTypography.labelSmall.copyWith(
-                              fontSize: 11,
-                              color: LullabayColors.charcoal.withOpacity(0.72),
-                            ),
-                          ),
-                          if (comparison != null) ...[
-                            const SizedBox(height: 5),
-                            Row(
-                              children: [
-                                Text(
-                                  comparison.emoji,
-                                  style: const TextStyle(fontSize: 15),
-                                ),
-                                const SizedBox(width: 4),
-                                Expanded(
-                                  child: Text(
-                                    'Orientacyjnie: ${comparison.item}',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: LullabayTypography.labelSmall.copyWith(
-                                      fontSize: 10,
-                                      color: LullabayColors.leaf,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            Text(
-                              'Obrazowe porównanie, nie pomiar medyczny.',
+                          Flexible(
+                            child: Text(
+                              actionLabel,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: LullabayTypography.labelSmall.copyWith(
-                                fontSize: 9,
-                                color: LullabayColors.charcoal.withOpacity(0.55),
+                                fontSize: 11,
+                                color: LullabayColors.primaryDark,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
-                          ],
-                          const SizedBox(height: 8),
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                actionLabel,
-                                style: LullabayTypography.labelSmall.copyWith(
-                                  fontSize: 11,
-                                  color: LullabayColors.leaf,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              const SizedBox(width: 3),
-                              const Icon(
-                                Icons.arrow_forward,
-                                size: 14,
-                                color: LullabayColors.leaf,
-                              ),
-                            ],
+                          ),
+                          const SizedBox(width: 4),
+                          const Icon(
+                            Icons.arrow_forward_rounded,
+                            size: 14,
+                            color: LullabayColors.primaryDark,
                           ),
                         ],
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    const _StagePathIllustration(),
-                  ],
-                ),
-                if (progress != null) ...[
-                  const SizedBox(height: 10),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: LinearProgressIndicator(
-                      value: progress,
-                      minHeight: 4,
-                      backgroundColor: LullabayColors.sage.withOpacity(0.28),
-                      valueColor:
-                          const AlwaysStoppedAnimation(LullabayColors.leaf),
-                    ),
+                    ],
                   ),
-                ],
+                ),
+                const SizedBox(width: 12),
+                const _StagePathIllustration(),
               ],
             ),
           ),
@@ -404,10 +318,10 @@ class _StagePathIllustration extends StatelessWidget {
   Widget build(BuildContext context) {
     return ExcludeSemantics(
       child: Container(
-        width: 72,
-        height: 94,
+        width: 66,
+        height: 78,
         decoration: BoxDecoration(
-          color: LullabayColors.sage.withOpacity(0.25),
+          color: LullabayColors.butter.withOpacity(0.58),
           borderRadius: BorderRadius.circular(20),
         ),
         child: Stack(
@@ -517,7 +431,7 @@ class _RecommendationsSection extends ConsumerWidget {
               );
             }
             return SizedBox(
-              height: 176,
+              height: 148,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: recs.length,
@@ -573,8 +487,8 @@ class _RecommendationCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 188,
-      height: 176,
+      width: 166,
+      height: 148,
       child: Material(
         color: LullabayColors.cream,
         borderRadius: BorderRadius.circular(18),
@@ -631,10 +545,10 @@ class _RecommendationCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     rec.text,
-                    maxLines: 4,
+                    maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                     style: LullabayTypography.bodyMedium.copyWith(
-                      fontSize: 13,
+                      fontSize: 12,
                       height: 1.35,
                       color: LullabayColors.charcoal,
                       fontWeight: FontWeight.w500,

@@ -124,6 +124,10 @@ class _DashboardContent extends ConsumerWidget {
               onTap: () => context.go('/etap'),
             ),
           ),
+          if (profile?.status == ProfileStatus.baby) ...[
+            const SizedBox(height: 16),
+            const _CareDiaryShortcut(),
+          ],
           const SizedBox(height: 24),
           const DailySuggestionSection(),
           const SizedBox(height: 32),
@@ -147,6 +151,69 @@ class _DashboardContent extends ConsumerWidget {
           // 7) Dla Ciebie
           _ForYouSection(profile: profile),
           const SizedBox(height: 24),
+        ],
+      ),
+    );
+  }
+}
+
+/// Quick access to the care diary and one-handed feeding entry from the baby context.
+class _CareDiaryShortcut extends StatelessWidget {
+  const _CareDiaryShortcut();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: LullabayColors.cream,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: LullabayColors.sage.withOpacity(0.55)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Dziennik codziennej opieki',
+            style: LullabayTypography.bodyMedium.copyWith(
+              color: LullabayColors.charcoal,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Zapisuj tylko to, co jest dla Was przydatne. Wpisy możesz później zmienić lub usunąć.',
+            style: LullabayTypography.labelSmall.copyWith(
+              color: LullabayColors.charcoal.withOpacity(0.68),
+              height: 1.4,
+            ),
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: () => context.push('/opieka?add=feeding'),
+              icon: const Icon(Icons.add),
+              label: const Text('Dodaj karmienie'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: LullabayColors.clay,
+                foregroundColor: LullabayColors.cream,
+                minimumSize: const Size.fromHeight(46),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(13),
+                ),
+              ),
+            ),
+          ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: () => context.push('/opieka'),
+              icon: const Icon(Icons.history, size: 18),
+              label: const Text('Otwórz historię'),
+            ),
+          ),
         ],
       ),
     );

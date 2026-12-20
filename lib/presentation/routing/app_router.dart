@@ -1,7 +1,9 @@
 import 'package:go_router/go_router.dart';
 
+import '../../data/models/care_entry.dart';
 import '../../data/repositories/user_profile_repository.dart';
 import '../screens/calendar_screen.dart';
+import '../screens/care_log_screen.dart';
 import '../screens/dashboard_screen.dart';
 import '../screens/knowledge_screen.dart';
 import '../screens/main_shell.dart';
@@ -81,6 +83,14 @@ class AppRouter {
       GoRoute(
         path: '/profile',
         builder: (context, state) => const ProfileScreen(),
+      ),
+      GoRoute(
+        path: '/opieka',
+        builder: (context, state) => CareLogScreen(
+          initialType: state.uri.queryParameters['add'] == 'feeding'
+              ? CareEntryType.feeding
+              : null,
+        ),
       ),
       GoRoute(
         path: '/module/:id',

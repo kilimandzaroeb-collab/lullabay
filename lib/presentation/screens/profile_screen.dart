@@ -83,9 +83,9 @@ class ProfileScreen extends ConsumerWidget {
       builder: (dialogContext) => AlertDialog(
         title: const Text('Usunąć profil?'),
         content: const Text(
-          'Dane profilu (data porodu i potrzeby) zostaną usunięte z urządzenia, '
-          'a aplikacja wróci do onboardingu. Zapisane wydarzenia w kalendarzu '
-          'pozostaną na tym urządzeniu.',
+          'Dane profilu (etap, daty i zainteresowania) zostaną usunięte z urządzenia, '
+          'a aplikacja wróci do onboardingu. Wydarzenia kalendarza, wpisy dziennika '
+          'opieki oraz ulubione materiały pozostaną na tym urządzeniu.',
         ),
         actions: [
           TextButton(

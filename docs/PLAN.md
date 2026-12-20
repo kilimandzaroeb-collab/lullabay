@@ -118,9 +118,11 @@ Katalog ma kategorie i podkategorie, m.in.:
 - ciąża;
 - badania i zdrowie;
 - poród i połóg;
-- karmienie;
+- karmienie i odciąganie pokarmu;
 - sen i odpoczynek;
-- pielęgnacja;
+- pielęgnacja, pieluchy i codzienne obserwacje;
+- dziennik zdrowia i wizyt;
+- rozszerzanie diety;
 - rozwój dziecka;
 - bezpieczeństwo;
 - emocje i relacje;
@@ -154,10 +156,10 @@ Każdy artykuł ma powtarzalny układ:
 4. Krótkie sekcje z czytelnymi nagłówkami.
 5. Lista praktycznych wniosków, jeśli pasuje do tematu.
 6. Wyróżniona sekcja „Kiedy skontaktować się ze specjalistą”, gdy jest potrzebna.
-7. Źródła, autor lub recenzent i data ostatniej weryfikacji.
+7. Jasny zakres treści i informacja o jej edukacyjnym charakterze, bez nazw źródeł.
 8. Powiązane artykuły, zapisanie do ulubionych i udostępnienie.
 
-Źródła powinny być dostępne po rozwinięciu lub w osobnej sekcji, ale nie mogą być ukryte w sposób utrudniający weryfikację.
+Źródła, dowody i dane recenzenckie pozostają wewnętrzne. Użytkownik może przejść do pełnego, zatwierdzonego materiału lub powiązanego artykułu bez wyświetlania bibliografii.
 
 ## 8. „Zapytaj” — asystent informacyjny
 
@@ -165,7 +167,7 @@ Każdy artykuł ma powtarzalny układ:
 
 1. Użytkownik wpisuje pytanie lub wybiera proponowany temat.
 2. Aplikacja prezentuje odpowiedź zwięźle, a następnie opcję rozwinięcia.
-3. Przy odpowiedzi wyświetlane są linki do materiałów, na których się opiera.
+3. Użytkownik może otworzyć pełny, zatwierdzony materiał powiązany z odpowiedzią; szczegóły źródeł i dowodów pozostają wewnętrzne.
 4. Użytkownik może przejść do artykułu, zadać kolejne pytanie albo zapisać odpowiedź.
 
 ### 8.2. Zasady odpowiedzi
@@ -173,7 +175,7 @@ Każdy artykuł ma powtarzalny układ:
 - Asystent odpowiada na podstawie zatwierdzonej bazy treści.
 - Nie udaje pewności, jeśli źródła nie pozwalają na jednoznaczną odpowiedź.
 - Nie diagnozuje, nie przepisuje leczenia i nie interpretuje indywidualnych objawów jako rozpoznania.
-- W sytuacji potencjalnego zagrożenia kieruje do odpowiedniej pilnej pomocy zamiast prowadzić długą rozmowę.
+- Nie prowadzi triage ani nie udziela pilnych porad medycznych. Przy pytaniach o indywidualne objawy zachęca do kontaktu ze specjalistą, bez diagnozowania ani określania poziomu pilności.
 - Jasno oddziela wiedzę ogólną od indywidualnych zaleceń medycznych.
 
 Jeśli nie ma jeszcze sprawdzonego asystenta, pierwsza wersja może udostępnić wyszukiwanie pytań w katalogu i ręcznie przygotowane odpowiedzi na najczęstsze pytania. Lepiej uruchomić prostszą, wiarygodną wersję niż niezweryfikowaną funkcję generującą porady.
@@ -186,10 +188,9 @@ Użytkownik wybiera „Dodaj wydarzenie”, a następnie:
 - nazwę;
 - datę i godzinę;
 - opcjonalne miejsce lub notatkę;
-- przypomnienie i jego wyprzedzenie;
-- opcjonalne powtarzanie.
+- przypomnienie i jego wyprzedzenie.
 
-Wydarzenia mogą być własne albo sugerowane przez aplikację. Te dwa typy muszą być wizualnie rozróżnialne.
+W obecnym zakresie każde wydarzenie jest jednorazowe; powtarzalność można rozważyć w późniejszej wersji. Wydarzenia mogą być własne albo sugerowane przez aplikację. Te dwa typy muszą być wizualnie rozróżnialne.
 
 ### 9.2. Widoki kalendarza
 
@@ -200,9 +201,9 @@ Wydarzenia mogą być własne albo sugerowane przez aplikację. Te dwa typy musz
 
 ### 9.3. Powiadomienia
 
-- Użytkownik wybiera, które powiadomienia chce otrzymywać.
-- Powiadomienie jest krótkie, konkretne i nie ujawnia wrażliwych szczegółów na ekranie blokady bez zgody.
-- Brak odpowiedzi na powiadomienie nie powoduje ponawiania go w nieskończoność.
+- Przypomnienia są lokalne i działają offline na Androidzie. Uprawnienie systemowe jest proponowane dopiero wtedy, gdy użytkownik świadomie włączy przypomnienie.
+- Treść powiadomienia jest neutralna, nie zawiera nazwy wydarzenia ani wrażliwych szczegółów na ekranie blokady.
+- Brak odpowiedzi nie powoduje ponownego wysłania tego samego powiadomienia.
 - Możliwe jest ustawienie ciszy nocnej i całkowite wyłączenie wybranych kategorii.
 
 ## 10. Ulubione, notatki i checklisty
@@ -224,7 +225,78 @@ W profilu można dodać kilka dzieci lub przełączyć się między kontekstami.
 
 Współdzielenie jest opcjonalne. Konto jednej osoby powinno działać samodzielnie, bez konieczności zapraszania partnera lub partnerki.
 
-## 12. Zasady prezentowania treści
+## 12. Moduły codziennej opieki
+
+Moduły dziennika mają ułatwiać pamiętanie i współpracę między opiekunami. Nie są obowiązkowym monitoringiem ani narzędziem do diagnozowania. Użytkownik sam decyduje, co zapisuje; każdy wpis można poprawić lub usunąć.
+
+### 12.1. Karmienie
+
+Moduł karmienia pozwala szybko zapisać sposób karmienia i — jeśli użytkownik chce — dodatkowe szczegóły.
+
+**Typy wpisów:**
+- karmienie piersią;
+- mleko odciągnięte;
+- mieszanka;
+- karmienie mieszane, z możliwością dodania więcej niż jednego typu;
+- później: pokarmy uzupełniające w ramach osobnego modułu rozszerzania diety.
+
+**Karmienie piersią:**
+- rozpoczęcie i zakończenie stopera;
+- możliwość pauzy i wznowienia;
+- wybór lewej, prawej lub obu piersi;
+- przełączenie strony w trakcie karmienia;
+- ręczne wpisanie lub poprawienie czasu i godziny;
+- możliwość zapisania karmienia bez pomiaru czasu i bez wskazania strony.
+
+**Karmienie butelką:**
+- wybór mleka odciągniętego, mieszanki lub innego skonfigurowanego typu;
+- opcjonalna ilość, np. w mililitrach;
+- opcjonalna notatka.
+
+**Widoki i działanie:**
+- szybki przycisk „Dodaj karmienie” z kontekstu dziecka;
+- lista wpisów z danego dnia oraz chronologiczna historia;
+- podsumowanie ostatniego karmienia i ostatnio użytej strony, jeżeli zostały zapisane;
+- możliwość edycji i usunięcia wpisu;
+- opcjonalne udostępnienie wpisów drugiemu opiekunowi.
+
+Zapis ma być możliwy jedną ręką i w kilku prostych krokach. Stoper jest opcjonalny, a aplikacja nie ocenia częstotliwości karmień ani nie wnioskuje o ilości pokarmu przyjętego z piersi na podstawie czasu karmienia. Przypomnienia są dobrowolne, konfigurowalne i nie wywołują poczucia winy. Uprawnienie systemowe jest proponowane dopiero wtedy, gdy użytkownik świadomie włączy przypomnienie; komunikat jest neutralny, nie zawiera nazwy zdarzenia i nie jest ponawiany.
+
+### 12.2. Odciąganie i przechowywanie pokarmu
+
+Rozszerzenie karmienia może pozwolić zapisać odciąganie: datę i godzinę, ilość, stronę lub strony oraz notatkę. W dalszej wersji można dodać własne oznaczenia porcji i przypomnienia dotyczące przechowywania. Zasady bezpieczeństwa muszą pochodzić ze zweryfikowanych, aktualizowanych źródeł; aplikacja nie powinna automatycznie zakładać warunków przechowywania.
+
+### 12.3. Sen i odpoczynek
+
+Dziennik snu dziecka może zawierać początek i koniec snu, opcjonalny rodzaj snu oraz notatkę. Powinien umożliwiać szybkie rozpoczęcie i zakończenie zapisu, ręczną korektę oraz podgląd historii dnia. Dane mają służyć organizacji i rozmowie z opiekunem lub specjalistą, nie ocenie dziecka względem sztywnej normy.
+
+### 12.4. Pieluchy i codzienne obserwacje
+
+Opcjonalne, szybkie wpisy dotyczące zmiany pieluchy i wybranych codziennych obserwacji. Zakres danych powinien pozostać ograniczony i konfigurowalny. Aplikacja nie interpretuje tych zapisów jako diagnozy ani nie wyciąga alarmujących wniosków bez podstawy i zatwierdzonego procesu merytorycznego.
+
+### 12.5. Dziennik zdrowia i wizyt
+
+- lista pytań do omówienia podczas wizyty;
+- prywatne notatki po konsultacji;
+- przypomnienia i terminy;
+- opcjonalne zapisy pomiarów z datą i wskazaniem, kto lub skąd wprowadził wartość;
+- możliwość edycji, eksportu lub usunięcia wpisów.
+
+Wizualizacje pomiarów są pomocą do obserwacji i rozmowy ze specjalistą, a nie automatyczną oceną zdrowia. Nie należy formułować diagnoz ani zaleceń na podstawie samych zapisów w aplikacji.
+
+### 12.6. Ukojenie i codzienne rytuały
+
+Prywatna lista czynności, które opiekun chce pamiętać jako pomocne w codziennych sytuacjach, np. spacer, noszenie lub spokojne otoczenie. To osobista ściąga, nie gwarantowany sposób na uspokojenie każdego dziecka.
+
+### 12.7. Rozszerzanie diety
+
+Moduł planowany na późniejszy etap może zawierać dziennik wprowadzanych pokarmów, osobiste notatki i materiały edukacyjne. Informacje o alergiach, bezpieczeństwie i ryzyku zadławienia wymagają szczególnej weryfikacji merytorycznej. Aplikacja nie diagnozuje alergii ani nie zastępuje konsultacji.
+
+### 12.8. Współdzielenie opieki
+
+Jeśli użytkownik zdecyduje się zaprosić drugiego opiekuna, może udostępnić wybrane wpisy, kalendarz lub checklisty. Zakres dostępu musi być widoczny i możliwy do zmiany lub cofnięcia. Konto powinno działać w pełni także bez współdzielenia.
+
+## 13. Zasady prezentowania treści
 
 ### Ton komunikacji
 
@@ -246,13 +318,13 @@ Współdzielenie jest opcjonalne. Konto jednej osoby powinno działać samodziel
 
 Każdy materiał powinien mieć wewnętrzne metadane: autora, recenzenta, źródła/dowody, datę publikacji i datę przeglądu. Panel redakcyjny powinien pozwalać na aktualizację, wersjonowanie, wycofanie i oznaczenie materiału do ponownej weryfikacji. Nazwy źródeł nie są domyślnie prezentowane użytkownikowi.
 
-## 13. Kierunek wizualny
+## 14. Kierunek wizualny
 
-### 13.1. Charakter
+### 14.1. Charakter
 
 Aplikacja ma być nowoczesna, przyjazna i wyróżniająca się, ale nie infantylna ani przesłodzona. Powinna kojarzyć się ze spokojem, zaufaniem i uporządkowaną wiedzą, a nie z klinicznym systemem lub sklepem z produktami dla dzieci.
 
-### 13.2. Kolory
+### 14.2. Kolory
 
 Proponowany kierunek:
 - ciepła, jasna baza, np. złamana biel lub bardzo jasny krem;
@@ -263,7 +335,7 @@ Proponowany kierunek:
 
 Kolor nie może być jedynym sposobem przekazania znaczenia. Kategorie powinny mieć także etykiety i ikony.
 
-### 13.3. Typografia i układ
+### 14.3. Typografia i układ
 
 - Czytelny bezszeryfowy krój pisma.
 - Wyraźna hierarchia: tytuł, nagłówek, tekst, metadane.
@@ -272,15 +344,15 @@ Kolor nie może być jedynym sposobem przekazania znaczenia. Kategorie powinny m
 - Duże, łatwe do trafienia przyciski; ważne działania nie mogą być ukryte w małych ikonach.
 - Ograniczona liczba krojów, kolorów i stylów ikon.
 
-### 13.4. Ilustracje i wyróżnienie marki
+### 14.4. Ilustracje i wyróżnienie marki
 
 Warto używać autorskich, prostych ilustracji i charakterystycznego motywu przewodniego, np. rozwijającej się ścieżki lub delikatnej linii łączącej etapy. Unikać generycznych zdjęć szczęśliwych rodzin na każdym ekranie. Grafika ma uzupełniać treść i wspierać różnorodność, a nie narzucać jednego obrazu rodzicielstwa.
 
-### 13.5. Tryb ciemny
+### 14.5. Tryb ciemny
 
 Może zostać dodany po dopracowaniu podstawowego motywu. Powinien być prawdziwym, testowanym trybem ciemnym, a nie prostym odwróceniem kolorów.
 
-## 14. Zachowanie interfejsu i mikrointerakcje
+## 15. Zachowanie interfejsu i mikrointerakcje
 
 - Ważne akcje mają jasne etykiety: „Dodaj przypomnienie”, „Zapisz artykuł”, „Czytaj pełny materiał”.
 - Po zapisaniu lub odhaczeniu pojawia się krótkie potwierdzenie.
@@ -290,7 +362,7 @@ Może zostać dodany po dopracowaniu podstawowego motywu. Powinien być prawdziw
 - Błędy są wyjaśnione prostym językiem i podają następny możliwy krok.
 - Animacje są krótkie, subtelne i możliwe do ograniczenia przez ustawienia dostępności systemu.
 
-## 15. Responsywność, szybkość i Android
+## 16. Responsywność, szybkość i Android
 
 ### Responsywność
 
@@ -316,7 +388,7 @@ Podstawowy cel to telefon z Androidem, ale układ powinien dobrze działać na m
 - Obsługa cofania, klawiatury ekranowej, czytników ekranu i ustawień powiększenia tekstu.
 - Projektowanie komponentów tak, aby późniejsza wersja iOS mogła zachować tę samą logikę produktu, treści i strukturę nawigacji.
 
-## 16. Prywatność i bezpieczeństwo danych
+## 17. Prywatność i bezpieczeństwo danych
 
 - Zbieramy tylko dane potrzebne do funkcji, z których użytkownik korzysta.
 - Przed podaniem danych wyjaśniamy, po co są potrzebne.
@@ -326,7 +398,7 @@ Podstawowy cel to telefon z Androidem, ale układ powinien dobrze działać na m
 - Blokada aplikacji PIN-em lub biometrią może być opcjonalna.
 - Treść powiadomień na ekranie blokady powinna być kontrolowana przez użytkownika.
 
-## 17. Wymagane stany ekranów
+## 18. Wymagane stany ekranów
 
 Każdy ekran należy zaprojektować nie tylko dla sytuacji idealnej, ale także dla stanów:
 
@@ -339,7 +411,7 @@ Każdy ekran należy zaprojektować nie tylko dla sytuacji idealnej, ale także 
 - użytkownik bez skonfigurowanego etapu;
 - użytkownik zmieniający etap lub profil dziecka.
 
-## 18. Proponowany zakres pierwszej wersji
+## 19. Proponowany zakres pierwszej wersji
 
 ### MVP — pierwsza użyteczna wersja
 
@@ -349,25 +421,30 @@ Każdy ekran należy zaprojektować nie tylko dla sytuacji idealnej, ale także 
 4. Katalog i wyszukiwarka zatwierdzonych treści.
 5. Artykuły z jasnym zakresem treści; metadane dowodowe i data przeglądu są utrzymywane wewnętrznie.
 6. Ulubione i ostatnio czytane.
-7. Kalendarz z wydarzeniami własnymi i lokalnymi przypomnieniami.
-8. Podstawowe ustawienia prywatności i personalizacji.
-9. Dostępność, stany błędów i działanie przy słabym połączeniu.
+7. Kalendarz z jednorazowymi wydarzeniami własnymi i lokalnymi przypomnieniami.
+8. Podstawowy moduł karmienia: timer karmienia piersią z wyborem strony oraz opcjonalne wpisy karmienia butelką.
+9. Podstawowe ustawienia prywatności i personalizacji.
+10. Dostępność, stany błędów i działanie przy słabym połączeniu.
 
 ### Kolejne etapy
 
 - asystent odpowiadający w oparciu o zatwierdzoną bazę wiedzy;
+- dzienniki snu, pieluch i codziennych obserwacji;
+- dziennik zdrowia i wizyt;
+- zapisy odciągania i bezpiecznego przechowywania pokarmu;
+- rozszerzanie diety;
 - profile wielu dzieci;
-- współdzielony kalendarz i checklisty;
+- opcjonalne współdzielenie wpisów opieki, kalendarza i checklist;
 - tryb offline dla wybranych materiałów;
 - kolejne lata rozwoju dziecka;
 - dodatkowe języki i platforma iOS.
 
-## 19. Jak sprawdzić, czy projekt działa
+## 20. Jak sprawdzić, czy projekt działa
 
 Przed szerokim wdrożeniem warto przeprowadzić testy użyteczności z osobami planującymi dziecko, osobami w ciąży, rodzicami i partnerami. Uczestnicy powinni wykonać konkretne zadania:
 
 - znaleźć odpowiedź na pytanie;
-- sprawdzić, skąd pochodzi informacja;
+- otworzyć pełny, zatwierdzony materiał powiązany z odpowiedzią;
 - dodać przypomnienie;
 - zmienić etap lub zainteresowania;
 - zapisać artykuł i odnaleźć go ponownie;
@@ -375,6 +452,6 @@ Przed szerokim wdrożeniem warto przeprowadzić testy użyteczności z osobami p
 
 Obserwujemy, czy użytkownik rozumie nazwy sekcji, czy potrafi znaleźć potrzebne informacje bez pomocy i czy ton aplikacji jest wspierający, a nie oceniający. Po wdrożeniu można mierzyć m.in. skuteczność wyszukiwania, ukończenie zadań, szybkość działania, liczbę błędów i oceny przydatności treści — bez zbierania danych, które nie są potrzebne.
 
-## 20. Podsumowanie doświadczenia
+## 21. Podsumowanie doświadczenia
 
 Użytkownik otwiera aplikację i od razu widzi swój etap, najważniejsze materiały, nadchodzące wydarzenie i prosty sposób zadania pytania. Jeśli potrzebuje więcej, przechodzi do pełnego katalogu, czyta materiał, zapisuje artykuł albo dodaje własne przypomnienie. Interfejs pozostaje spokojny i czytelny, treść jest podawana bez presji, a użytkownik zachowuje kontrolę nad personalizacją, danymi i powiadomieniami.

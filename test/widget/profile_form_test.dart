@@ -114,4 +114,81 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('błędne i ujemne pomiary blokują zapis oraz pokazują błędy', (
+    tester,
+  ) async {
+    UserProfile? savedProfile;
+    final now = DateTime.now();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: ProfileForm(
+              initialProfile: UserProfile(
+                status: ProfileStatus.pregnancy,
+                role: ProfileRole.pregnantPerson,
+                dueDate: now.add(const Duration(days: 30)),
+                updatedAt: now,
+              ),
+              submitLabel: 'Zapisz profil',
+              onSave: (profile) async {
+                savedProfile = profile;
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final fields = find.byType(TextField);
+    await tester.ensureVisible(fields.first);
+    await tester.enterText(fields.at(0), '-1');
+    await tester.enterText(fields.at(1), 'Infinity');
+    await tester.ensureVisible(find.text('Zapisz profil'));
+    await tester.tap(find.text('Zapisz profil'));
+    await tester.pumpAndSettle();
+
+    expect(savedProfile, isNull);
+    expect(find.text('Wzrost nie może być ujemny.'), findsOneWidget);
+    expect(
+      find.text('Waga: wpisz poprawną, skończoną liczbę.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('przeterminowany termin porodu można otworzyć i zmienić', (
+    tester,
+  ) async {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final overdueDate = today.subtract(const Duration(days: 14));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: ProfileForm(
+              initialProfile: UserProfile(
+                status: ProfileStatus.pregnancy,
+                role: ProfileRole.pregnantPerson,
+                dueDate: overdueDate,
+                updatedAt: today,
+              ),
+              submitLabel: 'Zapisz profil',
+              onSave: (_) async {},
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final dateIcon = find.byIcon(Icons.event).first;
+    await tester.ensureVisible(dateIcon);
+    await tester.tap(dateIcon);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(CalendarDatePicker), findsOneWidget);
+  });
 }

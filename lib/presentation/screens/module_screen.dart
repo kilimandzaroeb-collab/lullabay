@@ -7,6 +7,7 @@ import 'package:lullabay/core/design/illustrations.dart';
 import 'package:lullabay/core/design/typography.dart';
 import 'package:lullabay/core/providers/content_library_provider.dart';
 import 'package:lullabay/core/providers/content_providers.dart';
+import 'package:lullabay/core/utils/pdf_export.dart';
 import 'package:lullabay/data/models/content_library.dart';
 import 'package:lullabay/data/sources/module_json_loader.dart';
 import 'package:lullabay/presentation/widgets/page_header.dart';
@@ -28,8 +29,8 @@ class ModuleScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final modulesAsync = ref.watch(moduleContentsProvider);
-    final library =
-        ref.watch(contentLibraryProvider).asData?.value ?? ContentLibraryState.empty;
+    final libraryAsync = ref.watch(contentLibraryProvider);
+    final library = libraryAsync.asData?.value ?? ContentLibraryState.empty;
     return Scaffold(
       backgroundColor: LullabayColors.sand,
       appBar: AppBar(
@@ -53,24 +54,49 @@ class ModuleScreen extends ConsumerWidget {
                 message: 'Nie znaleziono tego modułu w lokalnej bibliotece.',
               );
             }
-            return _buildContent(context, module, library, ref);
+            return _buildContent(
+              context,
+              module,
+              library,
+              ref,
+              libraryHasError: libraryAsync.hasError,
+            );
           },
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (error, _) => const _ModuleMessage(
+          error: (error, _) => _ModuleMessage(
             title: 'Nie udało się wczytać treści',
-            message: 'Spróbuj ponownie za chwilę.',
+            message: 'Treść jest zapisana w aplikacji. Spróbuj wczytać ją ponownie.',
+            onRetry: () => ref.invalidate(moduleContentsProvider),
           ),
         ),
       ),
     );
   }
 
+  Future<void> _exportModule(BuildContext context, ModuleContent module) async {
+    try {
+      await exportModuleToPdf(module: module);
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('PDF modułu przekazano do udostępniania.'),
+        ),
+      );
+    } catch (_) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Nie udało się utworzyć PDF modułu.')),
+      );
+    }
+  }
+
   Widget _buildContent(
     BuildContext context,
     ModuleContent module,
     ContentLibraryState library,
-    WidgetRef ref,
-  ) {
+    WidgetRef ref, {
+    required bool libraryHasError,
+  }) {
     final hasSelectedStage = selectedStageIndex != null &&
         selectedStageIndex! >= 0 &&
         selectedStageIndex! < module.stages.length;
@@ -98,6 +124,27 @@ class ModuleScreen extends ConsumerWidget {
             fallbackIcon: Icons.menu_book_outlined,
           ),
           const SizedBox(height: 16),
+          if (libraryHasError) ...[
+            _ModuleLibraryErrorBanner(
+              onRetry: () => ref.invalidate(contentLibraryProvider),
+            ),
+            const SizedBox(height: 12),
+          ],
+          if (module.stages.isNotEmpty) ...[
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: () => _exportModule(context, module),
+                icon: const Icon(Icons.picture_as_pdf_outlined),
+                label: const Text('Eksportuj cały moduł jako PDF'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: LullabayColors.primaryDark,
+                  minimumSize: const Size.fromHeight(48),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+          ],
           if (stages.isEmpty)
             const _ModuleMessage(
               title: 'Treści są w przygotowaniu',
@@ -261,8 +308,42 @@ class _ModuleDisclaimer extends StatelessWidget {
       'Treści mają charakter edukacyjny i nie zastępują indywidualnej '
       'konsultacji ze specjalistą.',
       style: LullabayTypography.labelSmall.copyWith(
-        color: LullabayColors.charcoal.withOpacity(0.62),
+        color: LullabayColors.mutedText,
         height: 1.45,
+      ),
+    );
+  }
+}
+
+class _ModuleLibraryErrorBanner extends StatelessWidget {
+  final VoidCallback onRetry;
+
+  const _ModuleLibraryErrorBanner({required this.onRetry});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: LullabayColors.cream,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: LullabayColors.border),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.info_outline, color: LullabayColors.primaryDark),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              'Nie udało się wczytać ulubionych i historii.',
+              style: LullabayTypography.labelSmall.copyWith(
+                color: LullabayColors.mutedText,
+              ),
+            ),
+          ),
+          TextButton(onPressed: onRetry, child: const Text('Ponów')),
+        ],
       ),
     );
   }
@@ -271,8 +352,13 @@ class _ModuleDisclaimer extends StatelessWidget {
 class _ModuleMessage extends StatelessWidget {
   final String title;
   final String message;
+  final VoidCallback? onRetry;
 
-  const _ModuleMessage({required this.title, required this.message});
+  const _ModuleMessage({
+    required this.title,
+    required this.message,
+    this.onRetry,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -297,9 +383,16 @@ class _ModuleMessage extends StatelessWidget {
               message,
               textAlign: TextAlign.center,
               style: LullabayTypography.bodyMedium.copyWith(
-                color: LullabayColors.charcoal.withOpacity(0.7),
+                color: LullabayColors.mutedText,
               ),
             ),
+            if (onRetry != null) ...[
+              const SizedBox(height: 14),
+              OutlinedButton(
+                onPressed: onRetry,
+                child: const Text('Spróbuj ponownie'),
+              ),
+            ],
           ],
         ),
       ),

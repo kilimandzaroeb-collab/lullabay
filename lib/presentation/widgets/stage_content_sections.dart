@@ -33,7 +33,7 @@ class StageContentSections extends StatelessWidget {
         Text(
           content,
           style: LullabayTypography.bodyMedium.copyWith(
-            color: LullabayColors.charcoal.withOpacity(0.82),
+            color: LullabayColors.mutedText,
             height: 1.6,
           ),
         ),
@@ -131,7 +131,7 @@ class _StageBulletSection extends StatelessWidget {
                     child: Text(
                       item,
                       style: LullabayTypography.bodyMedium.copyWith(
-                        color: LullabayColors.charcoal.withOpacity(0.82),
+                        color: LullabayColors.mutedText,
                         height: 1.45,
                       ),
                     ),

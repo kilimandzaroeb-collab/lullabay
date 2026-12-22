@@ -24,7 +24,8 @@ class WeeklyDigestSection extends ConsumerWidget {
     final settings = ref.watch(dailySuggestionSettingsProvider).asData?.value;
     final library = ref.watch(contentLibraryProvider).asData?.value;
     final modules = ref.watch(moduleContentsProvider).asData?.value;
-    final events = ref.watch(calendarEventsProvider).asData?.value ?? [];
+    final eventsSnapshot = ref.watch(calendarEventsProvider).asData?.value;
+    final events = eventsSnapshot?.events ?? const [];
     final now = DateTime.now();
 
     if (profile == null ||
@@ -177,7 +178,7 @@ class _WeeklyDigestCard extends StatelessWidget {
           Text(
             'Spokojny przegląd — bez ocen, serii i nadrabiania.',
             style: LullabayTypography.labelSmall.copyWith(
-              color: LullabayColors.charcoal.withOpacity(0.65),
+              color: LullabayColors.mutedText,
             ),
           ),
           const SizedBox(height: 16),
@@ -196,7 +197,7 @@ class _WeeklyDigestCard extends StatelessWidget {
               'Nie ma tu nic do nadrabiania. Zapisane i otwarte materiały '
               'pojawią się, jeśli będziesz mieć ochotę do nich wrócić.',
               style: LullabayTypography.bodyMedium.copyWith(
-                color: LullabayColors.charcoal.withOpacity(0.72),
+                color: LullabayColors.mutedText,
                 height: 1.45,
               ),
             ),
@@ -208,7 +209,7 @@ class _WeeklyDigestCard extends StatelessWidget {
             Text(
               'Brak wydarzeń w najbliższym tygodniu.',
               style: LullabayTypography.labelSmall.copyWith(
-                color: LullabayColors.charcoal.withOpacity(0.65),
+                color: LullabayColors.mutedText,
               ),
             )
           else

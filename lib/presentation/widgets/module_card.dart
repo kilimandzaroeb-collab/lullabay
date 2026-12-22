@@ -72,7 +72,7 @@ class ModuleCard extends StatelessWidget {
                   Text(
                     module.description,
                     style: LullabayTypography.bodyMedium.copyWith(
-                      color: LullabayColors.charcoal.withOpacity(0.6),
+                      color: LullabayColors.mutedText,
                       fontSize: 14,
                     ),
                   ),

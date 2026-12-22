@@ -1,68 +1,45 @@
 # Poradnik użytkownika — Lullabay
 
 ## Co to jest Lullabay?
-Lullabay to poradnik edukacyjny dla przyszłych i aktualnych rodziców. Aplikacja prowadzi przez ciążę i pierwsze lata życia dziecka (start: ciąża + dziecko do 1. roku życia), opierając się na sprawdzonej literaturze (folder `books/`).
 
-## Jak korzystać z aplikacji?
+Lullabay to lokalna aplikacja edukacyjna dla osób planujących ciążę, w ciąży oraz rodziców i opiekunów. Treści modułów są dołączone do aplikacji w JSON-ach, a profil, kalendarz, dziennik, ulubione materiały i ustawienia są przechowywane lokalnie. Materiały mają charakter edukacyjny i nie zastępują konsultacji ze specjalistą.
 
-### 1. Ekran główny
-Po uruchomieniu aplikacji zobaczysz 6 modułów:
-- **Ciąża** — etapy ciąży, rozwój płodu, porady
-- **Sen** — rytm snu, uspokajanie, metody 5 S
-- **Żywienie** — karmienie, rozszerzanie diety, przepisy
-- **Rozwój** — kamienie milowe, rozwój poznawczy
-- **Rodzicielstwo** — komunikacja, dyscyplina, wsparcie
-- **Zabawy** — aktywności sensoryczne, Montessori, kreatywność
+## Pierwsze uruchomienie i profil
 
-Wybierz moduł, aby zobaczyć szczegółową treść z odniesieniem do książek.
+Wybierz kontekst korzystania z aplikacji: planowanie, ciążę, rodzicielstwo albo przeglądanie wiedzy ogólnej. Możesz ustawić rolę, opcjonalną perspektywę treści i zainteresowania. Data terminu porodu lub urodzenia dziecka służy do dopasowania widoku Etap. Pola pomiarów są opcjonalne.
 
-### 2. Ekran modułu
-Każdy moduł zawiera:
-- **Etapy** (np. tygodnie ciąży, wiek dziecka) z krótkim opisem i poradami
-- **Treść opartą na literaturze** — z odniesieniem do konkretnej książki z folderu `books/`
-- **Notatki użytkownika** — możesz zapisać własne obserwacje (dostępne offline)
-- **Eksport PDF** — przycisk do zapisania treści modułu w formacie PDF
-- **Następny moduł** — szybka nawigacja między tematami
+Profil można później zmienić w zakładce **Profil**. Usunięcie profilu nie usuwa kalendarza, dziennika ani ulubionych materiałów; aplikacja wróci do onboardingu.
 
-### 3. Notatki
-W sekcji notatek możesz:
-- Zapisywać myśli, pytania do lekarza, obserwacje
-- Eksportować notatki do PDF
-- Wszystkie dane są zapisywane lokalnie (offline) — aplikacja działa bez internetu
+## Główne zakładki
 
-### 4. Tryb nocny
-Aplikacja automatycznie przełącza się w tryb nocny (`Midnight` — ciemny, ciepły wygląd) zgodnie z ustawieniami systemu.
+- **Dla mnie** — etap, lokalne podpowiedzi, rekomendacje, skróty i najbliższe wydarzenie.
+- **Etap** — dostępne zakresy treści dla ciąży lub dziecka. Materiały rozwoju dziecka kończą się obecnie na zakresie 6–12 miesięcy; przy starszym wieku aplikacja pokazuje komunikat o braku dopasowanej treści i nie oznacza ostatniego zakresu jako bieżącego.
+- **Wiedza** — katalog lokalnych modułów, wyszukiwanie, ulubione i historia. W szczególe modułu możesz udostępnić pełny PDF.
+- **Kalendarz** — własne wydarzenia, lista i widok miesiąca, statusy oraz opcjonalne przypomnienia lokalne. Sugestie terminów nie są obecnie dostępne.
+- **Profil** — podsumowanie danych oraz ustawienia i częstotliwość podpowiedzi.
 
-### 5. Dostępność
-- Wszystkie przyciski mają minimalny rozmiar 48×48 dp
-- Kontrast tekstu spełnia standard WCAG AA (4.5:1) i AAA (7:1)
-- Aplikacja wspiera czytniki ekranu (`Semantics`)
-- Duża, czytelna typografia (Inter + Playfair Display)
+## Dziennik opieki i PDF
 
-### 6. Uruchomienie na emulatorze
+Dziennik opieki pozwala zapisywać własne wpisy. Zawartość pozostaje lokalna; eksport PDF otwiera systemowy panel udostępniania. Eksport pełnego modułu jest dostępny z ekranu szczegółów modułu. Sprawdzenie eksportu na fizycznym urządzeniu/emulatorze pozostaje do wykonania.
+
+## Prywatność i powiadomienia
+
+Dane nie są obecnie synchronizowane pomiędzy urządzeniami. Aplikacja prosi o zgodę na powiadomienia dopiero po włączeniu ich przez użytkownika. Przypomnienia Androida są niedokładne, mogą więc dotrzeć z opóźnieniem. Treść przypomnienia o wydarzeniu nie ujawnia jego nazwy, miejsca ani notatki.
+
+## Wygląd i dostępność
+
+Aplikacja używa jasnego motywu. Tryb ciemny nie jest obecnie zaimplementowany. W kodzie są statyczne testy kontrastu kolorów i rozmiaru wybranego przycisku, ale nie potwierdzono jeszcze całej aplikacji na czytniku ekranu ani przy powiększonym tekście.
+
+## Uruchomienie (dla deweloperów)
+
+Wymagany jest Flutter 3.50+ i Dart 3.10+.
+
 ```bash
-# W terminalu lokalnym (po zainstalowaniu Flutter SDK)
 flutter pub get
-flutter run -d android
+flutter devices
+flutter run -d <id-urzadzenia>
 ```
-Aplikacja zostanie uruchomiona na emulatorze Android (lub fizycznym urządzeniu, jeśli podłączone).
 
-### 7. Budowanie APK
-```bash
-flutter build apk --release
-```
-Plik `.apk` zostanie zapisany w `build/app/outputs/flutter-apk/`.
+Nie uruchamiaj `flutter create .`: repozytorium zawiera już katalog `android/`. Testy można uruchomić przez `flutter test`, a analizę przez `flutter analyze`; wyników tych poleceń nie należy zakładać, dopóki nie zostaną wykonane.
 
----
-## Struktura aplikacji (dla deweloperów)
-- `lib/core/design/` — paleta kolorów, fonty, komponenty
-- `lib/core/animations/` — animacje wejścia ekranu
-- `lib/core/utils/` — eksport PDF
-- `lib/data/` — modele, repozytoria, baza danych (`Isar`)
-- `lib/domain/` — logika biznesowa (use cases)
-- `lib/presentation/` — ekrany, widgety, routing (`Go Router`)
-- `assets/data/` — treść modułów (JSON)
-- `assets/images/` — ilustracje SVG
-
-## Wsparcie
-W razie pytań — skontaktuj się z użytkownikiem projektu (właściciel repozytorium GitHub).
+Wariant release wymaga docelowego `applicationId` i własnego klucza podpisującego; szczegóły znajdują się w [`README.md`](../README.md).

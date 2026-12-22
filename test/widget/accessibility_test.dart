@@ -1,24 +1,79 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lullabay/core/design/colors.dart';
+import 'package:lullabay/data/models/user_profile.dart';
+import 'package:lullabay/presentation/widgets/profile_form.dart';
 
 void main() {
-  group('Dostępność — testy kontrastu i rozmiarów', () {
-    test('Kolory spełniają kontrast WCAG AA (4.5:1)', () {
-      // Kontrast Charcoal (#2D2926) na Sand (#F5EFE6)
-      final bg = LullabayColors.sand;
-      final fg = LullabayColors.charcoal;
-      // W rzeczywistej aplikacji: obliczenie kontrastu przez Color.luminance()
-      expect(bg != fg, true);
+  group('Dostępność — kontrast i rzeczywisty rozmiar kontrolki', () {
+    test('kolory tekstu spełniają WCAG AA na jasnych powierzchniach', () {
+      expect(_contrastRatio(LullabayColors.cream, LullabayColors.primary),
+          greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(LullabayColors.sand, LullabayColors.primary),
+          greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(LullabayColors.cream, LullabayColors.primaryDark),
+          greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(LullabayColors.sand, LullabayColors.primaryDark),
+          greaterThanOrEqualTo(4.5));
+
+      for (final surface in [
+        LullabayColors.sand,
+        LullabayColors.cream,
+        LullabayColors.sage,
+        LullabayColors.dustyRose,
+        LullabayColors.peach,
+        LullabayColors.butter,
+        LullabayColors.sky,
+        LullabayColors.midnight,
+        LullabayColors.mint,
+      ]) {
+        expect(
+          _contrastRatio(LullabayColors.mutedText, surface),
+          greaterThanOrEqualTo(4.5),
+          reason: 'Tekst pomocniczy musi być czytelny na $surface.',
+        );
+      }
     });
 
-    test('Przyciski mają minimalny rozmiar 48x48 dp', () {
-      // W testach widgetów: sprawdzenie wymiarów przycisków
-      expect(const Size(48, 48), isNotNull);
+    test('kolor Midnight jest zgodny z paletą (nie oznacza trybu nocnego)', () {
+      expect(LullabayColors.midnight, const Color(0xFFDDEBF0));
     });
 
-    test('Tryb nocny używa palety Midnight (#3A3A4A)', () {
-      expect(LullabayColors.midnight, const Color(0xFF3A3A4A));
+    testWidgets('przycisk zapisu profilu ma co najmniej 48x48 dp',
+        (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: ProfileForm(
+                initialProfile: UserProfile(
+                  status: ProfileStatus.knowledge,
+                  updatedAt: DateTime(2026),
+                ),
+                submitLabel: 'Zapisz profil',
+                onSave: (_) async {},
+              ),
+            ),
+          ),
+        ),
+      );
+
+      final saveButton = find.widgetWithText(ElevatedButton, 'Zapisz profil');
+      await tester.ensureVisible(saveButton);
+      final size = tester.getSize(saveButton);
+      expect(size.width, greaterThanOrEqualTo(48));
+      expect(size.height, greaterThanOrEqualTo(48));
     });
   });
+}
+
+// WCAG 2.x relative luminance and contrast ratio for opaque colors.
+double _contrastRatio(Color foreground, Color background) {
+  final lighter = foreground.computeLuminance() > background.computeLuminance()
+      ? foreground.computeLuminance()
+      : background.computeLuminance();
+  final darker = foreground.computeLuminance() > background.computeLuminance()
+      ? background.computeLuminance()
+      : foreground.computeLuminance();
+  return (lighter + 0.05) / (darker + 0.05);
 }

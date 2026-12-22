@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:lullabay/core/design/colors.dart';
 import 'package:lullabay/core/design/typography.dart';
+import 'package:lullabay/core/utils/profile_measurement_parser.dart';
 import 'package:lullabay/data/models/user_profile.dart';
 
 /// Formularz profilu użytkownika — współdzielony przez ekran startowy
@@ -39,6 +40,8 @@ class _ProfileFormState extends State<ProfileForm> {
   late Set<String> _interests;
   late TextEditingController _lengthController;
   late TextEditingController _weightController;
+  String? _lengthError;
+  String? _weightError;
   bool _saving = false;
 
   @override
@@ -86,15 +89,21 @@ class _ProfileFormState extends State<ProfileForm> {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final current = isDueDate ? _dueDate : _birthDate;
+    final firstDate = isDueDate
+        ? today.subtract(const Duration(days: 300))
+        : today.subtract(const Duration(days: 730));
+    final lastDate = isDueDate ? today.add(const Duration(days: 300)) : today;
+    final candidate = current == null ? today : DateUtils.dateOnly(current);
+    final initialDate = candidate.isBefore(firstDate)
+        ? firstDate
+        : candidate.isAfter(lastDate)
+            ? lastDate
+            : candidate;
     final picked = await showDatePicker(
       context: context,
-      initialDate: current ?? today,
-      firstDate: isDueDate
-          ? today
-          : today.subtract(const Duration(days: 730)),
-      lastDate: isDueDate
-          ? today.add(const Duration(days: 300))
-          : today,
+      initialDate: initialDate,
+      firstDate: firstDate,
+      lastDate: lastDate,
     );
     if (picked != null) {
       setState(() {
@@ -105,12 +114,6 @@ class _ProfileFormState extends State<ProfileForm> {
         }
       });
     }
-  }
-
-  double? _parseDouble(String text) {
-    final normalized = text.trim().replaceAll(',', '.');
-    if (normalized.isEmpty) return null;
-    return double.tryParse(normalized);
   }
 
   void _showMessage(String message) {
@@ -135,6 +138,23 @@ class _ProfileFormState extends State<ProfileForm> {
       }
     }
 
+    final lengthError = ProfileMeasurementParser.validationError(
+      _lengthController.text,
+      label: 'Wzrost',
+    );
+    final weightError = ProfileMeasurementParser.validationError(
+      _weightController.text,
+      label: 'Waga',
+    );
+    setState(() {
+      _lengthError = lengthError;
+      _weightError = weightError;
+    });
+    if (lengthError != null || weightError != null) {
+      _showMessage('Sprawdź wpisane pomiary.');
+      return;
+    }
+
     setState(() => _saving = true);
     final profile = UserProfile(
       status: _status,
@@ -144,10 +164,10 @@ class _ProfileFormState extends State<ProfileForm> {
       birthDate: _status == ProfileStatus.baby ? _birthDate : null,
       interests: _interests.toList(),
       babyLengthCm: _status == ProfileStatus.pregnancy
-          ? _parseDouble(_lengthController.text)
+          ? ProfileMeasurementParser.parse(_lengthController.text)
           : null,
       babyWeightG: _status == ProfileStatus.pregnancy
-          ? _parseDouble(_weightController.text)
+          ? ProfileMeasurementParser.parse(_weightController.text)
           : null,
       updatedAt: DateTime.now(),
     );
@@ -288,8 +308,19 @@ class _ProfileFormState extends State<ProfileForm> {
                     controller: _lengthController,
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
+                    onChanged: (value) {
+                      if (_lengthError != null) {
+                        setState(() {
+                          _lengthError = ProfileMeasurementParser.validationError(
+                            value,
+                            label: 'Wzrost',
+                          );
+                        });
+                      }
+                    },
                     decoration: InputDecoration(
                       labelText: 'Wzrost (cm)',
+                      errorText: _lengthError,
                       filled: true,
                       fillColor: LullabayColors.sand,
                       border: OutlineInputBorder(
@@ -308,8 +339,19 @@ class _ProfileFormState extends State<ProfileForm> {
                   child: TextField(
                     controller: _weightController,
                     keyboardType: TextInputType.number,
+                    onChanged: (value) {
+                      if (_weightError != null) {
+                        setState(() {
+                          _weightError = ProfileMeasurementParser.validationError(
+                            value,
+                            label: 'Waga',
+                          );
+                        });
+                      }
+                    },
                     decoration: InputDecoration(
                       labelText: 'Waga (g)',
+                      errorText: _weightError,
                       filled: true,
                       fillColor: LullabayColors.sand,
                       border: OutlineInputBorder(
@@ -504,7 +546,7 @@ class _StatusCard extends StatelessWidget {
                   fontSize: 12,
                   color: selected
                       ? LullabayColors.leaf
-                      : LullabayColors.charcoal.withOpacity(0.7),
+                      : LullabayColors.mutedText,
                   fontWeight: FontWeight.w600,
                 ),
                 textAlign: TextAlign.center,
@@ -556,7 +598,7 @@ class _DateField extends StatelessWidget {
                   Text(
                     label,
                     style: LullabayTypography.labelSmall.copyWith(
-                      color: LullabayColors.charcoal.withOpacity(0.6),
+                      color: LullabayColors.mutedText,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -568,7 +610,7 @@ class _DateField extends StatelessWidget {
                             fontWeight: FontWeight.w600,
                           )
                         : LullabayTypography.labelSmall.copyWith(
-                            color: LullabayColors.charcoal.withOpacity(0.5),
+                            color: LullabayColors.mutedText,
                           ),
                   ),
                 ],

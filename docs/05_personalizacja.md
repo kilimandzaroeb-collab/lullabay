@@ -1,132 +1,101 @@
 # Plan rozwoju — personalizacja i widgety adekwatne do użytkownika
 
-*Wizja dopisana przez użytkownika (14.12.2026). Budujemy stopniowo, etap po etapie, zgodnie z tym dokumentem.*
+*Stan opisu: 12.12.2026. Poniższe podsumowanie odróżnia funkcje obecne w repozytorium od dalszych założeń produktowych. Kod poprawiano statycznie; testy, analiza, build i weryfikacja na urządzeniu pozostają do wykonania.*
 
-## Zasada nadrzędna
+## Cel produktu
 
-Aplikacja **nie pokazuje wszystkim tego samego**. Na początku użytkownik uzupełnia swoje dane i deklaruje potrzeby — na tej podstawie aplikacja przygotowuje **widgety z adekwatnymi materiałami**. Użytkownik może je w każdej chwili **zmienić / spersonalizować** — musi być dostępny **katalog do wyboru** (biblioteka modułów / widgetów).
+Aplikacja ma dopasowywać materiały do etapu, potrzeb i perspektywy użytkownika. Obecnie robi to przez profil, wybrane zainteresowania, lokalne rekomendacje oraz treści z `assets/data/module_*.json`. Nie pobieramy materiałów z internetu.
 
-To, co jest adekwatne dla użytkownika, określane jest **wyłącznie w oparciu o podane materiały (książki)** — `ksiazki_szczegoly.md` (31 pozycji), `rekomendacje.md`. Żadnych treści z internetu.
+Zakładka **Wiedza** udostępnia katalog modułów do przeglądania. Nie jest to jeszcze konfigurowalny katalog widgetów: użytkownik nie może włączać/wyłączać elementów dashboardu ani zmieniać ich kolejności. Personalizacja układu pozostaje celem na przyszłość.
 
----
+## Funkcje obecne w repozytorium
 
-## Etap 1 — Profil użytkownika (onboarding) ✅ ZREALIZOWANY (14.12.2026)
+### 1. Profil i onboarding
 
-Na starcie użytkownik podaje dane, na podstawie których aplikacja dobiera materiały:
+- `UserProfile` (`lib/data/models/user_profile.dart`) przechowuje status, opcjonalną perspektywę, rolę, datę porodu lub urodzenia, zainteresowania i opcjonalne pomiary.
+- Profil jest zapisywany lokalnie jako JSON przez `UserProfileRepository` i `shared_preferences`. Treści edukacyjne są dołączone jako JSON assets; aktywnej bazy Isar nie ma.
+- Perspektywa i rola to oddzielne wybory. Sam status ciąży nie oznacza, że użytkownikiem jest osoba w ciąży; w profilu można wybrać m.in. rolę przyszłego taty, taty lub opiekuna.
+- `PregnancyCalculator` (`lib/domain/use_cases/pregnancy_calculator.dart`) oblicza etap ciąży i wiek dziecka.
+- `OnboardingScreen` (`/onboarding`) oraz `ProfileScreen` (`/profile`) pozwalają uzupełnić i później edytować profil. Formularz sprawdza poprawność opcjonalnych pomiarów.
+- Istnieją testy kalkulatora, modelu, parsera pomiarów i formularza, m.in. `test/unit/pregnancy_calculator_test.dart`, `test/unit/user_profile_test.dart`, `test/unit/profile_measurement_parser_test.dart` i `test/widget/profile_form_test.dart`. **Nie zostały uruchomione w tej sesji.**
 
-**Zrealizowano:**
-- Model `UserProfile` (`lib/data/models/user_profile.dart`) — status, opcjonalna perspektywa kobiety/mężczyzny (z opcjami „Inna” i „Wolę nie podawać”), rola, data porodu/urodzenia, potrzeby, opcjonalny wzrost/waga
-- Zapis lokalny: `shared_preferences` (JSON) — `UserProfileRepository` (Isar zostaje dla treści; wymaga build_runner)
-- Rola i perspektywa są odrębnymi ustawieniami: etap ciąży nie oznacza automatycznie, że użytkownik jest osobą w ciąży. Profile z perspektywą mężczyzny oraz role „przyszły tata” i „tata” wyróżniają istniejące materiały o rodzicielstwie; użytkownik może też wybrać ten temat w zainteresowaniach.
-- Kalkulator dat: `PregnancyCalculator` (`lib/domain/use_cases/pregnancy_calculator.dart`) — tydzień/dzień ciąży, EDD, wiek dziecka + testy jednostkowe
-- Ekran startowy `OnboardingScreen` (`/onboarding`) — formularz: status, data, potrzeby, opcjonalne pomiary
-- Ekran edycji `ProfileScreen` (`/profile`) — zmiana danych w każdej chwili + usuwanie profilu
-- Routing: bez profilu → onboarding; przycisk profilu na ekranie głównym
-- Testy: `test/unit/pregnancy_calculator_test.dart`, `test/unit/user_profile_test.dart`
-
-| Dane | Przykład | Do czego służy |
-|---|---|---|
-| Status | ciąża / dziecko do 1 r.ż. / planowanie | wybór ścieżki |
-| Perspektywa treści (opcjonalnie) | kobieta / mężczyzna / inna / wolę nie podawać | dobór treści; nie zastępuje wyboru roli |
-| Rola | osoba w ciąży / przyszły tata / partner(ka) / mama / tata / opiekun | kontekst doświadczenia użytkownika |
-| Data porodu (EDD) lub data urodzenia | 2027-03-15 | obliczanie tygodnia/dnia, etapu |
-| Wiek dziecka (jeśli po porodzie) | 4 miesiące | kamienie milowe, sen, żywienie |
-| Potrzeby / zainteresowania | sen, karmienie, poród, aktywność | dobór widgetów |
-| Parametry dziecka (opcjonalnie) | wzrost, waga po wizycie u ginekologa | nadpisanie wartości średnich |
-
-**Zasady:**
-- Profil zapisywany **lokalnie** (Isar) — offline-first, bez konta.
-- Profil można **edytować w każdej chwili** (ekran „Mój profil").
-- Katalog modułów/widgetów dostępny do wyboru — użytkownik włącza/wyłącza to, co go interesuje.
-
-## Etap 2 — Ekran główny spersonalizowany (przykład: kobieta w ciąży) ✅ ZREALIZOWANY (14.12.2026)
-
-**Zrealizowano (zgodnie z nadrzędnym planem `docs/PLAN.md`, sekcja 5 — dashboard „Dla mnie"):**
-- Dolna nawigacja (5 pozycji): Dla mnie, Etap, Wiedza, Kalendarz, Profil — `MainShell` + `StatefulShellRoute`
-- Dashboard: nagłówek kontekstowy (powitanie + etap) → karta etapu (tydzień/dzień, EDD, pasek postępu) → „Najważniejsze teraz" (rekomendacje dopasowane do etapu i zainteresowań, z krótkim wyjaśnieniem) → najbliższe wydarzenie (stan pusty) → skróty → „Dla Ciebie" (tematy + stan pusty ulubionych)
-- `RecommendationService` — dobór rekomendacji: etap (tydzień/wiek) + zainteresowania, treści wyłącznie z `assets/data/*.json` + testy jednostkowe
-- Katalog Wiedza: 6 modułów z wyszukiwaniem po tytule, karty prowadzą do ekranu modułu
-- Zakładki Etap / Kalendarz / Profil: podsumowanie etapu, stan pusty kalendarza, podsumowanie profilu z edycją
-- Stary `home_screen.dart` usunięty (zastąpiony dashboardem + katalogiem)
-
-## Pełny widok „Etap” — wdrożenie (12.12.2026)
-
-- Zastąpiono ekran „w budowie” widokiem z selektorem tygodnia ciąży (1–40) lub miesiąca życia dziecka (1–12); można wracać do wcześniejszych i przeglądać kolejne okresy.
-- Dla ciąży wyświetlana jest treść z modułu `pregnancy`; dla dziecka — tematy z modułów Rozwój, Sen, Żywienie, Rodzicielstwo i Zabawy.
-- Ekran pokazuje zakres dostępnej treści i zastrzeżenie edukacyjne; nazwy źródeł i metadane weryfikacji pozostają wewnętrzne. Zakresy rozwoju są opisane jako orientacyjne.
-- Dla statusu planowania dostępny jest osobny widok tematów oraz przejście do całego katalogu Wiedza.
-
-**Ograniczenie danych:** obecne JSON-y mają treści w szerokich przedziałach (ciąża: trzy trymestry; dziecko: przedziały kilku miesięcy), a nie osobny materiał dla każdego tygodnia/miesiąca. Selektor pozwala poruszać się po osi czasu, ale ekran jawnie pokazuje zakres dostępnej treści i nie przedstawia jej jako indywidualnego opisu wybranego tygodnia. Uzupełnienie materiałów per tydzień/wiek pozostaje kolejnym zadaniem redakcyjnym.
-
-## Etap 3 — sekcje etapowe (wdrożenie techniczne, 12.12.2026)
-
-- Model `ModuleStageContent` obsługuje opcjonalne pola `bodyChanges`, `curiosities` oraz wewnętrzne metadane dowodowe (`references`); starsze JSON-y bez tych pól nadal się wczytują.
-- Widok „Etap” i pełny materiał pokazują sekcje „Zmiany w ciele i samopoczuciu”, „Ciekawostki” i „Wskazówki” tylko wtedy, gdy dane są dostępne. Metadane źródeł pozostają w warstwie redakcyjnej i nie są wyświetlane użytkownikowi.
-- Dla trzech trymestrów rozdzielono w JSON istniejące informacje z lokalnego podsumowania i wskazano książkę wymienioną przy danym etapie. Nie dodano treści z internetu ani nowych zaleceń.
-- **Ograniczenie redakcyjne:** w repozytorium nie ma pełnych plików książek (jest tylko bibliografia i istniejące krótkie podsumowania JSON). Rozbudowa treści, weryfikacja medyczna i materiały per tydzień wymagają udostępnienia/akceptacji konkretnych fragmentów źródeł.
-
-Po wejściu na stronę główną widać **aktualny status płodu/dziecka** i widgety adekwatne do etapu:
-
-### 1) Status płodu/dziecka (widget główny)
-- Który **tydzień/dzień** ciąży (np. 24. tydzień, dzień 3)
-- **Przewidywany termin porodu** (EDD) + odliczanie dni
-- **Wzrost i waga** — parametry orientacyjne/średnie **lub** uzupełniane przez rodzica samodzielnie po wizycie u ginekologa
-- **Wielkość dziecka w porównaniu** z owocem/warzywem (np. „jak awokado") **lub coś bardziej oryginalnego**, co każdy łatwo zwizualizuje (np. porównanie do przedmiotów codziennego użytku, zwierząt, długości dłoni)
-
-### 2) Co dzieje się z ciałem kobiety
-- Opis aktualnych zmian fizjologicznych
-- Jak może się czuć (objawy typowe dla etapu)
-- Co może pomóc (ulga, pozycje, nawyki)
-
-### 3) Ciekawostki
-- Krótkie, zapadające w pamięć fakty adekwatne do tygodnia (np. rozwój zmysłów, odruchy)
-
-### 4) Wskazówki — co warto zrobić / kupić / przygotować
-- Lista działań na dany etap (wizyty, badania, zakupy, przygotowanie domu/torby do szpitala)
-
-Każdy widget zachowuje wewnętrzny ślad redakcyjny i dowodowy, który służy do weryfikacji treści; nazwy źródeł nie są pokazywane użytkownikowi.
-
----
-
-## Etap 3 — Analogicznie dla dziecka po porodzie
-
-Gdy użytkownik zadeklaruje dziecko (data urodzenia), widgety zmieniają się na:
-- wiek dziecka (tygodnie/miesiące/dni), wzrost, waga (siatki centylowe — średnie lub dane rodzica)
-- kamienie milowe adekwatne do wieku (moduł Rozwój)
-- sen / żywienie adekwatne do wieku (moduły Sen, Żywienie)
-- ciekawostki i wskazówki z książek (Baby 411, Precious Little Sleep, Mayo Clinic…)
-
-## Etap 4 — Katalog do wyboru
-
-- Ekran „Katalog" — wszystkie moduły i widgety z opisami.
-- Użytkownik włącza/wyłącza, zmienia kolejność — ekran główny układa się z wybranych elementów.
-- Zmiany zapisywane lokalnie, działają offline.
-
----
-
-## Mapowanie na architekturę (propozycja techniczna)
-
-| Element planu | Realizacja |
+| Dane profilu | Zastosowanie w obecnym kodzie |
 |---|---|
-| Profil użytkownika | model `UserProfile` (Isar) + ekran onboarding + ekran edycji profilu |
-| Obliczanie tygodnia/dnia, EDD | `domain/use_cases/` — czysta logika dat (testowalna) |
-| Wzrost/waga średnie | dane referencyjne w `assets/data/` (tabele tygodniowe) |
-| Wzrost/waga od rodzica | pola w `UserProfile`, nadpisują średnie |
-| Porównanie wielkości | tabela `size_comparison` w JSON (owoc/warzywo + alternatywa oryginalna) |
-| Widgety adekwatne | `presentation/widgets/` — widgety statusu, ciała, ciekawostek, wskazówek; dobór po etapie |
-| Treści z książek | rozbudowa `assets/data/module_*.json` o sekcje: `body_changes`, `curiosities`, `checklist` per etap |
-| Katalog do wyboru | ekran katalogu + zapis preferencji w profilu |
-| Nawigacja | rozbudowa `AppRouter` o `/onboarding`, `/profile`, `/catalog` |
+| Status: planowanie, ciąża, dziecko lub wiedza ogólna | wybór kontekstu i ścieżki aplikacji |
+| Rola i opcjonalna perspektywa | kontekst rekomendacji; nie są tym samym ustawieniem |
+| Termin porodu lub data urodzenia | obliczanie i prezentowanie etapu |
+| Zainteresowania | wpływają na dobór rekomendacji; nie sterują układem widgetów |
+| Opcjonalny wzrost i waga dziecka | pola profilu; nie stanowią tabel centylowych ani automatycznych pomiarów referencyjnych |
 
-## Kolejność budowy (propozycja — do zatwierdzenia)
+Profil działa lokalnie i można go edytować. Usunięcie profilu nie jest równoznaczne z usunięciem kalendarza, dziennika ani biblioteki.
 
-1. **Profil + onboarding** (model, zapis lokalny, ekran startowy)
-2. **Widget statusu ciąży** na ekranie głównym (tydzień/dzień, EDD, wzrost/waga, porównanie wielkości)
-3. **Sekcje etapowe**: ciało kobiety → ciekawostki → wskazówki (treści z książek, per tydzień)
-4. **Katalog do wyboru** (włączanie/wyłączanie widgetów i modułów)
-5. **Wariant po porodzie** (wiek dziecka, kamienie milowe, sen, żywienie)
-6. Dopięcie nawigacji i notatek/PDF do nowych ekranów
+### 2. Dashboard „Dla mnie” i rekomendacje
 
----
+- Nawigacja ma pięć zakładek: **Dla mnie**, **Etap**, **Wiedza**, **Kalendarz** i **Profil**.
+- Dashboard pokazuje kontekstowy etap, kartę etapu, rekomendacje, lokalne podpowiedzi i skróty. Rekomendacje korzystają z etapu oraz zainteresowań i z lokalnych treści.
+- `RecommendationService` i `DailySuggestionService` wybierają materiały z JSON assets. Są testy jednostkowe, ale ich wykonania nie potwierdzono.
+- Zakładka **Wiedza** udostępnia sześć modułów, wyszukiwanie, ulubione i historię. Katalog służy do przeglądania treści, a nie do konfigurowania widgetów.
+- Szczegół modułu ma akcję eksportu całej treści do wielostronicowego PDF i systemowego udostępniania. Kod jest podłączony, ale eksportu nie sprawdzono na emulatorze/urządzeniu.
 
-*Status: plan dopisany przez użytkownika 14.12.2026 — oczekuje na zatwierdzenie kolejności budowy.*
+### 3. Widok „Etap” i zakres dostępnych materiałów
+
+- W ciąży można przeglądać tygodnie 1–40. Karta informuje o zakresie danych źródłowych, ponieważ materiały obejmują szerokie przedziały, a nie osobny opis każdego tygodnia.
+- Dla dziecka selektor pokazuje miesiące życia 1–12. Dostępne moduły to m.in. Rozwój, Sen, Żywienie, Rodzicielstwo i Zabawy, zależnie od dostępnych danych.
+- Po 12. miesiącu ekran wyświetla informację o braku dopasowanych treści. Można przeglądać wcześniejsze zakresy, ale aplikacja nie oznacza ostatniego jako bieżącego etapu starszego dziecka.
+- Sekcje „Zmiany w ciele i samopoczuciu”, „Ciekawostki” i „Wskazówki” są prezentowane tylko wtedy, gdy zawierają je dane modułu. Model `ModuleStageContent` obsługuje m.in. opcjonalne `bodyChanges`, `curiosities` i metadane `references`; starsze JSON-y bez tych pól nadal są obsługiwane.
+- `StageSummaryCard` w widokach Profil i Etap pokazuje tydzień/dzień, termin porodu i pasek postępu; kompaktowa karta dashboardu pokazuje kontekst etapu, ale nie termin i pasek postępu. W kodzie istnieją dane i komponent orientacyjnego porównania wielkości do obiektu, lecz żaden z obecnych ekranów go nie włącza. Wiek dziecka i data urodzenia są prezentowane osobno.
+- Nazwy źródeł pozostają w metadanych redakcyjnych i nie są pokazywane jako weryfikacja medyczna. Obecne zakresy treści nie są indywidualnym opisem każdego tygodnia lub miesiąca.
+
+### 4. Dane i treści — ograniczenia
+
+- Moduły mają szerokie przedziały wieku/etapu, np. trymestry lub kilka miesięcy. Uzupełnienie treści per tydzień lub miesiąc jest zadaniem redakcyjnym, a nie funkcją już dostarczoną przez selektor.
+- W repozytorium nie ma pełnych plików książek `books/` ani wskazanych dawniej plików `ksiazki_szczegoly.md` / `rekomendacje.md`; dostępne są bibliografia i krótkie lokalne podsumowania JSON.
+- Nie ma obecnie tabel centylowych, automatycznych średnich wzrostu/wagi ani kompletnych materiałów dla wieku powyżej 12 miesięcy.
+- Treści zdrowotne wymagają odrębnej redakcyjnej i merytorycznej weryfikacji. Sam wpis źródła w JSON nie oznacza, że cała treść została zweryfikowana medycznie.
+
+## Funkcje planowane
+
+### Rozszerzenie widgetów etapowych
+
+Docelowy zestaw może obejmować; poniższe punkty opisują wymagania produktu, a nie komplet funkcji dostępnych dziś:
+
+1. **Status ciąży/dziecka** — docelowo tydzień i dzień, EDD z odliczaniem, orientacyjny wzrost/waga (dane referencyjne lub wartości wpisane przez rodzica) oraz obrazowe porównanie do owocu/warzywa albo łatwego do wyobrażenia przedmiotu/zwierzęcia. `StageSummaryCard` pokazuje termin porodu i pasek postępu w widokach Profil i Etap, a dashboard ma odrębną, skróconą kartę. Pola pomiarów są w profilu, lecz nie ma tabel referencyjnych/centylowych; dane i komponent porównania wielkości istnieją, ale obecne ekrany go nie włączają.
+2. **Zmiany w ciele i samopoczuciu** — docelowo informacje o możliwych zmianach, samopoczuciu oraz bezpiecznych, ogólnych sposobach uzyskania ulgi. Obecna sekcja jest wyświetlana tylko, gdy odpowiednie dane są w JSON; kompletne, osobne opisy dla każdego tygodnia nie są dostępne.
+3. **Ciekawostki** — krótkie fakty adekwatne do etapu, np. o rozwoju zmysłów lub odruchach; obecnie zależą od dostępności danych dla szerokiego zakresu.
+4. **Wskazówki i lista przygotowań** — część modułów zawiera wskazówki, ale pełna, zweryfikowana lista działań per tydzień/wiek (np. wizyty, badania, przygotowanie domu lub torby) pozostaje do opracowania.
+5. **Rozwój po porodzie** — docelowo wiek w tygodniach/miesiącach/dniach, kamienie milowe, sen, żywienie i — jeśli zostaną uzgodnione wiarygodne dane — wzrost/waga/centyle. Treści po 12. miesiącu, tabele centylowe i automatyczne średnie nie są wdrożone. Wcześniejsze notatki wymieniały Baby 411, Precious Little Sleep i Mayo Clinic jako możliwe materiały do oceny; nie oznacza to, że ich pełne treści znajdują się w repozytorium ani że źródła zostały zatwierdzone do nowej redakcji.
+
+### Konfigurowalny katalog widgetów
+
+To odrębna funkcja od obecnego katalogu modułów w zakładce Wiedza. Planowana funkcjonalność:
+
+- ekran opisujący dostępne widgety i moduły;
+- włączanie/wyłączanie wybranych elementów dashboardu;
+- zmiana kolejności elementów;
+- lokalny zapis preferencji, działający offline.
+
+## Mapowanie na architekturę i status
+
+| Obszar | Aktualny stan |
+|---|---|
+| Profil | `UserProfile`, `UserProfileRepository` (`shared_preferences`), onboarding i edycja — zaimplementowane; wykonanie testów niepotwierdzone |
+| Obliczanie etapu i wieku | `PregnancyCalculator` — zaimplementowany; testy istnieją, nieuruchomione |
+| Rekomendacje | `RecommendationService` / `DailySuggestionService` korzystają z profilu i JSON assets; testy nieuruchomione |
+| Dane etapowe | `assets/data/module_*.json`; szerokie zakresy i sekcje opcjonalne, nie osobny materiał per tydzień/miesiąc |
+| Porównanie wielkości w ciąży | dane i komponent UI istnieją, ale obecne wywołania nie włączają tej sekcji; nie jest obecnie widoczna |
+| Wzrost/waga i centyle | opcjonalne pola profilu istnieją; tabele referencyjne i centylowe nie są wdrożone |
+| Treści po 12. miesiącu | brak dopasowanych danych; UI jawnie komunikuje ograniczenie |
+| Katalog modułów | istnieje w zakładce Wiedza; służy do przeglądania i wyszukiwania |
+| Wybór i kolejność widgetów | brak implementacji; wymaga osobnego ekranu, modelu preferencji i zapisu lokalnego |
+
+## Proponowana kolejność dalszych prac
+
+Kolejność dotyczy **pozostałych** prac; pozycje już obecne w kodzie nie są przedstawiane jako przyszłe zadania. Priorytety produktowe wymagają potwierdzenia.
+
+1. Uruchomić `flutter pub get`, `flutter analyze`, `flutter test` i build debug; poprawić znalezione problemy przed dalszym rozszerzaniem funkcji.
+2. Ustalić źródła, zakres i sposób weryfikacji treści etapowych, jeśli mają powstać materiały per tydzień/miesiąc.
+3. Uzupełnić treści dla dzieci po 12. miesiącu oraz zdecydować, czy i z jakiego źródła wprowadzać pomiary/centyle.
+4. Zaprojektować i wdrożyć konfigurowalny katalog widgetów, jeśli pozostaje wymaganiem produktu.
+5. Sprawdzić funkcje na emulatorze/urządzeniu, w tym PDF, przypomnienia, dostępność i układ przy większym tekście.
+
+*Status końcowy: dokumentacja rozróżnia funkcje zaimplementowane od planowanych. Nie potwierdza poprawności runtime ani gotowości aplikacji do publikacji.*

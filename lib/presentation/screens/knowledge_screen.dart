@@ -74,7 +74,13 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
       backgroundColor: LullabayColors.sand,
       body: SafeArea(
         child: modulesAsync.when(
-          data: (modules) => _buildCatalog(context, modules, library, profile),
+          data: (modules) => _buildCatalog(
+            context,
+            modules,
+            library,
+            profile,
+            libraryHasError: libraryAsync.hasError,
+          ),
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (error, _) => _CatalogError(
             onRetry: () => ref.invalidate(moduleContentsProvider),
@@ -88,8 +94,9 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
     BuildContext context,
     Map<String, ModuleContent> modules,
     ContentLibraryState library,
-    UserProfile? profile,
-  ) {
+    UserProfile? profile, {
+    required bool libraryHasError,
+  }) {
     final allArticles = _findArticles(modules);
     final results = _applyCollectionFilter(allArticles, library);
     final recommendations = _recommendedArticles(allArticles, profile);
@@ -123,6 +130,12 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
               ),
             ],
           ),
+          if (libraryHasError) ...[
+            const SizedBox(height: 10),
+            _LibraryLoadErrorBanner(
+              onRetry: () => ref.invalidate(contentLibraryProvider),
+            ),
+          ],
           const SizedBox(height: 10),
           TextField(
             controller: _searchController,
@@ -243,7 +256,7 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
                   : 'Wybór z lokalnego katalogu. Możesz przeglądać wszystkie '
                       'materiały poniżej.',
               style: LullabayTypography.labelSmall.copyWith(
-                color: LullabayColors.charcoal.withOpacity(0.65),
+                color: LullabayColors.mutedText,
               ),
             ),
             const SizedBox(height: 10),
@@ -285,7 +298,7 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
                 child: Text(
                   '${results.length} ${_resultWord(results.length)}',
                   style: LullabayTypography.labelSmall.copyWith(
-                    color: LullabayColors.charcoal.withOpacity(0.65),
+                    color: LullabayColors.mutedText,
                   ),
                 ),
               ),
@@ -980,7 +993,7 @@ class _NoSearchResults extends StatelessWidget {
             message,
             textAlign: TextAlign.center,
             style: LullabayTypography.labelSmall.copyWith(
-              color: LullabayColors.charcoal.withOpacity(0.66),
+              color: LullabayColors.mutedText,
               height: 1.45,
             ),
           ),
@@ -989,6 +1002,40 @@ class _NoSearchResults extends StatelessWidget {
             onPressed: onClear,
             child: const Text('Pokaż cały katalog'),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LibraryLoadErrorBanner extends StatelessWidget {
+  final VoidCallback onRetry;
+
+  const _LibraryLoadErrorBanner({required this.onRetry});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: LullabayColors.cream,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: LullabayColors.border),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.info_outline, color: LullabayColors.primaryDark),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              'Nie udało się wczytać ulubionych i historii. Katalog pozostaje dostępny.',
+              style: LullabayTypography.labelSmall.copyWith(
+                color: LullabayColors.mutedText,
+              ),
+            ),
+          ),
+          TextButton(onPressed: onRetry, child: const Text('Ponów')),
         ],
       ),
     );

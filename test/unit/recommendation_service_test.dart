@@ -131,7 +131,7 @@ void main() {
     });
 
     test('dziecko: rekomendacje z etapu zgodnego z wiekiem', () {
-      // 60 dni temu → 2 miesiące → etap 0-3 miesiące.
+      // 60 dni temu → 2 pełne miesiące → etap 0-3 miesiące.
       final profile = UserProfile(
         status: ProfileStatus.baby,
         birthDate: DateTime.now().subtract(const Duration(days: 60)),
@@ -144,6 +144,23 @@ void main() {
       expect(recs.length, 2);
       expect(recs[0].text, 'Tip G');
       expect(recs[0].reason, contains('miesiąc'));
+    });
+
+    test('wiek ponad dostępny zakres nie dostaje starej rekomendacji etapowej',
+        () {
+      final profile = UserProfile(
+        status: ProfileStatus.baby,
+        birthDate: DateTime.now().subtract(const Duration(days: 15 * 30)),
+        interests: const ['Rozwój dziecka'],
+        updatedAt: DateTime.now(),
+      );
+
+      expect(
+        RecommendationService.forProfile(profile, {
+          'development': _developmentContent(),
+        }),
+        isEmpty,
+      );
     });
 
     test('zainteresowania uzupełniają rekomendacje do limitu 3', () {
@@ -243,12 +260,15 @@ void main() {
           'Trzeci trymestr');
     });
 
-    test('stageForAgeMonths wybiera zakres wieku', () {
+    test('stageForAgeMonths wybiera zakres i nie zgaduje poza biblioteką', () {
       final content = _developmentContent();
       expect(RecommendationService.stageForAgeMonths(content, 1)?.title,
           'Pierwsze reakcje');
       expect(RecommendationService.stageForAgeMonths(content, 4)?.title,
           'Odkrywanie świata');
+      expect(RecommendationService.stageForAgeMonths(content, 12), isNull);
+      expect(RecommendationService.stageForAgeMonths(content, 15), isNull);
+      expect(RecommendationService.stageForAgeMonths(content, -1), isNull);
     });
   });
 }

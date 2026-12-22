@@ -120,22 +120,23 @@ class RecommendationService {
                 PregnancyCalculator.fromBirthDate(profile.birthDate!).months,
               )
             : parenting.stages.first;
-        final stage = parentingStage ?? parenting.stages.first;
-        for (final tip in stage.tips) {
-          if (tip.trim().isEmpty || result.any((item) => item.text == tip)) {
-            continue;
+        if (parentingStage != null) {
+          for (final tip in parentingStage.tips) {
+            if (tip.trim().isEmpty || result.any((item) => item.text == tip)) {
+              continue;
+            }
+            result.add(Recommendation(
+              text: tip,
+              source: parentingStage.referenceBooks.isNotEmpty
+                  ? parentingStage.referenceBooks.first
+                  : parenting.firstReference,
+              reason: profile.status == ProfileStatus.knowledge
+                  ? 'Dopasowano do wybranej perspektywy.'
+                  : 'Dopasowano do wybranej perspektywy i etapu.',
+              moduleId: 'parenting',
+            ));
+            break;
           }
-          result.add(Recommendation(
-            text: tip,
-            source: stage.referenceBooks.isNotEmpty
-                ? stage.referenceBooks.first
-                : parenting.firstReference,
-            reason: profile.status == ProfileStatus.knowledge
-                ? 'Dopasowano do wybranej perspektywy.'
-                : 'Dopasowano do wybranej perspektywy i etapu.',
-            moduleId: 'parenting',
-          ));
-          break;
         }
       }
     }
@@ -147,11 +148,23 @@ class RecommendationService {
       if (moduleId == null) continue;
       final content = modules[moduleId];
       if (content == null || content.stages.isEmpty) continue;
-      final recommendation = _firstRecommendationFromModule(
-        content,
-        moduleId: moduleId,
-        reason: 'na podstawie zainteresowania: $interest',
-      );
+      final reason = 'na podstawie zainteresowania: $interest';
+      final recommendation = profile.status == ProfileStatus.baby &&
+              profile.birthDate != null
+          ? _recommendationFromStage(
+              stageForAgeMonths(
+                content,
+                PregnancyCalculator.fromBirthDate(profile.birthDate!).months,
+              ),
+              moduleId: moduleId,
+              reason: reason,
+              fallbackSource: content.firstReference,
+            )
+          : _firstRecommendationFromModule(
+              content,
+              moduleId: moduleId,
+              reason: reason,
+            );
       if (recommendation == null ||
           result.any((item) => item.text == recommendation.text)) {
         continue;
@@ -188,18 +201,35 @@ class RecommendationService {
     required String reason,
   }) {
     for (final stage in content.stages) {
-      for (final rawTip in stage.tips) {
-        final tip = rawTip.trim();
-        if (tip.isEmpty) continue;
-        return Recommendation(
-          text: tip,
-          source: stage.referenceBooks.isNotEmpty
-              ? stage.referenceBooks.first
-              : content.firstReference,
-          reason: reason,
-          moduleId: moduleId,
-        );
-      }
+      final recommendation = _recommendationFromStage(
+        stage,
+        moduleId: moduleId,
+        reason: reason,
+        fallbackSource: content.firstReference,
+      );
+      if (recommendation != null) return recommendation;
+    }
+    return null;
+  }
+
+  static Recommendation? _recommendationFromStage(
+    ModuleStageContent? stage, {
+    required String moduleId,
+    required String reason,
+    required String fallbackSource,
+  }) {
+    if (stage == null) return null;
+    for (final rawTip in stage.tips) {
+      final tip = rawTip.trim();
+      if (tip.isEmpty) continue;
+      return Recommendation(
+        text: tip,
+        source: stage.referenceBooks.isNotEmpty
+            ? stage.referenceBooks.first
+            : fallbackSource,
+        reason: reason,
+        moduleId: moduleId,
+      );
     }
     return null;
   }
@@ -222,14 +252,16 @@ class RecommendationService {
     ModuleContent content,
     int months,
   ) {
-    if (content.stages.isEmpty) return null;
+    if (content.stages.isEmpty || months < 0) return null;
     for (final stage in content.stages) {
       final range = _parseRange(stage.ageRange);
       if (range != null && months >= range.$1 && months < range.$2) {
         return stage;
       }
     }
-    return content.stages.last;
+    // Do not present the final available range as age-matched content after
+    // the library's documented range has ended.
+    return null;
   }
 
   /// Parsuje "1-12" / "0-3 miesiące" → (1, 12) / (0, 3). Null przy braku formatu.

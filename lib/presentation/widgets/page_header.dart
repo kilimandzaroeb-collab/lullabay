@@ -76,7 +76,7 @@ class LullabayPageHeader extends StatelessWidget {
                       style: LullabayTypography.bodyMedium.copyWith(
                         fontSize: 12.5,
                         height: 1.4,
-                        color: LullabayColors.charcoal.withOpacity(0.72),
+                        color: LullabayColors.mutedText,
                       ),
                     ),
                   ],

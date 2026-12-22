@@ -9,6 +9,7 @@ import 'package:lullabay/core/providers/profile_providers.dart';
 import 'package:lullabay/data/models/user_profile.dart';
 import 'package:lullabay/presentation/widgets/page_header.dart';
 import 'package:lullabay/presentation/widgets/profile_form.dart';
+import 'package:lullabay/presentation/widgets/retry_error_state.dart';
 
 /// Ekran edycji profilu — użytkownik może w każdej chwili zmienić
 /// swoje dane i potrzeby. Zmiany zapisywane lokalnie (offline).
@@ -54,8 +55,19 @@ class ProfileScreen extends ConsumerWidget {
                 initialProfile: profile,
                 submitLabel: 'Zapisz zmiany',
                 onSave: (updated) async {
-                  await ref.read(userProfileProvider.notifier).save(updated);
-                  if (context.mounted) context.pop();
+                  try {
+                    await ref.read(userProfileProvider.notifier).save(updated);
+                    if (context.mounted) context.pop();
+                  } catch (_) {
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          'Nie udało się zapisać profilu. Spróbuj ponownie.',
+                        ),
+                      ),
+                    );
+                  }
                 },
               ),
               const SizedBox(height: 18),
@@ -113,8 +125,10 @@ class ProfileScreen extends ConsumerWidget {
           ),
         ),
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => const Center(
-          child: Text('Nie udało się wczytać profilu.'),
+        error: (e, _) => RetryErrorState(
+          title: 'Nie udało się wczytać profilu',
+          message: 'Sprawdź pamięć urządzenia i spróbuj ponownie.',
+          onRetry: () => ref.invalidate(userProfileProvider),
         ),
       ),
     );
@@ -150,7 +164,18 @@ class ProfileScreen extends ConsumerWidget {
       ),
     );
     if (confirmed != true || !context.mounted) return;
-    await ref.read(userProfileProvider.notifier).clear();
-    if (context.mounted) context.go('/onboarding');
+    try {
+      await ref.read(userProfileProvider.notifier).clear();
+      if (context.mounted) context.go('/onboarding');
+    } catch (_) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Nie udało się usunąć profilu. Dane nie zostały zmienione.',
+          ),
+        ),
+      );
+    }
   }
 }

@@ -6,6 +6,7 @@ import 'package:lullabay/core/design/colors.dart';
 import 'package:lullabay/core/design/illustrations.dart';
 import 'package:lullabay/core/design/typography.dart';
 import 'package:lullabay/core/providers/profile_providers.dart';
+import 'package:lullabay/core/utils/profile_measurement_parser.dart';
 import 'package:lullabay/data/models/user_profile.dart';
 
 /// Pięcioetapowy onboarding. Profil i ustawienia są zapisywane lokalnie.
@@ -29,6 +30,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   final Set<String> _interests = <String>{};
   late final TextEditingController _lengthController;
   late final TextEditingController _weightController;
+  String? _lengthError;
+  String? _weightError;
   bool _saving = false;
 
   @override
@@ -101,10 +104,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           : null,
       interests: skipDetails ? const [] : _interests.toList(),
       babyLengthCm: !skipDetails && selectedStatus == ProfileStatus.pregnancy
-          ? _parseDouble(_lengthController.text)
+          ? ProfileMeasurementParser.parse(_lengthController.text)
           : null,
       babyWeightG: !skipDetails && selectedStatus == ProfileStatus.pregnancy
-          ? _parseDouble(_weightController.text)
+          ? ProfileMeasurementParser.parse(_weightController.text)
           : null,
       updatedAt: DateTime.now(),
     );
@@ -125,12 +128,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       setState(() => _saving = false);
       _showMessage('Nie udało się zapisać profilu. Spróbuj ponownie.');
     }
-  }
-
-  double? _parseDouble(String text) {
-    final normalized = text.trim().replaceAll(',', '.');
-    if (normalized.isEmpty) return null;
-    return double.tryParse(normalized);
   }
 
   void _showMessage(String message) {
@@ -159,6 +156,24 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       _showMessage('Wybierz datę urodzenia dziecka, aby dopasować etap.');
       return false;
     }
+    if (status == ProfileStatus.pregnancy) {
+      final lengthError = ProfileMeasurementParser.validationError(
+        _lengthController.text,
+        label: 'Wzrost',
+      );
+      final weightError = ProfileMeasurementParser.validationError(
+        _weightController.text,
+        label: 'Waga',
+      );
+      setState(() {
+        _lengthError = lengthError;
+        _weightError = weightError;
+      });
+      if (lengthError != null || weightError != null) {
+        _showMessage('Sprawdź wpisane pomiary.');
+        return false;
+      }
+    }
     return true;
   }
 
@@ -169,13 +184,21 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final current = isDueDate ? _dueDate : _birthDate;
+    final firstDate = isDueDate
+        ? today.subtract(const Duration(days: 300))
+        : today.subtract(const Duration(days: 730));
+    final lastDate = isDueDate ? today.add(const Duration(days: 300)) : today;
+    final candidate = current == null ? today : DateUtils.dateOnly(current);
+    final initialDate = candidate.isBefore(firstDate)
+        ? firstDate
+        : candidate.isAfter(lastDate)
+            ? lastDate
+            : candidate;
     final picked = await showDatePicker(
       context: context,
-      initialDate: current ?? today,
-      firstDate: isDueDate
-          ? today
-          : today.subtract(const Duration(days: 730)),
-      lastDate: isDueDate ? today.add(const Duration(days: 300)) : today,
+      initialDate: initialDate,
+      firstDate: firstDate,
+      lastDate: lastDate,
     );
     if (picked == null || !mounted) return;
     setState(() {
@@ -231,7 +254,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       'Krok ${_step + 1} z $_stepCount',
                       style: LullabayTypography.labelSmall.copyWith(
                         fontSize: 12,
-                        color: LullabayColors.charcoal.withOpacity(0.72),
+                        color: LullabayColors.mutedText,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -329,7 +352,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       Text(
         'Spokojny przewodnik po wiedzy o ciąży, rodzicielstwie i codziennej opiece — w Twoim tempie.',
         style: LullabayTypography.bodyMedium.copyWith(
-          color: LullabayColors.charcoal.withOpacity(0.76),
+          color: LullabayColors.mutedText,
           height: 1.5,
         ),
       ),
@@ -371,7 +394,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               textAlign: TextAlign.center,
               style: LullabayTypography.bodyMedium.copyWith(
                 fontSize: 13,
-                color: LullabayColors.charcoal.withOpacity(0.76),
+                color: LullabayColors.mutedText,
                 height: 1.4,
               ),
             ),
@@ -451,7 +474,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 ? 'Wybierz rolę; na etapie planowania daty nie są potrzebne. Perspektywa i zainteresowania pozostają opcjonalne.'
                 : 'Wybierz rolę i datę, aby dopasować etap. Perspektywa, zainteresowania i pomiary pozostają opcjonalne.',
         style: LullabayTypography.bodyMedium.copyWith(
-          color: LullabayColors.charcoal.withOpacity(0.72),
+          color: LullabayColors.mutedText,
           height: 1.45,
         ),
       ),
@@ -466,7 +489,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       Text(
         'Nie określa Twojej roli ani tego, kto jest w ciąży.',
         style: LullabayTypography.labelSmall.copyWith(
-          color: LullabayColors.charcoal.withOpacity(0.62),
+          color: LullabayColors.mutedText,
         ),
       ),
       const SizedBox(height: 8),
@@ -506,7 +529,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         Text(
           'Wybierz rolę albo „Wolę nie określać”.',
           style: LullabayTypography.labelSmall.copyWith(
-            color: LullabayColors.charcoal.withOpacity(0.62),
+            color: LullabayColors.mutedText,
           ),
         ),
         const SizedBox(height: 8),
@@ -555,7 +578,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           'Termin pozwala dopasować widok do tygodnia ciąży.',
           style: LullabayTypography.labelSmall.copyWith(
             fontSize: 12,
-            color: LullabayColors.charcoal.withOpacity(0.62),
+            color: LullabayColors.mutedText,
           ),
         ),
         const SizedBox(height: 8),
@@ -580,8 +603,19 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     controller: _lengthController,
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
+                    onChanged: (value) {
+                      if (_lengthError != null) {
+                        setState(() {
+                          _lengthError = ProfileMeasurementParser.validationError(
+                            value,
+                            label: 'Wzrost',
+                          );
+                        });
+                      }
+                    },
                     decoration: InputDecoration(
                       labelText: 'Wzrost (cm)',
+                      errorText: _lengthError,
                       filled: true,
                       fillColor: LullabayColors.sand,
                       border: OutlineInputBorder(
@@ -595,8 +629,19 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   child: TextField(
                     controller: _weightController,
                     keyboardType: TextInputType.number,
+                    onChanged: (value) {
+                      if (_weightError != null) {
+                        setState(() {
+                          _weightError = ProfileMeasurementParser.validationError(
+                            value,
+                            label: 'Waga',
+                          );
+                        });
+                      }
+                    },
                     decoration: InputDecoration(
                       labelText: 'Waga (g)',
+                      errorText: _weightError,
                       filled: true,
                       fillColor: LullabayColors.sand,
                       border: OutlineInputBorder(
@@ -623,7 +668,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           'Data pozwala dopasować widok do wieku dziecka.',
           style: LullabayTypography.labelSmall.copyWith(
             fontSize: 12,
-            color: LullabayColors.charcoal.withOpacity(0.62),
+            color: LullabayColors.mutedText,
           ),
         ),
         const SizedBox(height: 18),
@@ -653,7 +698,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       Text(
         'Wybierz dowolną liczbę tematów lub pomiń ten krok. Wybór pomaga w podpowiedziach, ale nie ogranicza katalogu Wiedza.',
         style: LullabayTypography.bodyMedium.copyWith(
-          color: LullabayColors.charcoal.withOpacity(0.72),
+          color: LullabayColors.mutedText,
           height: 1.45,
         ),
       ),
@@ -727,7 +772,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       Text(
         'Podsumowanie możesz zmienić później w profilu. Nie ma obowiązkowych zadań ani harmonogramu.',
         style: LullabayTypography.bodyMedium.copyWith(
-          color: LullabayColors.charcoal.withOpacity(0.72),
+          color: LullabayColors.mutedText,
           height: 1.45,
         ),
       ),
@@ -757,7 +802,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       Text(
         'Profil zapisujemy lokalnie na tym urządzeniu. Nie musisz zakładać konta.',
         style: LullabayTypography.labelSmall.copyWith(
-          color: LullabayColors.charcoal.withOpacity(0.66),
+          color: LullabayColors.mutedText,
           height: 1.45,
         ),
       ),
@@ -964,7 +1009,7 @@ class _DateSelector extends StatelessWidget {
                       label,
                       style: LullabayTypography.labelSmall.copyWith(
                         fontSize: 12,
-                        color: LullabayColors.charcoal.withOpacity(0.68),
+                        color: LullabayColors.mutedText,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -1028,7 +1073,7 @@ class _InfoPanel extends StatelessWidget {
                 Text(
                   description,
                   style: LullabayTypography.labelSmall.copyWith(
-                    color: LullabayColors.charcoal.withOpacity(0.68),
+                    color: LullabayColors.mutedText,
                     height: 1.4,
                   ),
                 ),

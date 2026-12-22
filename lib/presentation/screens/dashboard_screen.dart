@@ -18,6 +18,7 @@ import 'package:lullabay/data/sources/module_json_loader.dart';
 import 'package:lullabay/domain/use_cases/pregnancy_calculator.dart';
 import 'package:lullabay/domain/use_cases/recommendation_service.dart';
 import 'package:lullabay/presentation/widgets/daily_suggestion_section.dart';
+import 'package:lullabay/presentation/widgets/retry_error_state.dart';
 import 'package:lullabay/presentation/widgets/weekly_digest_section.dart';
 
 /// Rekomendacje „Najważniejsze teraz" — ładowane z JSON-ów modułów
@@ -47,8 +48,10 @@ class DashboardScreen extends ConsumerWidget {
         child: profileAsync.when(
           data: (profile) => _DashboardContent(profile: profile),
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => const Center(
-            child: Text('Nie udało się wczytać profilu.'),
+          error: (e, _) => RetryErrorState(
+            title: 'Nie udało się wczytać profilu',
+            message: 'Sprawdź pamięć urządzenia i spróbuj ponownie.',
+            onRetry: () => ref.invalidate(userProfileProvider),
           ),
         ),
       ),
@@ -392,7 +395,7 @@ class _EmptyNote extends StatelessWidget {
     return Text(
       text,
       style: LullabayTypography.labelSmall.copyWith(
-        color: LullabayColors.charcoal.withOpacity(0.6),
+        color: LullabayColors.mutedText,
         fontStyle: FontStyle.italic,
       ),
     );
@@ -572,9 +575,9 @@ class _NextEventSection extends ConsumerWidget {
         const _SectionTitle('Najbliższe wydarzenie'),
         const SizedBox(height: 12),
         eventsAsync.when(
-          data: (events) {
+          data: (snapshot) {
             final now = DateTime.now();
-            final upcoming = events.where((event) {
+            final upcoming = snapshot.events.where((event) {
               return event.status == CalendarEventStatus.scheduled &&
                   !event.startsAt.isBefore(now);
             }).toList()
@@ -618,7 +621,7 @@ class _NextEventSection extends ConsumerWidget {
                       Text(
                         'Przypomnienie: ${event.reminderLabel}',
                         style: LullabayTypography.labelSmall.copyWith(
-                          color: LullabayColors.charcoal.withOpacity(0.65),
+                          color: LullabayColors.mutedText,
                         ),
                       ),
                     ],
@@ -673,7 +676,7 @@ class _EmptyNextEvent extends StatelessWidget {
           Text(
             message,
             style: LullabayTypography.bodyMedium.copyWith(
-              color: LullabayColors.charcoal.withOpacity(0.75),
+              color: LullabayColors.mutedText,
             ),
           ),
           const SizedBox(height: 10),

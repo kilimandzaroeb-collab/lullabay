@@ -1,132 +1,63 @@
 # Konfiguracja lokalnych przypomnień Androida
 
-Kalendarz planuje lokalne, jednorazowe przypomnienia przez `flutter_local_notifications` i strefę urządzenia (`flutter_timezone` + `timezone`). Powiadomienie o wydarzeniu ma neutralny tytuł i treść, nie zawiera nazwy, miejsca ani notatki, jest ciche i prywatne na ekranie blokady; pojedyncze wydarzenie nie wywołuje ponowień. Osobno, wyłącznie po świadomym włączeniu w Profilu, można otrzymywać cykliczny, neutralny komunikat o nowej karcie „Dziś dla Was” (codziennie albo w poniedziałki, środy i piątki). Te powiadomienia są także niedokładne, prywatne i ciche. Żadna zgoda nie jest proszona przy uruchomieniu aplikacji.
+Kalendarz planuje lokalne, jednorazowe przypomnienia przez `flutter_local_notifications` i strefę urządzenia (`flutter_timezone` + `timezone`). Powiadomienie o wydarzeniu ma neutralny tytuł i treść, nie zawiera nazwy, miejsca ani notatki, jest ciche i prywatne na ekranie blokady; pojedyncze wydarzenie nie wywołuje ponowień. Osobno, wyłącznie po świadomym włączeniu w Profilu, można otrzymywać cykliczny, neutralny komunikat o nowej karcie „Dziś dla Was” (codziennie albo w poniedziałki, środy i piątki). Żadna zgoda nie jest proszona przy uruchomieniu aplikacji.
 
 ## Stan platformy w repozytorium
 
-W repozytorium nie ma jeszcze katalogu `android/`. Wygeneruj platformę z katalogu głównego projektu:
+Katalog `android/` **już istnieje i jest śledzony w Git**. Nie uruchamiaj `flutter create .` ani nie generuj ponownie platformy — zmodyfikowałoby to istniejącą konfigurację aplikacji.
 
-```bash
-flutter create --platforms=android .
-```
+W aktualnych plikach:
 
-Następnie sprawdź, czy wygenerowane pliki odpowiadają poniższym wymaganiom. Nie nadpisuj istniejących plików aplikacji ani własnego `applicationId` bez potrzeby.
+- `android/app/build.gradle.kts` włącza core-library desugaring i `desugar_jdk_libs:2.1.4`;
+- manifest deklaruje `RECEIVE_BOOT_COMPLETED` i odbiorniki przypomnień oraz odtwarzania alarmów po restarcie/aktualizacji;
+- `android/settings.gradle.kts` ustawia AGP `9.3.1`, KGP `2.4.20`, a `android/gradle/wrapper/gradle-wrapper.properties` wskazuje Gradle `9.5.0`. W repozytorium brakuje jednak skryptów `gradlew` / `gradlew.bat` i `gradle-wrapper.jar` (są wykluczone przez `android/.gitignore`); przed buildem trzeba udostępnić zgodny wrapper albo sprawdzić dostępność systemowego Gradle;
+- projekt używa Javy i Kotlin JVM 17 oraz typed DSL AGP (`ApplicationExtension`).
 
-## Gradle
+Konfiguracja jest zastosowana statycznie, ale nadal wymaga `flutter pub get`, kompilacji i sprawdzenia na urządzeniu. `pubspec.lock` nie zawiera jeszcze wszystkich zadeklarowanych zależności powiadomień; po udostępnieniu Flutter SDK wygeneruj i zapisz lockfile.
 
-Używana wersja `flutter_local_notifications` to `22.3.3`; wymaga Dart `3.10.0+` i Fluttera `3.38.1+`. Dla tej wersji wtyczki dokumentacja wymaga AGP co najmniej `8.11.1`, `compileSdk` co najmniej `35`, Javy/Kotlina `17` oraz core library desugaringu.
+## Wymagania i Gradle
 
-**Ważne:** konfigurację desugaringu dodaje się w pliku modułu aplikacji `android/app/build.gradle` lub `android/app/build.gradle.kts`, nie w głównym `android/build.gradle(.kts)`. Nie twórz powtórzonych bloków `android`/`dependencies`; dopasuj wpisy do pliku i wersji AGP używanej w projekcie.
+Projekt wymaga Fluttera **3.50+** z powodu używanej konfiguracji AGP 9.3.1 (sama wtyczka `flutter_local_notifications` 22.3.3 wymaga niższej wersji). Wtyczka wymaga core-library desugaringu, Javy/Kotlina 17 i odpowiedniego Android SDK. Zmiany powinny pozostać w module aplikacji `android/app/build.gradle.kts`; nie dodawaj drugiego bloku `android` ani nie przenoś desugaringu do głównego `android/build.gradle.kts`.
 
-Dla `build.gradle` (Groovy) wymagane wpisy w module aplikacji:
-
-```gradle
-android {
-    compileOptions {
-        coreLibraryDesugaringEnabled true
-        sourceCompatibility JavaVersion.VERSION_17
-        targetCompatibility JavaVersion.VERSION_17
-    }
-}
-
-dependencies {
-    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'
-}
-```
-
-### Flutter 3.50 + AGP 9 + Kotlin DSL
-
-Flutter 3.50 wymaga co najmniej AGP `9.1.1`, Gradle `9.3.1`, Javy `17` oraz KGP `2.4.10`, gdy KGP jest używany. Zestaw domyślny Fluttera 3.50 to AGP `9.3.1`, Gradle `9.5.0` i KGP `2.4.20`. W takim projekcie `kotlinOptions {}` jest przestarzałe; ustawienie celu Kotlin należy zapisać przez `kotlin { compilerOptions { ... } }`.
-
-W pliku `android/app/build.gradle.kts` (Kotlin DSL), zachowując pozostałe ustawienia projektu, użyj publicznego typu AGP zamiast starego accessor `android {}`:
-
-```kotlin
-import com.android.build.api.dsl.ApplicationExtension
-
-// Odczytaj wartości z pluginu Flutter przed konfigurowaniem typed DSL.
-val flutterCompileSdkVersion = flutter.compileSdkVersion
-val flutterNdkVersion = flutter.ndkVersion
-val flutterMinSdkVersion = flutter.minSdkVersion
-val flutterTargetSdkVersion = flutter.targetSdkVersion
-val flutterVersionCode = flutter.versionCode
-val flutterVersionName = flutter.versionName
-
-extensions.configure<ApplicationExtension> {
-    // Zachowaj tutaj dotychczasowe namespace, defaultConfig, buildTypes itd.
-    compileSdk = flutterCompileSdkVersion
-    ndkVersion = flutterNdkVersion
-
-    compileOptions {
-        isCoreLibraryDesugaringEnabled = true
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
-    }
-
-    defaultConfig {
-        minSdk = flutterMinSdkVersion
-        targetSdk = flutterTargetSdkVersion
-        versionCode = flutterVersionCode
-        versionName = flutterVersionName
-    }
-}
-
-kotlin {
-    compilerOptions {
-        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
-    }
-}
-
-dependencies {
-    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
-}
-```
-
-Nie wklejaj tego przykładu jako drugiego, kompletnego pliku — przenieś istniejącą konfigurację Androida do `extensions.configure<ApplicationExtension> { ... }`, usuń z niej `kotlinOptions {}`, a pozostałe ustawienia zachowaj. W projektach tworzonych/migrowanych przez Flutter 3.50 pozostaw flagi zgodności `android.newDsl=false` i `android.builtInKotlin=false`, dopóki aplikacja i używane wtyczki nie zostaną osobno zmigrowane.
-
-Wersje AGP/KGP sprawdza się w `android/settings.gradle(.kts)`, a wrapper Gradle w `android/gradle/wrapper/gradle-wrapper.properties`. W razie aktualizacji zachowaj wersje kompatybilne z używaną wersją Fluttera.
+Jeśli aktualizujesz konfigurację, zachowaj publiczny typ AGP zamiast niezgodnego starego accessor `android {}` i sprawdź zgodność wersji Flutter/AGP/Gradle/KGP. Flagi zgodności `android.newDsl=false` oraz `android.builtInKotlin=false` pozostają w `android/gradle.properties`.
 
 ## Manifest
 
-W `android/app/src/main/AndroidManifest.xml`, wewnątrz `<manifest>` i poza `<application>`, dodaj:
+Manifest zawiera:
 
-```xml
-<uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-```
+- `android.permission.RECEIVE_BOOT_COMPLETED` poza `<application>`;
+- `ScheduledNotificationReceiver`;
+- `ScheduledNotificationBootReceiver` z akcjami `BOOT_COMPLETED`, `MY_PACKAGE_REPLACED` oraz akcjami szybkiego restartu obsługiwanymi przez część urządzeń.
 
-Wewnątrz `<application>` dodaj odbiorniki, aby zaplanowane powiadomienia przetrwały restart telefonu i aktualizację aplikacji:
+Wtyczka scala własne wymagane wpisy, w tym `POST_NOTIFICATIONS` i `VIBRATE`. Kod używa `AndroidScheduleMode.inexactAllowWhileIdle`, dlatego **nie** prosi o `SCHEDULE_EXACT_ALARM` ani `USE_EXACT_ALARM`. Android może dostarczyć przypomnienie z opóźnieniem zależnym od systemu i ustawień baterii.
 
-```xml
-<receiver
-    android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver"
-    android:exported="false" />
-<receiver
-    android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver"
-    android:exported="false">
-    <intent-filter>
-        <action android:name="android.intent.action.BOOT_COMPLETED" />
-        <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
-        <action android:name="android.intent.action.QUICKBOOT_POWERON" />
-        <action android:name="com.htc.intent.action.QUICKBOOT_POWERON" />
-    </intent-filter>
-</receiver>
-```
+## Weryfikacja
 
-Wtyczka deklaruje `POST_NOTIFICATIONS` i `VIBRATE`. Kod używa `AndroidScheduleMode.inexactAllowWhileIdle`, dlatego **nie** prosi o `SCHEDULE_EXACT_ALARM` ani `USE_EXACT_ALARM`. W zamian Android może dostarczyć przypomnienie z opóźnieniem zależnym od systemu i ustawień baterii.
-
-## Weryfikacja na emulatorze
-
-Po wygenerowaniu i skonfigurowaniu platformy:
+Po udostępnieniu Flutter SDK zgodnego z projektem:
 
 ```bash
 flutter pub get
 flutter analyze
 flutter test
-flutter run -d emulator-5554
+flutter run -d <id-emulatora-lub-telefonu>
 ```
 
-W aplikacji dodaj wydarzenie z przypomnieniem, zaakceptuj (lub odrzuć) prośbę Androida, zamknij aplikację i sprawdź dostarczenie powiadomienia. Przy odmowie kalendarz i zapis wydarzenia nadal działają offline, ale system nie pokaże powiadomienia. Odmowa nie powoduje ponawiania próśb poza kolejnym świadomym włączeniem przypomnienia.
+Na Androidzie 13+ sprawdź zgodę i odmowę powiadomień, przyszłe przypomnienie kalendarza, neutralny komunikat „Dziś dla Was”, restart telefonu oraz zmianę strefy czasu. Przy odmowie kalendarz i zapis wydarzenia nadal działają offline, ale system nie pokaże powiadomienia. Nie zakładaj, że konfiguracja jest zweryfikowana samym parsowaniem manifestu.
 
-> Dokładne alarmy, cisza nocna, ponawianie przypomnienia o jednym wydarzeniu i cykliczne wydarzenia kalendarza nie są wdrożone. Powtarzalność dotyczy wyłącznie opcjonalnego, neutralnego komunikatu o karcie „Dziś dla Was” i wynika z wybranej przez użytkownika częstotliwości.
+## Podpis release
+
+Wariant debug pozostaje uruchamialny bez klucza. Jeśli `LULLABAY_APPLICATION_ID` i `-Plullabay.applicationId` są nieustawione, używa tymczasowego `com.example.lullabay`; ustawiony identyfikator trafia do `defaultConfig`, więc obowiązuje też dla debug. Release nie używa podpisu debugowego. Przed `flutter build appbundle --release` ustaw poza repozytorium trwały `LULLABAY_APPLICATION_ID` oraz:
+
+- `LULLABAY_RELEASE_STORE_FILE`;
+- `LULLABAY_RELEASE_STORE_PASSWORD`;
+- `LULLABAY_RELEASE_KEY_ALIAS`;
+- `LULLABAY_RELEASE_KEY_PASSWORD`.
+
+Gradle przerwie build release czytelnym błędem, jeśli identyfikator nadal jest przykładowy albo brakuje podpisu. Nie commituj keystore ani haseł.
+
+## Zakres niewdrożony
+
+Dokładne alarmy, cisza nocna, ponawianie przypomnienia o jednym wydarzeniu i cykliczne wydarzenia kalendarza nie są wdrożone. Powtarzalność dotyczy wyłącznie osobno włączanego, neutralnego komunikatu o karcie „Dziś dla Was” i wynika z wybranej przez użytkownika częstotliwości.
 
 ## Źródła konfiguracji
 

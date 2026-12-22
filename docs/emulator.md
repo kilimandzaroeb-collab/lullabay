@@ -2,9 +2,10 @@
 
 ## Wymagania wstępne (komputer lokalny)
 
-1. **Flutter SDK 3.38.1 lub nowszy** (Dart 3.10+) — zainstalowany i dodany do `PATH`
+1. **Flutter SDK 3.50 lub nowszy** (Dart 3.10+) — zainstalowany i dodany do `PATH`
 2. **Android Studio** — zainstalowany (lub co najmniej Android SDK + emulator)
-3. **Repozytorium sklonowane lokalnie:**
+3. **Java 17** do kompilacji Androida
+4. **Repozytorium sklonowane lokalnie:**
    ```bash
    git clone https://github.com/kilimandzaroeb-collab/lullabay.git
    cd lullabay
@@ -14,13 +15,7 @@
 
 ## Przygotowanie platformy Android
 
-W aktualnym repozytorium nie ma katalogu `android/`. Z katalogu głównego wygeneruj pliki platformy:
-
-```bash
-flutter create --platforms=android .
-```
-
-Następnie zastosuj wymagania Gradle i manifestu opisane w [`notifications_android_setup.md`](notifications_android_setup.md). Zachowaj istniejący kod aplikacji i własny `applicationId`.
+Repozytorium zawiera już katalog `android/`. **Nie uruchamiaj `flutter create .`** ani nie generuj ponownie całej platformy. Zainstaluj wymagane SDK, a potem z katalogu głównego wykonaj `flutter pub get` i sprawdź konfigurację opisaną w [`notifications_android_setup.md`](notifications_android_setup.md). Uwaga: w repozytorium jest tylko `gradle-wrapper.properties` — skrypty `gradlew` / `gradlew.bat` i `gradle-wrapper.jar` nie są obecnie dostępne. Przed buildem trzeba zapewnić zgodny wrapper albo potwierdzić dostępność systemowego Gradle.
 
 ## Krok 1 — Utworzenie emulatora (jeśli brak)
 
@@ -43,14 +38,7 @@ avdmanager create avd -n lullabay_emulator -k "system-images;android-34;google_a
 flutter devices
 ```
 
-Oczekiwany wynik (przykład):
-```
-3 connected devices:
-
-Android SDK built for x86_64 (mobile) • emulator-5554 • android-x64 • Android 14 (API 34) (emulator)
-Web Server (web) • web-server • web-javascript • Flutter Tools
-Chrome (web) • chrome • web-javascript • Google Chrome 126.0.6478.182
-```
+Wynik powinien zawierać uruchomiony emulator lub podłączone urządzenie Android, np. `emulator-5554`. Projekt nie zawiera konfiguracji iOS; pozostałe platformy nie są tu objęte instrukcją.
 
 ---
 
@@ -65,7 +53,7 @@ flutter pub get
 ## Krok 4 — Uruchomienie aplikacji na emulatorze
 
 ```bash
-flutter run -d android
+flutter run -d <id-urzadzenia-android>
 ```
 
 Lub z konkretnym ID emulatora:
@@ -75,17 +63,19 @@ flutter run -d emulator-5554
 
 ---
 
-## Krok 5 — Budowanie APK (testy zewnętrzne)
+## Krok 5 — Budowanie debug APK (testy lokalne)
 
 ```bash
-flutter build apk --release
+flutter build apk --debug
 ```
-Plik APK: `build/app/outputs/flutter-apk/app-release.apk`
+Plik APK: `build/app/outputs/flutter-apk/app-debug.apk`
 
-Można zainstalować na emulatorze:
+Można zainstalować wariant debug na emulatorze:
 ```bash
-flutter install --release
+flutter install -d emulator-5554
 ```
+
+**Release nie jest wariantem do tych prób:** wymaga docelowego `applicationId` i własnego klucza podpisującego. Instrukcje znajdują się w [`README.md`](../README.md); build release pozostaje zablokowany bez tych danych.
 
 ---
 
@@ -95,7 +85,7 @@ flutter install --release
 |---|---|
 | `No connected devices found` | Uruchom emulator ręcznie (Android Studio → Device Manager → Play) |
 | `flutter: command not found` | Dodaj Flutter SDK do `PATH` (`export PATH="$PATH:$HOME/flutter/bin"`) |
-| `Gradle build failed` | Uruchom `flutter clean`, następnie `flutter pub get` |
+| `Gradle build failed` | Sprawdź Android SDK, Java 17 oraz dostępność zgodnego Gradle wrappera/systemowego Gradle; po naprawie konfiguracji uruchom `flutter clean`, następnie `flutter pub get` |
 | `No emulator launched` | Sprawdź listę: `flutter emulators`, uruchom: `flutter emulators --launch <id>` |
 
 ---
@@ -117,4 +107,4 @@ flutter test test/widget/accessibility_test.dart
 - UI/UX: `docs/03_ui_ux.md`
 - Plan: `docs/04_plan_dzialania.md`
 - Użytkownik: `docs/user_guide.md`
-- Książki: `books/ksiazki_szczegoly.md`
+- Treści modułów: pliki JSON w `assets/data/module_*.json`

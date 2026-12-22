@@ -8,7 +8,9 @@ import 'package:lullabay/core/design/illustrations.dart';
 import 'package:lullabay/core/design/typography.dart';
 import 'package:lullabay/core/providers/calendar_providers.dart';
 import 'package:lullabay/data/models/calendar_event.dart';
+import 'package:lullabay/data/repositories/calendar_event_repository.dart';
 import 'package:lullabay/data/services/calendar_notification_service.dart';
+import 'package:lullabay/presentation/widgets/calendar_corruption_notice.dart';
 import 'package:lullabay/presentation/widgets/page_header.dart';
 
 /// Kalendarz offline: własne wydarzenia i lokalnie zapisane ustawienia przypomnień.
@@ -68,7 +70,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
       backgroundColor: LullabayColors.sand,
       body: SafeArea(
         child: eventsAsync.when(
-          data: (events) => _buildCalendar(context, events),
+          data: (snapshot) => _buildCalendar(context, snapshot),
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (error, _) => _CalendarLoadError(
             onRetry: () => ref.invalidate(calendarEventsProvider),
@@ -78,7 +80,12 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
     );
   }
 
-  Widget _buildCalendar(BuildContext context, List<CalendarEvent> events) {
+  Widget _buildCalendar(
+    BuildContext context,
+    CalendarEventsSnapshot snapshot,
+  ) {
+    final events = snapshot.events;
+    final isReadOnly = snapshot.hasCorruptData;
     final visibleEvents = _filteredEvents(events);
 
     return SingleChildScrollView(
@@ -96,11 +103,19 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
           ),
           const SizedBox(height: 14),
           _ReminderInfoCard(),
+          if (isReadOnly) ...[
+            const SizedBox(height: 12),
+            CalendarCorruptionNotice(
+              documentUnreadable: snapshot.documentUnreadable,
+              invalidRecordCount: snapshot.invalidRecordCount,
+              onRepair: _repairCorruptData,
+            ),
+          ],
           const SizedBox(height: 18),
           SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
-              onPressed: () => _editEvent(),
+              onPressed: isReadOnly ? null : () => _editEvent(),
               icon: const Icon(Icons.add),
               label: const Text('Dodaj wydarzenie'),
               style: ElevatedButton.styleFrom(
@@ -146,7 +161,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
           Text(
             'Rodzaj',
             style: LullabayTypography.labelSmall.copyWith(
-              color: LullabayColors.charcoal.withOpacity(0.7),
+              color: LullabayColors.mutedText,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -170,22 +185,21 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
                 selectedColor: LullabayColors.mint,
                 backgroundColor: LullabayColors.cream,
               ),
-              ChoiceChip(
-                label: const Text('Sugestie'),
-                selected: _typeFilter == CalendarEventType.suggested,
-                onSelected: (_) => setState(
-                  () => _typeFilter = CalendarEventType.suggested,
-                ),
-                selectedColor: LullabayColors.mint,
-                backgroundColor: LullabayColors.cream,
-              ),
             ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Sugestie terminów nie są jeszcze dostępne; możesz dodawać własne wydarzenia.',
+            style: LullabayTypography.labelSmall.copyWith(
+              color: LullabayColors.mutedText,
+              height: 1.4,
+            ),
           ),
           const SizedBox(height: 16),
           Text(
             'Widok',
             style: LullabayTypography.labelSmall.copyWith(
-              color: LullabayColors.charcoal.withOpacity(0.7),
+              color: LullabayColors.mutedText,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -215,27 +229,36 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
           ),
           const SizedBox(height: 16),
           if (_viewMode == _CalendarViewMode.list)
-            _buildEventList(visibleEvents)
+            _buildEventList(visibleEvents, isReadOnly: isReadOnly)
           else
-            _buildMonthView(visibleEvents),
+            _buildMonthView(visibleEvents, isReadOnly: isReadOnly),
         ],
       ),
     );
   }
 
-  Widget _buildEventList(List<CalendarEvent> events) {
+  Widget _buildEventList(
+    List<CalendarEvent> events, {
+    required bool isReadOnly,
+  }) {
     if (events.isEmpty) {
       return _EmptyCalendarState(
         filter: _filter,
-        onAdd: () => _editEvent(),
+        onAdd: isReadOnly ? null : () => _editEvent(),
       );
     }
     return Column(
-      children: [for (final event in events) _calendarEventCard(event)],
+      children: [
+        for (final event in events)
+          _calendarEventCard(event, isReadOnly: isReadOnly),
+      ],
     );
   }
 
-  Widget _buildMonthView(List<CalendarEvent> events) {
+  Widget _buildMonthView(
+    List<CalendarEvent> events, {
+    required bool isReadOnly,
+  }) {
     final selectedEvents = events
         .where((event) => _isSameCalendarDay(event.startsAt, _selectedDate))
         .toList();
@@ -264,7 +287,9 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
               ),
             ),
             TextButton.icon(
-              onPressed: () => _editEvent(initialDate: _selectedDate),
+              onPressed: isReadOnly
+                  ? null
+                  : () => _editEvent(initialDate: _selectedDate),
               icon: const Icon(Icons.add, size: 18),
               label: const Text('Dodaj'),
             ),
@@ -276,22 +301,27 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
             child: Text(
               'Brak wydarzeń w tym dniu. Możesz dodać własne, jeśli chcesz.',
               style: LullabayTypography.labelSmall.copyWith(
-                color: LullabayColors.charcoal.withOpacity(0.68),
+                color: LullabayColors.mutedText,
                 height: 1.45,
               ),
             ),
           )
         else
-          for (final event in selectedEvents) _calendarEventCard(event),
+          for (final event in selectedEvents)
+            _calendarEventCard(event, isReadOnly: isReadOnly),
       ],
     );
   }
 
-  Widget _calendarEventCard(CalendarEvent event) {
+  Widget _calendarEventCard(
+    CalendarEvent event, {
+    required bool isReadOnly,
+  }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: _CalendarEventCard(
         event: event,
+        readOnly: isReadOnly,
         onEdit: () => _editEvent(initialEvent: event),
         onComplete: () => _setEventStatus(
           event,
@@ -363,6 +393,56 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
     }
   }
 
+  void _showMutationFailure(Object error, String fallbackMessage) {
+    if (!mounted) return;
+    final message = error is CalendarDataCorruptionException
+        ? 'Napraw uszkodzone dane kalendarza przed wprowadzaniem zmian.'
+        : fallbackMessage;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
+  Future<void> _repairCorruptData() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Naprawić lokalny kalendarz?'),
+        content: const Text(
+          'Zachowamy wydarzenia, które dało się odczytać, i zapiszemy kopię '
+          'poprzedniego pliku w pamięci aplikacji. Uszkodzonych wpisów nie '
+          'można odtworzyć z tej kopii automatycznie.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Anuluj'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Zachowaj odczytane i napraw'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    try {
+      await ref.read(calendarEventsProvider.notifier).repairCorruptData();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Naprawiono kalendarz; kopia poprzedniego zapisu została zachowana.'),
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Nie udało się naprawić kalendarza.')),
+      );
+    }
+  }
+
   Future<void> _editEvent({
     CalendarEvent? initialEvent,
     DateTime? initialDate,
@@ -383,11 +463,8 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Wydarzenie zapisano na tym urządzeniu.')),
       );
-    } catch (_) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Nie udało się zapisać wydarzenia.')),
-      );
+    } catch (error) {
+      _showMutationFailure(error, 'Nie udało się zapisać wydarzenia.');
     }
   }
 
@@ -407,11 +484,8 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
       };
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(message)));
-    } catch (_) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Nie udało się zmienić wydarzenia.')),
-      );
+    } catch (error) {
+      _showMutationFailure(error, 'Nie udało się zmienić wydarzenia.');
     }
   }
 
@@ -441,11 +515,8 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Wydarzenie usunięto.')),
       );
-    } catch (_) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Nie udało się usunąć wydarzenia.')),
-      );
+    } catch (error) {
+      _showMutationFailure(error, 'Nie udało się usunąć wydarzenia.');
     }
   }
 }
@@ -531,7 +602,7 @@ class _CalendarMonthGrid extends StatelessWidget {
                     child: Text(
                       weekday,
                       style: LullabayTypography.labelSmall.copyWith(
-                        color: LullabayColors.charcoal.withOpacity(0.68),
+                        color: LullabayColors.mutedText,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -633,15 +704,18 @@ class _CalendarMonthGrid extends StatelessWidget {
           Wrap(
             spacing: 14,
             runSpacing: 6,
-            children: const [
-              _CalendarMonthLegend(
+            children: [
+              const _CalendarMonthLegend(
                 color: LullabayColors.clay,
                 label: 'Własne',
               ),
-              _CalendarMonthLegend(
-                color: LullabayColors.leaf,
-                label: 'Sugestie',
-              ),
+              if (events.any(
+                (event) => event.type == CalendarEventType.suggested,
+              ))
+                const _CalendarMonthLegend(
+                  color: LullabayColors.leaf,
+                  label: 'Sugestie',
+                ),
             ],
           ),
         ],
@@ -684,7 +758,7 @@ class _CalendarMonthLegend extends StatelessWidget {
         Text(
           label,
           style: LullabayTypography.labelSmall.copyWith(
-            color: LullabayColors.charcoal.withOpacity(0.72),
+            color: LullabayColors.mutedText,
           ),
         ),
       ],
@@ -694,6 +768,7 @@ class _CalendarMonthLegend extends StatelessWidget {
 
 class _CalendarEventCard extends StatelessWidget {
   final CalendarEvent event;
+  final bool readOnly;
   final VoidCallback onEdit;
   final VoidCallback onComplete;
   final VoidCallback onCancel;
@@ -702,6 +777,7 @@ class _CalendarEventCard extends StatelessWidget {
 
   const _CalendarEventCard({
     required this.event,
+    required this.readOnly,
     required this.onEdit,
     required this.onComplete,
     required this.onCancel,
@@ -736,6 +812,7 @@ class _CalendarEventCard extends StatelessWidget {
               ),
               PopupMenuButton<String>(
                 tooltip: 'Opcje wydarzenia',
+                enabled: !readOnly,
                 onSelected: (value) {
                   switch (value) {
                     case 'edit':
@@ -929,7 +1006,7 @@ class _ReminderInfoCard extends StatelessWidget {
               'powiadomienia nie ujawnia nazwy, miejsca ani notatki wydarzenia. '
               'Czas dostarczenia może zależeć od ustawień Androida.',
               style: LullabayTypography.labelSmall.copyWith(
-                color: LullabayColors.charcoal.withOpacity(0.76),
+                color: LullabayColors.mutedText,
                 height: 1.45,
               ),
             ),
@@ -942,7 +1019,7 @@ class _ReminderInfoCard extends StatelessWidget {
 
 class _EmptyCalendarState extends StatelessWidget {
   final _CalendarFilter filter;
-  final VoidCallback onAdd;
+  final VoidCallback? onAdd;
 
   const _EmptyCalendarState({required this.filter, required this.onAdd});
 
@@ -980,7 +1057,7 @@ class _EmptyCalendarState extends StatelessWidget {
                 : 'W tej kategorii nie ma jeszcze wydarzeń.',
             textAlign: TextAlign.center,
             style: LullabayTypography.labelSmall.copyWith(
-              color: LullabayColors.charcoal.withOpacity(0.68),
+              color: LullabayColors.mutedText,
               height: 1.45,
             ),
           ),
@@ -1302,7 +1379,7 @@ class _EventEditorDialogState extends State<_EventEditorDialog> {
                   'jeśli wyprzedzenie już minęło, powiadomienie nie będzie '
                   'planowane. Android może dostarczyć je z opóźnieniem.',
                   style: LullabayTypography.labelSmall.copyWith(
-                    color: LullabayColors.charcoal.withOpacity(0.62),
+                    color: LullabayColors.mutedText,
                     height: 1.4,
                   ),
                 ),

@@ -6,13 +6,15 @@
 
 - Etap 1: profil użytkownika i onboarding; profil zapisuje też rolę dopasowaną do wybranego etapu (osoba w ciąży, mama, tata, opiekun, partner/partnerka i inne opcje).
 - MVP #2: pięciozakładkowa nawigacja, dashboard i podstawowy katalog.
-- Etap 3: oś czasu ciąży (tygodnie) i dziecka (miesiące), z jawnym oznaczeniem szerokich zakresów dostępnych treści; karta ciąży pokazuje orientacyjne porównanie wielkości do owocu lub warzywa. Ekran Etap i pełny materiał obsługują też opcjonalne sekcje „Zmiany w ciele i samopoczuciu” oraz „Ciekawostki”, z odrębnymi źródłami etapu i zgodnością ze starszymi JSON-ami.
-- Kalendarz: lokalne wydarzenia (dodawanie, edycja/przełożenie, zakończenie, anulowanie i usuwanie), filtry statusu i rodzaju, widok listy oraz miesiąca i zapis offline w `shared_preferences`; typ sugestii jest przygotowany w modelu i filtrze, ale źródło wydarzeń sugerowanych nie jest jeszcze wdrożone.
+- Etap 3: oś czasu ciąży (tygodnie) i dziecka (miesiące), z jawnym oznaczeniem szerokich zakresów dostępnych treści. Ekran Etap i pełny materiał obsługują opcjonalne sekcje „Zmiany w ciele i samopoczuciu” oraz „Ciekawostki”, z odrębnymi źródłami etapu i zgodnością ze starszymi JSON-ami. Dane i komponent porównania wielkości do owocu/warzywa są w kodzie, ale obecne ekrany go nie włączają.
+- Kalendarz: lokalne wydarzenia (dodawanie, edycja/przełożenie, zakończenie, anulowanie i usuwanie), filtry statusu i rodzaju, widok listy oraz miesiąca i zapis offline w `shared_preferences`. Generator sugestii terminów nie jest wdrożony; filtr „Sugestie” usunięto, a UI informuje o niedostępności tej funkcji.
 - Przypomnienia: Androidowe, lokalne powiadomienie jednorazowe; zgoda jest proszona przy włączeniu, a domyślna treść nie ujawnia szczegółów wydarzenia. Powtarzanie wydarzeń odłożono.
 - Wiedza: wyszukiwanie materiałów w treści JSON, filtry etapu i modułu, otwieranie szczegółu, lokalne ulubione oraz historia do 50 ostatnio otwieranych materiałów (`shared_preferences`; dostęp z katalogu i dashboardu).
 - Retencja bez presji: karta „Dziś dla Was” dobierana do etapu, roli i zainteresowań; pominięcie ukrywa ją na dziś, tematy można wyciszać, a częstotliwość zmienić w Profilu. Opcjonalny neutralny komunikat Androida ma zgodę wyłącznie po włączeniu. Dashboard zawiera też tygodniowe podsumowanie bez ocen i serii.
 
-**Zakres dalszych prac:** repozytorium nie zawiera jeszcze katalogu platformy `android/`, więc trzeba wygenerować Android scaffold i zastosować konfigurację opisaną w `docs/notifications_android_setup.md`; zależności powiadomień wymagają Dart `3.10.0+` i Fluttera `3.38.1+`. Kod powiadomień o wydarzeniach i opcjonalnej karcie jest przygotowany, ale nie został uruchomiony ani zweryfikowany, bo w środowisku nie ma Flutter SDK ani platformy Android. Testy nowych funkcji profilu, biblioteki i codziennej karty także pozostają do uruchomienia po udostępnieniu SDK. Przypomnienia wydarzeń są jednorazowe i niedokładne; nie wymagają uprawnienia do dokładnych alarmów. Powtarzanie wydarzeń kalendarza odłożono; cykliczność dotyczy wyłącznie osobno włączanego komunikatu o nowej karcie. W Wiedzy dostępne są filtry etapu oraz modułu, natomiast filtry typu i czasu czytania wymagają metadanych, których obecne JSON-y jeszcze nie zawierają. Nie są też zapisane daty weryfikacji treści. Obecne JSON-y zawierają szerokie przedziały, a nie osobną treść dla każdego tygodnia lub miesiąca.
+**Stan po poprawkach statycznych (12.12.2026):** repozytorium zawiera Android scaffold; manifest i `android/app/build.gradle.kts` mają konfigurację odbiorników powiadomień oraz desugaringu. Nie generuj ponownie platformy. `gradle-wrapper.properties` wskazuje Gradle 9.5.0, ale skrypty wrappera i `gradle-wrapper.jar` nie są obecnie dostępne; przed buildem trzeba zapewnić zgodny wrapper albo potwierdzić systemowy Gradle. Projekt używa AGP 9.3.1 i dlatego wymaga Fluttera 3.50+ oraz Darta 3.10+. Zmiany nie zostały jeszcze sprawdzone przez Flutter SDK, Gradle ani na urządzeniu. Po udostępnieniu SDK uruchom `flutter pub get`, zapisz kompletne `pubspec.lock`, następnie analyze/test/build i testy zgód, dostarczenia powiadomień oraz restartu. Release jest blokowany do czasu podania docelowego `applicationId` i klucza podpisującego. Bez ustawionego identyfikatora debug używa `com.example.lullabay`; ustawiony `LULLABAY_APPLICATION_ID` / `-Plullabay.applicationId` trafia do `defaultConfig`, więc działa także dla debug. Release nie używa klucza debugowego. Przypomnienia wydarzeń są jednorazowe i niedokładne; nie wymagają uprawnienia do dokładnych alarmów. Powtarzanie wydarzeń kalendarza odłożono; cykliczność dotyczy wyłącznie osobno włączanego komunikatu o nowej karcie. W kalendarzu nie ma generatora sugestii, a UI informuje teraz o niedostępności tej funkcji. W Wiedzy dostępne są filtry etapu oraz modułu, natomiast filtry czasu czytania wymagają metadanych, których obecne JSON-y jeszcze nie zawierają. Nie są też zapisane daty weryfikacji treści. Obecne JSON-y zawierają szerokie przedziały, a nie osobną treść dla każdego tygodnia lub miesiąca; ekran Etap nie oznacza już ostatniego zakresu jako bieżącego dla wieku ponad 12 miesięcy.
+
+**Pozycje poprawione po przeglądzie:** rzeczywiste testy par kontrastu i hit targetu zastąpiły puste asercje; tekst pomocniczy i CTA mają ciemniejsze kolory; zapis/usuwanie profilu propaguje błędy; EDD obsługuje przeszłą datę i bezpieczny zakres date pickera; pomiary są walidowane; kalendarz zachowuje poprawne rekordy i blokuje zapis do jawnej naprawy; błędy biblioteki/treści mają retry; eksport PDF modułu jest podłączony do udostępniania. Szczegóły i ograniczenia opisuje `docs/audyt_ux_ui_funkcjonalny_2026-12-12.md`.
 
 ## Etapy (do zatwierdzenia przez użytkownika)
 
@@ -29,77 +31,59 @@
 - [ ] Utworzenie 2 ekranów referencyjnych: Ekran główny + Ekran modułu (Ciąża)
 - [ ] Prezentacja użytkownikowi — zatwierdzenie wyglądu
 
-### Faza 2 — Architektura i Baza danych (tydzień 5–6)
-- [ ] Implementacja `data/models/` — modele treści (JSON z materiałów PDF)
-- [ ] Konfiguracja `isar` (baza NoSQL) dla treści offline — `local_content.dart`
-- [ ] Konfiguracja `riverpod` — state management — `providers.dart`
-- [ ] Konfiguracja `riverpod` — state management
-- [ ] Implementacja `domain/use_cases/` — logika: pobierz etap ciąży, wyszukaj temat
-- [ ] Zatwierdzenie przez użytkownika: czy baza danych działa poprawnie offline?
+### Faza 2 — Architektura i dane lokalne
+- [x] Modele treści i loader JSON — `data/sources/module_json_loader.dart`
+- [x] Treści modułów offline w `assets/data/`; profil, kalendarz i biblioteki ustawień przez `shared_preferences`
+- [x] Zarządzanie stanem przez aktywne providery Riverpod w `lib/core/providers/`
+- [x] Logika wyszukiwania i dopasowania treści w `domain/use_cases/`
+- [x] Usunięto nieużywany Isar i starszy szkielet repozytorium; aktualizacja lockfile wymaga `flutter pub get`
 
 ### Faza 3 — Treść i Moduły (tydzień 7–10) — W TRAKCIE
-- [x] Konwersja materiałów z folderu `books/` do formatu aplikacji (JSON / SQLite) — `assets/data/module_*.json`
+- [x] Lokalne treści modułów w formacie JSON — `assets/data/module_*.json` (katalog `books/` nie jest częścią obecnego repozytorium)
 - [x] Implementacja modułów MVP (6): Ciąża, Sen, Żywienie, Rozwój, Rodzicielstwo, Zabawy — `assets/data/`
 - [x] Implementacja nawigacji (`go_router`) i przejść między ekranami — `routing/app_router.dart`
-- [x] Implementacja notatek użytkownika i eksport PDF (`pdf` + `printing`) — `core/utils/pdf_export.dart`
+- [x] Eksport PDF pełnego modułu z zakresem, treścią i źródłami (`pdf` + `printing`) — `core/utils/pdf_export.dart`, przycisk w szczególe modułu; wymagane sprawdzenie na urządzeniu
 - [ ] Zatwierdzenie przez użytkownika: czy treść jest poprawnie przedstawiona?
 
 ### Faza 4 — Dostępność i UI/UX (tydzień 11–12) — W TRAKCIE
-- [x] Pełna implementacja `Semantics` (screen reader) — `home_screen.dart`, `module_screen.dart`
-- [x] Testy kontrastu i rozmiaru przycisków — `test/widget/accessibility_test.dart`
-- [x] Tryb nocny (`Midnight` paleta) — `ThemeData.dark()` w `main.dart`
-- [x] Animacje i ilustracje (SVG, CustomPainter) — `assets/images/module_*.svg`
+- [ ] Pełny przegląd `Semantics`, czytnika ekranu i skalowania tekstu — część widgetów ma etykiety semantyczne; wymaga testu na urządzeniu
+- [x] Statyczne testy WCAG AA dla kolorów tekstu i rzeczywistego przycisku formularza — `test/widget/accessibility_test.dart`; testów jeszcze nie uruchomiono
+- [ ] Tryb ciemny — aplikacja obsługuje obecnie wyłącznie jasny motyw; `midnight` jest jasnym kolorem akcentowym, nie paletą dark
+- [x] Animacje i ilustracje — używane w aplikacji; sprawdzenie układu i animacji wymaga urządzenia
 - [ ] Testy użytkowników (min. 3 osoby z grupy docelowej)
 - [ ] Zatwierdzenie przez użytkownika: czy aplikacja jest czytelna i dostępna?
 
-### Faza 5 — MVP i Wydanie (tydzień 13–14)
-- [ ] Budowanie APK (Android) — `flutter build apk --release`
-- [ ] Testy na emulatorze Android (Android Emulator / Firebase Test Lab)
-- [ ] Dokumentacja użytkownika (krótki poradnik w aplikacji)
-- [ ] Przygotowanie repozytorium GitHub (README z opisem projektu)
+### Faza 5 — MVP i Wydanie (blokuje weryfikacja środowiskowa)
+- [ ] `flutter pub get`, zapis pełnego `pubspec.lock`, `flutter analyze` i `flutter test`
+- [ ] Build debug/release i testy na emulatorze/telefonie; release wymaga stałego `applicationId` i klucza podpisującego
+- [ ] Zweryfikować powiadomienia, eksport PDF, błędne zapisy i dostępność na Androidzie
+- [x] Zaktualizowano README i dokumentację konfiguracji Androida
 - [ ] Zatwierdzenie przez użytkownika: czy aplikacja jest gotowa do testów zewnętrznych?
 
 ---
 
-## Struktura repozytorium GitHub
+## Główne katalogi repozytorium
+
+Poniższy spis odzwierciedla aktualne repozytorium. Android jest śledzony w Git; katalogów `ios/`, `books/` ani `test/integration/` obecnie nie ma.
 
 ```
 lullabay/
-├── README.md                 # Opis projektu, technologie, jak uruchomić
-├── .gitignore
-├── pubspec.yaml              # Flutter 4.x, zależności
+├── README.md
+├── pubspec.yaml
+├── android/                  # Manifest, Gradle i zasoby Androida
 ├── lib/
-│   ├── main.dart
-│   ├── core/
-│   │   ├── design/           # Kolory, fonty, komponenty
-│   │   ├── animations/       # Mikroanimacje
-│   │   └── constants/        # Stałe aplikacji
-│   ├── data/
-│   │   ├── models/           # Klasy modeli (Dart)
-│   │   ├── repositories/     # Dostęp do bazy i plików
-│   │   └── sources/          # JSON / SQLite init z materiałów
-│   ├── domain/
-│   │   └── use_cases/        # Logika biznesowa
-│   └── presentation/
-│       ├── screens/          # Ekrany (Ciąża, Moduły, Notatki)
-│       ├── widgets/          # Własne komponenty UI
-│       └── routing/          # Go Router
+│   ├── core/                 # Design system, animacje, providery i narzędzia
+│   ├── data/                 # Modele, repozytoria i loader lokalnych treści
+│   ├── domain/               # Logika rekomendacji, etapów i wyszukiwania
+│   └── presentation/         # Ekrany, widgety i routing
 ├── assets/
-│   ├── fonts/                # Inter, Playfair Display
-│   ├── images/               # Ilustracje SVG
-│   └── data/                 # Pliki treści (JSON z materiałów PDF)
+│   ├── data/                 # Moduły JSON
+│   ├── fonts/
+│   └── images/
 ├── docs/
-│   ├── 01_poc.md
-│   ├── 02_technologia.md
-│   ├── 03_ui_ux.md
-│   └── 04_plan_dzialania.md  (ten plik)
-├── books/                    # Lista książek i rekomendacje
-│   ├── ksiazki_szczegoly.md
-│   └── rekomendacje.md
 └── test/
     ├── unit/
-    ├── widget/
-    └── integration/
+    └── widget/
 ```
 
 ---
@@ -114,17 +98,17 @@ lullabay/
 
 ---
 
-## Decyzje do podjęcia przez użytkownika (przed rozpoczęciem implementacji)
+## Ustalone założenia produktu
 
-- [ ] **Nazwa aplikacji**: `Lullabay` — zatwierdzona
-- [ ] **Kolory**: `Natural Warm` (Clay, Sand, Leaf, Cream) — zatwierdzone
-- [ ] **Fonty**: Playfair Display + Inter — zatwierdzone
-- [ ] **Ilustracje**: własne, wektorowe, brak zdjęć — zatwierdzone
-- [ ] **Backend**: **czysto lokalny (offline-first, Isar + JSON)** z opcjonalną synchronizacją w przyszłości (Firebase / Supabase) — zatwierdzone
-- [ ] **Moduły MVP**: Ciąża, Sen, Żywienie, Rozwój, Rodzicielstwo, Zabawy — zatwierdzone (6 modułów)
-- [ ] **Język**: polski na start — zatwierdzone
+- [x] **Nazwa aplikacji:** `Lullabay`
+- [x] **Paleta:** Natural Warm (Clay, Sand, Leaf, Cream)
+- [x] **Fonty:** Playfair Display + Inter
+- [x] **Ilustracje:** własne, wektorowe; bez zdjęć
+- [x] **Dane:** lokalnie, offline-first; treści w JSON assets, dane użytkownika w `shared_preferences`; brak aktywnej synchronizacji/backendu
+- [x] **Moduły MVP:** Ciąża, Sen, Żywienie, Rozwój, Rodzicielstwo, Zabawy
+- [x] **Język:** polski na start
 
 ---
 
 ## Status
-*Oczekuje na zatwierdzenie przez użytkownika. Po akceptacji — rozpoczęcie Fazy 0 (przygotowanie repozytorium i środowiska).*
+Repozytorium i główne przepływy MVP są zaimplementowane. Raport i poprawki UX/UI zostały wykonane statycznie; faza weryfikacji pozostaje otwarta do czasu `flutter pub get`, analyze/test/build oraz sprawdzenia na emulatorze/urządzeniu. Aplikacja nie jest gotowa do publikacji release bez docelowego `applicationId`, klucza podpisującego i testów platformowych.

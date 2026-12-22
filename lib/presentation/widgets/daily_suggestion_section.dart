@@ -17,8 +17,15 @@ class DailySuggestionSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(userProfileProvider).asData?.value;
-    final settings = ref.watch(dailySuggestionSettingsProvider).asData?.value;
+    final settingsAsync = ref.watch(dailySuggestionSettingsProvider);
+    final settings = settingsAsync.asData?.value;
     final today = DateTime.now();
+    if (settingsAsync.hasError) {
+      return _DailySuggestionLoadError(
+        message: 'Nie udało się wczytać ustawień podpowiedzi.',
+        onRetry: () => ref.invalidate(dailySuggestionSettingsProvider),
+      );
+    }
     if (profile == null ||
         settings == null ||
         !settings.shouldShowCardOn(today)) {
@@ -47,8 +54,14 @@ class DailySuggestionSection extends ConsumerWidget {
           onChangeInterests: () => context.push('/profile'),
         );
       },
-      loading: () => const SizedBox.shrink(),
-      error: (_, __) => const SizedBox.shrink(),
+      loading: () => const Padding(
+        padding: EdgeInsets.symmetric(vertical: 12),
+        child: Center(child: CircularProgressIndicator()),
+      ),
+      error: (_, __) => _DailySuggestionLoadError(
+        message: 'Nie udało się wczytać materiałów do podpowiedzi.',
+        onRetry: () => ref.invalidate(moduleContentsProvider),
+      ),
     );
   }
 
@@ -105,6 +118,44 @@ class DailySuggestionSection extends ConsumerWidget {
         );
       }
     }
+  }
+}
+
+class _DailySuggestionLoadError extends StatelessWidget {
+  final String message;
+  final VoidCallback onRetry;
+
+  const _DailySuggestionLoadError({
+    required this.message,
+    required this.onRetry,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: LullabayColors.cream,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: LullabayColors.border),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.info_outline, color: LullabayColors.primaryDark),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              message,
+              style: LullabayTypography.labelSmall.copyWith(
+                color: LullabayColors.mutedText,
+              ),
+            ),
+          ),
+          TextButton(onPressed: onRetry, child: const Text('Ponów')),
+        ],
+      ),
+    );
   }
 }
 
@@ -275,7 +326,7 @@ class _DailySuggestionCard extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: LullabayTypography.labelSmall.copyWith(
               fontSize: 10,
-              color: LullabayColors.charcoal.withOpacity(0.58),
+              color: LullabayColors.mutedText,
             ),
           ),
         ],
@@ -319,7 +370,7 @@ class _NoDailySuggestion extends StatelessWidget {
                   'Brak dopasowanej podpowiedzi. Zainteresowania i wyciszone tematy zmienisz w profilu.',
                   style: LullabayTypography.labelSmall.copyWith(
                     fontSize: 11,
-                    color: LullabayColors.charcoal.withOpacity(0.7),
+                    color: LullabayColors.mutedText,
                   ),
                 ),
               ],

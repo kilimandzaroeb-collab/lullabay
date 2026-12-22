@@ -8,14 +8,14 @@ import 'package:lullabay/domain/use_cases/pregnancy_calculator.dart';
 
 /// Karta etapu — aktualny status płodu/dziecka na podstawie profilu.
 ///
-/// Współdzielona przez dashboard („Dla mnie") i widok „Etap".
-/// Pokazuje: tydzień/dzień ciąży lub wiek dziecka, termin porodu / datę
-/// urodzenia oraz pasek postępu etapu.
+/// Używana w zakładce Profil i w pełnym widoku „Etap"; dashboard ma osobną,
+/// kompaktową kartę. Pokazuje: tydzień/dzień ciąży lub wiek dziecka, termin
+/// porodu / datę urodzenia oraz pasek postępu etapu.
 class StageSummaryCard extends StatelessWidget {
   final UserProfile? profile;
 
-  /// Porównanie wielkości pojawia się tylko tam, gdzie jawnie go włączono,
-  /// obecnie na dashboardzie.
+  /// Opcjonalne porównanie wielkości. Żadne z obecnych wywołań widgetu nie
+  /// włącza go; trzeba jawnie podać `true`, jeśli zostanie dodane do UI.
   final bool showPregnancySizeComparison;
 
   /// Wywoływane po dotknięciu karty (np. przejście do widoku etapu).
@@ -120,7 +120,7 @@ class StageSummaryCard extends StatelessWidget {
           Text(
             sub,
             style: LullabayTypography.bodyMedium.copyWith(
-              color: LullabayColors.charcoal.withOpacity(0.7),
+              color: LullabayColors.mutedText,
             ),
           ),
           if (sizeComparison != null) ...[
@@ -199,7 +199,7 @@ class _PregnancySizeComparisonView extends StatelessWidget {
                 Text(
                   'Orientacyjnie: wielkość jak',
                   style: LullabayTypography.labelSmall.copyWith(
-                    color: LullabayColors.charcoal.withOpacity(0.7),
+                    color: LullabayColors.mutedText,
                   ),
                 ),
                 Text(
@@ -213,7 +213,7 @@ class _PregnancySizeComparisonView extends StatelessWidget {
                 Text(
                   'To obrazowe porównanie, nie pomiar medyczny.',
                   style: LullabayTypography.labelSmall.copyWith(
-                    color: LullabayColors.charcoal.withOpacity(0.55),
+                    color: LullabayColors.mutedText,
                   ),
                 ),
               ],

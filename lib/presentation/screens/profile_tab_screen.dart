@@ -12,6 +12,7 @@ import 'package:lullabay/data/models/daily_suggestion_settings.dart';
 import 'package:lullabay/data/models/module_model.dart';
 import 'package:lullabay/data/models/user_profile.dart';
 import 'package:lullabay/presentation/widgets/page_header.dart';
+import 'package:lullabay/presentation/widgets/retry_error_state.dart';
 import 'package:lullabay/presentation/widgets/stage_summary_card.dart';
 
 /// Zakładka „Profil" — podsumowanie roli i etapu oraz ustawienia
@@ -116,7 +117,7 @@ class ProfileTabScreen extends ConsumerWidget {
                           Text(
                             'Zainteresowania',
                             style: LullabayTypography.labelSmall.copyWith(
-                              color: LullabayColors.charcoal.withOpacity(0.6),
+                              color: LullabayColors.mutedText,
                             ),
                           ),
                           const SizedBox(height: 8),
@@ -126,7 +127,7 @@ class ProfileTabScreen extends ConsumerWidget {
                                   ? 'Nie wybrano — możesz przeglądać cały katalog wiedzy.'
                                   : 'Nie wybrano — dobieramy materiały tylko na podstawie etapu.',
                               style: LullabayTypography.labelSmall.copyWith(
-                                color: LullabayColors.charcoal.withOpacity(0.6),
+                                color: LullabayColors.mutedText,
                                 fontStyle: FontStyle.italic,
                               ),
                             )
@@ -180,8 +181,10 @@ class ProfileTabScreen extends ConsumerWidget {
             ),
           ),
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => const Center(
-            child: Text('Nie udało się wczytać profilu.'),
+          error: (e, _) => RetryErrorState(
+            title: 'Nie udało się wczytać profilu',
+            message: 'Sprawdź pamięć urządzenia i spróbuj ponownie.',
+            onRetry: () => ref.invalidate(userProfileProvider),
           ),
         ),
       ),
@@ -238,7 +241,7 @@ class _InfoRow extends StatelessWidget {
           Text(
             label,
             style: LullabayTypography.labelSmall.copyWith(
-              color: LullabayColors.charcoal.withOpacity(0.6),
+              color: LullabayColors.mutedText,
             ),
           ),
           const SizedBox(width: 12),
@@ -263,8 +266,8 @@ class _SuggestionPreferencesSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final settings =
-        ref.watch(dailySuggestionSettingsProvider).asData?.value;
+    final settingsAsync = ref.watch(dailySuggestionSettingsProvider);
+    final settings = settingsAsync.asData?.value;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(18),
@@ -287,12 +290,29 @@ class _SuggestionPreferencesSection extends ConsumerWidget {
           Text(
             'Bez serii, kar i zaległych kart. Zmienisz te ustawienia w każdej chwili.',
             style: LullabayTypography.labelSmall.copyWith(
-              color: LullabayColors.charcoal.withOpacity(0.68),
+              color: LullabayColors.mutedText,
               height: 1.45,
             ),
           ),
           const SizedBox(height: 16),
-          if (settings == null)
+          if (settingsAsync.hasError)
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Nie udało się wczytać ustawień podpowiedzi.',
+                  style: LullabayTypography.labelSmall.copyWith(
+                    color: LullabayColors.mutedText,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                OutlinedButton(
+                  onPressed: () => ref.invalidate(dailySuggestionSettingsProvider),
+                  child: const Text('Spróbuj ponownie'),
+                ),
+              ],
+            )
+          else if (settings == null)
             const Center(child: CircularProgressIndicator())
           else ...[
             DropdownButtonFormField<DailySuggestionFrequency>(
@@ -321,7 +341,7 @@ class _SuggestionPreferencesSection extends ConsumerWidget {
             Text(
               settings.frequency.description,
               style: LullabayTypography.labelSmall.copyWith(
-                color: LullabayColors.charcoal.withOpacity(0.65),
+                color: LullabayColors.mutedText,
               ),
             ),
             const SizedBox(height: 10),
@@ -339,7 +359,7 @@ class _SuggestionPreferencesSection extends ConsumerWidget {
                     ? 'Przy tej opcji karty są wyłączone; przypomnienia kalendarza działają niezależnie.'
                     : 'Neutralna wiadomość o 10:00. Zgodę Androida pokażemy dopiero po włączeniu.',
                 style: LullabayTypography.labelSmall.copyWith(
-                  color: LullabayColors.charcoal.withOpacity(0.65),
+                  color: LullabayColors.mutedText,
                 ),
               ),
               activeColor: LullabayColors.leaf,
@@ -371,7 +391,7 @@ class _SuggestionPreferencesSection extends ConsumerWidget {
               Text(
                 'Dotknij tematu, aby go ponownie włączyć.',
                 style: LullabayTypography.labelSmall.copyWith(
-                  color: LullabayColors.charcoal.withOpacity(0.58),
+                  color: LullabayColors.mutedText,
                 ),
               ),
             ],

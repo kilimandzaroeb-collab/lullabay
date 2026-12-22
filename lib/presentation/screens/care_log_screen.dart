@@ -452,7 +452,7 @@ class _InfoCard extends StatelessWidget {
                 Text(
                   message,
                   style: LullabayTypography.labelSmall.copyWith(
-                    color: LullabayColors.charcoal.withOpacity(0.77),
+                    color: LullabayColors.mutedText,
                     height: 1.45,
                   ),
                 ),
@@ -500,7 +500,7 @@ class _LatestFeedingCard extends StatelessWidget {
                 Text(
                   '${_formatDateTime(entry.startedAt)} • ${_entrySummary(entry)}',
                   style: LullabayTypography.labelSmall.copyWith(
-                    color: LullabayColors.charcoal.withOpacity(0.72),
+                    color: LullabayColors.mutedText,
                     height: 1.4,
                   ),
                 ),
@@ -549,7 +549,7 @@ class _MeasurementTrendCard extends StatelessWidget {
           Text(
             'Podgląd własnych wpisów — bez norm, ocen i diagnoz.',
             style: LullabayTypography.labelSmall.copyWith(
-              color: LullabayColors.charcoal.withOpacity(0.66),
+              color: LullabayColors.mutedText,
             ),
           ),
           const SizedBox(height: 8),
@@ -570,7 +570,7 @@ class _MeasurementTrendCard extends StatelessWidget {
               child: Text(
                 '${_formatDateTime(entry.startedAt)} • ${_number(entry.amount!)} ${entry.unit ?? ''}'.trim(),
                 style: LullabayTypography.labelSmall.copyWith(
-                  color: LullabayColors.charcoal.withOpacity(0.75),
+                  color: LullabayColors.mutedText,
                 ),
               ),
             ),
@@ -682,7 +682,7 @@ class _EmptyCareLog extends StatelessWidget {
                 : 'Dodaj tylko te zapiski, które są dla Ciebie przydatne.',
             textAlign: TextAlign.center,
             style: LullabayTypography.labelSmall.copyWith(
-              color: LullabayColors.charcoal.withOpacity(0.68),
+              color: LullabayColors.mutedText,
             ),
           ),
           const SizedBox(height: 12),
@@ -766,7 +766,7 @@ class _CareEntryCard extends StatelessWidget {
               child: Text(
                 summary,
                 style: LullabayTypography.labelSmall.copyWith(
-                  color: LullabayColors.charcoal.withOpacity(0.78),
+                  color: LullabayColors.mutedText,
                   height: 1.4,
                 ),
               ),
@@ -779,7 +779,7 @@ class _CareEntryCard extends StatelessWidget {
               child: Text(
                 entry.note!,
                 style: LullabayTypography.labelSmall.copyWith(
-                  color: LullabayColors.charcoal.withOpacity(0.68),
+                  color: LullabayColors.mutedText,
                   height: 1.4,
                 ),
               ),
@@ -905,7 +905,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
                     ? 'Dodaj prywatną podpowiedź dla siebie — to nie gwarantuje, że sposób zadziała za każdym razem.'
                     : 'Wpis jest opcjonalny. Zapisz tylko to, co chcesz pamiętać.',
                 style: LullabayTypography.labelSmall.copyWith(
-                  color: LullabayColors.charcoal.withOpacity(0.67),
+                  color: LullabayColors.mutedText,
                   height: 1.4,
                 ),
               ),
@@ -950,7 +950,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
                 Text(
                   'Dziennik nie wylicza terminu przydatności ani nie zakłada warunków przechowywania. Ogólne wskazówki są w panelu powyżej; indywidualne okoliczności mogą wymagać innych zasad.',
                   style: LullabayTypography.labelSmall.copyWith(
-                    color: LullabayColors.charcoal.withOpacity(0.65),
+                    color: LullabayColors.mutedText,
                     height: 1.4,
                   ),
                 ),
@@ -960,7 +960,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
                 Text(
                   'Wpis nie rozpoznaje alergii ani nie zastępuje indywidualnych zaleceń specjalisty.',
                   style: LullabayTypography.labelSmall.copyWith(
-                    color: LullabayColors.charcoal.withOpacity(0.65),
+                    color: LullabayColors.mutedText,
                     height: 1.4,
                   ),
                 ),
@@ -1507,7 +1507,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
           Text(
             'Czas zapisu: ${_formatDuration(Duration(seconds: _endedAt!.difference(_startedAt).inSeconds))}',
             style: LullabayTypography.labelSmall.copyWith(
-              color: LullabayColors.charcoal.withOpacity(0.66),
+              color: LullabayColors.mutedText,
             ),
           ),
         ],
@@ -1544,7 +1544,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
         Text(
           'To prywatny zapis. Aplikacja nie interpretuje go jako diagnozy.',
           style: LullabayTypography.labelSmall.copyWith(
-            color: LullabayColors.charcoal.withOpacity(0.65),
+            color: LullabayColors.mutedText,
           ),
         ),
       ];
@@ -1555,7 +1555,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
         Text(
           'Terminy i przypomnienia możesz też prowadzić w Kalendarzu.',
           style: LullabayTypography.labelSmall.copyWith(
-            color: LullabayColors.charcoal.withOpacity(0.65),
+            color: LullabayColors.mutedText,
           ),
         ),
       ];
@@ -1614,7 +1614,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
         Text(
           'Osobista ściąga — nie jest gwarantowanym sposobem na uspokojenie każdego dziecka.',
           style: LullabayTypography.labelSmall.copyWith(
-            color: LullabayColors.charcoal.withOpacity(0.65),
+            color: LullabayColors.mutedText,
             height: 1.4,
           ),
         ),
@@ -1626,7 +1626,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
         Text(
           'Zapisuj własne notatki. Dziennik nie rozpoznaje alergii ani nie ocenia bezpieczeństwa na podstawie wpisu.',
           style: LullabayTypography.labelSmall.copyWith(
-            color: LullabayColors.charcoal.withOpacity(0.65),
+            color: LullabayColors.mutedText,
             height: 1.4,
           ),
         ),
@@ -1675,7 +1675,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
           Text(
             description,
             style: LullabayTypography.labelSmall.copyWith(
-              color: LullabayColors.charcoal.withOpacity(0.7),
+              color: LullabayColors.mutedText,
               height: 1.4,
             ),
           ),
@@ -2096,7 +2096,7 @@ class _SafetyGuidanceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textStyle = LullabayTypography.labelSmall.copyWith(
-      color: LullabayColors.charcoal.withOpacity(0.78),
+      color: LullabayColors.mutedText,
       height: 1.4,
     );
 

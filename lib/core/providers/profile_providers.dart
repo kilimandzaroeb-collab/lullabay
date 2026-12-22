@@ -17,21 +17,33 @@ class UserProfileNotifier extends AsyncNotifier<UserProfile?> {
   }
 
   /// Zapisuje profil na urządzeniu i aktualizuje stan.
+  /// Błąd jest zachowany w stanie Riverpod i równocześnie propagowany do UI,
+  /// aby ekran nie mógł potraktować nieudanego zapisu jak sukcesu.
   Future<void> save(UserProfile profile) async {
-    state = const AsyncValue.loading();
-    state = await AsyncValue.guard(() async {
+    final previousState = state;
+    try {
       await ref.read(userProfileRepositoryProvider).saveProfile(profile);
-      return profile;
-    });
+      state = AsyncData(profile);
+    } catch (error, stackTrace) {
+      state = previousState.asData != null
+          ? previousState
+          : AsyncError(error, stackTrace);
+      rethrow;
+    }
   }
 
   /// Usuwa profil z urządzenia (powrót do onboardingu).
   Future<void> clear() async {
-    state = const AsyncValue.loading();
-    state = await AsyncValue.guard(() async {
+    final previousState = state;
+    try {
       await ref.read(userProfileRepositoryProvider).clearProfile();
-      return null;
-    });
+      state = const AsyncData(null);
+    } catch (error, stackTrace) {
+      state = previousState.asData != null
+          ? previousState
+          : AsyncError(error, stackTrace);
+      rethrow;
+    }
   }
 }
 

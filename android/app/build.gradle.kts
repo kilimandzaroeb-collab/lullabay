@@ -1,39 +1,91 @@
+import com.android.build.api.dsl.ApplicationExtension
+import org.gradle.api.GradleException
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-android {
+// Read Flutter values before configuring the AGP typed DSL (AGP 9+).
+val flutterCompileSdkVersion = flutter.compileSdkVersion
+val flutterNdkVersion = flutter.ndkVersion
+val flutterMinSdkVersion = flutter.minSdkVersion
+val flutterTargetSdkVersion = flutter.targetSdkVersion
+val flutterVersionCode = flutter.versionCode
+val flutterVersionName = flutter.versionName
+
+// Product identity and signing are deliberately supplied outside the repository.
+// Never fall back to a debug key for a release artifact.
+val releaseApplicationId = providers.gradleProperty("lullabay.applicationId").orNull
+    ?: providers.environmentVariable("LULLABAY_APPLICATION_ID").orNull
+val releaseStoreFile = providers.environmentVariable("LULLABAY_RELEASE_STORE_FILE").orNull
+val releaseStorePassword = providers.environmentVariable("LULLABAY_RELEASE_STORE_PASSWORD").orNull
+val releaseKeyAlias = providers.environmentVariable("LULLABAY_RELEASE_KEY_ALIAS").orNull
+val releaseKeyPassword = providers.environmentVariable("LULLABAY_RELEASE_KEY_PASSWORD").orNull
+val hasReleaseSigning = listOf(
+    releaseStoreFile,
+    releaseStorePassword,
+    releaseKeyAlias,
+    releaseKeyPassword,
+).all { !it.isNullOrBlank() }
+val releaseTaskRequested = gradle.startParameter.taskNames.any {
+    it.contains("release", ignoreCase = true)
+}
+
+if (releaseTaskRequested) {
+    if (releaseApplicationId.isNullOrBlank() ||
+        releaseApplicationId.startsWith("com.example.")
+    ) {
+        throw GradleException(
+            "Set -Plullabay.applicationId or LULLABAY_APPLICATION_ID to the " +
+                "app's permanent, non-example package ID before building release.",
+        )
+    }
+    if (!hasReleaseSigning) {
+        throw GradleException(
+            "Set LULLABAY_RELEASE_STORE_FILE, LULLABAY_RELEASE_STORE_PASSWORD, " +
+                "LULLABAY_RELEASE_KEY_ALIAS and LULLABAY_RELEASE_KEY_PASSWORD " +
+                "to sign a release build.",
+        )
+    }
+}
+
+extensions.configure<ApplicationExtension> {
     namespace = "com.example.lullabay"
-    compileSdk = flutter.compileSdkVersion
-    ndkVersion = flutter.ndkVersion
+    compileSdk = flutterCompileSdkVersion
+    ndkVersion = flutterNdkVersion
 
     compileOptions {
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.lullabay"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = flutter.minSdkVersion
-        targetSdk = flutter.targetSdkVersion
-        // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
-        // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)
-        // You can force using the value of versionCode by specifying the `-P force-version-code-ignoring-abi=true`
-        // flag during build.
-        versionCode = flutter.versionCode
-        versionName = flutter.versionName
+        // Debug remains runnable without product credentials. Release tasks above
+        // explicitly reject this example identifier.
+        applicationId = releaseApplicationId ?: "com.example.lullabay"
+        minSdk = flutterMinSdkVersion
+        targetSdk = flutterTargetSdkVersion
+        versionCode = flutterVersionCode
+        versionName = flutterVersionName
+    }
+
+    if (hasReleaseSigning) {
+        signingConfigs.create("release") {
+            storeFile = file(releaseStoreFile!!)
+            storePassword = releaseStorePassword
+            keyAlias = releaseKeyAlias
+            keyPassword = releaseKeyPassword
+        }
     }
 
     buildTypes {
-        release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+        getByName("release") {
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 }
@@ -46,4 +98,8 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }

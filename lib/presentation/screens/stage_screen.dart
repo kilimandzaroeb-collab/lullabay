@@ -13,6 +13,7 @@ import 'package:lullabay/data/sources/module_json_loader.dart';
 import 'package:lullabay/domain/use_cases/pregnancy_calculator.dart';
 import 'package:lullabay/domain/use_cases/recommendation_service.dart';
 import 'package:lullabay/presentation/widgets/page_header.dart';
+import 'package:lullabay/presentation/widgets/retry_error_state.dart';
 import 'package:lullabay/presentation/widgets/stage_content_sections.dart';
 import 'package:lullabay/presentation/widgets/stage_summary_card.dart';
 
@@ -131,10 +132,10 @@ class StageScreen extends ConsumerWidget {
             );
           },
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (error, _) => const _MessageState(
-            icon: Icons.error_outline,
+          error: (error, _) => RetryErrorState(
             title: 'Nie udało się wczytać profilu',
-            message: 'Spróbuj ponownie za chwilę.',
+            message: 'Sprawdź pamięć urządzenia i spróbuj ponownie.',
+            onRetry: () => ref.invalidate(userProfileProvider),
           ),
         ),
       ),
@@ -169,16 +170,16 @@ class _StageTimelineViewState extends State<_StageTimelineView> {
   int get _currentAgeMonth {
     final birthDate = widget.profile.birthDate;
     if (birthDate == null) return 0;
-    return PregnancyCalculator.fromBirthDate(birthDate).months
-        .clamp(0, 11)
-        .toInt();
+    return PregnancyCalculator.fromBirthDate(birthDate).months;
   }
 
   @override
   void initState() {
     super.initState();
     _selectedWeek = _currentWeek;
-    _selectedAgeMonth = _currentAgeMonth;
+    // The selector follows the available library range (0–11 months). Keep the
+    // actual age separately so an older child is never marked as the last stage.
+    _selectedAgeMonth = _currentAgeMonth.clamp(0, 11).toInt();
   }
 
   @override
@@ -327,11 +328,18 @@ class _StageTimelineViewState extends State<_StageTimelineView> {
         ),
         const SizedBox(height: 16),
         _NoticeCard(
-          icon: Icons.favorite_border,
-          title: 'Orientacyjne zakresy',
-          message:
-              'Wybrany okres: $selectedLabel. Zakresy rozwoju są orientacyjne '
-              '— nie są testem ani terminem, który każde dziecko musi osiągnąć.',
+          icon: age != null && age.months >= 12
+              ? Icons.info_outline
+              : Icons.favorite_border,
+          title: age != null && age.months >= 12
+              ? 'Brak dopasowanych treści po 12. miesiącu'
+              : 'Orientacyjne zakresy',
+          message: age != null && age.months >= 12
+              ? 'Wiek dziecka to ${age.label}. Dostępne materiały kończą się na '
+                  'zakresie 6–12 miesięcy. Poniżej możesz przeglądać ten ostatni '
+                  'zakres i wcześniejsze, ale nie oznaczamy ich jako bieżącego etapu.'
+              : 'Wybrany okres: $selectedLabel. Zakresy rozwoju są orientacyjne '
+                  '— nie są testem ani terminem, który każde dziecko musi osiągnąć.',
         ),
         const SizedBox(height: 20),
         Text(
@@ -595,7 +603,7 @@ class _NoticeCard extends StatelessWidget {
                 Text(
                   message,
                   style: LullabayTypography.labelSmall.copyWith(
-                    color: LullabayColors.charcoal.withOpacity(0.75),
+                    color: LullabayColors.mutedText,
                     height: 1.45,
                   ),
                 ),
@@ -630,7 +638,7 @@ class _EducationalDisclaimer extends StatelessWidget {
             child: Text(
               text,
               style: LullabayTypography.labelSmall.copyWith(
-                color: LullabayColors.charcoal.withOpacity(0.65),
+                color: LullabayColors.mutedText,
                 height: 1.45,
               ),
             ),
@@ -671,7 +679,7 @@ class _GeneralKnowledgeOverview extends StatelessWidget {
             'Nie musisz podawać dat ani wybierać etapu. Przeglądaj tematy '
             'we własnym tempie; cały katalog pozostaje dostępny.',
             style: LullabayTypography.bodyMedium.copyWith(
-              color: LullabayColors.charcoal.withOpacity(0.75),
+              color: LullabayColors.mutedText,
               height: 1.5,
             ),
           ),
@@ -732,7 +740,7 @@ class _MissingStageDateOverview extends StatelessWidget {
             'Bez daty nie dopasowujemy widoku do tygodnia ciąży ani wieku dziecka. '
             'Możesz ją uzupełnić teraz albo po prostu przeglądać materiały.',
             style: LullabayTypography.bodyMedium.copyWith(
-              color: LullabayColors.charcoal.withOpacity(0.75),
+              color: LullabayColors.mutedText,
               height: 1.5,
             ),
           ),
@@ -806,7 +814,7 @@ class _PlanningOverview extends StatelessWidget {
             'Planowanie ma własne tempo. Wybieraj tematy, które są dla Ciebie '
             'przydatne — bez presji realizowania listy zadań.',
             style: LullabayTypography.bodyMedium.copyWith(
-              color: LullabayColors.charcoal.withOpacity(0.75),
+              color: LullabayColors.mutedText,
               height: 1.5,
             ),
           ),
@@ -831,7 +839,7 @@ class _PlanningOverview extends StatelessWidget {
             'Dedykowane materiały etapowe dla planowania nie są jeszcze '
             'zapisane w bibliotece. Cały katalog Wiedza pozostaje dostępny.',
             style: LullabayTypography.labelSmall.copyWith(
-              color: LullabayColors.charcoal.withOpacity(0.66),
+              color: LullabayColors.mutedText,
               height: 1.45,
             ),
           ),
@@ -917,7 +925,7 @@ class _MessageState extends StatelessWidget {
                 message,
                 textAlign: TextAlign.center,
                 style: LullabayTypography.bodyMedium.copyWith(
-                  color: LullabayColors.charcoal.withOpacity(0.7),
+                  color: LullabayColors.mutedText,
                   height: 1.5,
                 ),
               ),

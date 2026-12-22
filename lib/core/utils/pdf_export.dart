@@ -1,24 +1,100 @@
+import 'package:flutter/services.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
+import 'package:printing/printing.dart';
 
-Future<void> exportModuleToPdf({
-  required String title,
-  required String body,
-}) async {
-  final pdf = pw.Document();
-  pdf.addPage(
-    pw.Page(
+import '../../data/sources/module_json_loader.dart';
+
+/// Exports every stage of a locally stored learning module as a multi-page PDF.
+/// Sharing only starts after the user explicitly taps the export action.
+Future<void> exportModuleToPdf({required ModuleContent module}) async {
+  final regular = pw.Font.ttf(
+    await rootBundle.load('assets/fonts/Inter-Regular.ttf'),
+  );
+  final bold = pw.Font.ttf(
+    await rootBundle.load('assets/fonts/Inter-Bold.ttf'),
+  );
+  final document = pw.Document(
+    theme: pw.ThemeData.withFont(base: regular, bold: bold),
+  );
+
+  document.addPage(
+    pw.MultiPage(
       pageFormat: PdfPageFormat.a4,
-      build: (context) => pw.Column(
-        crossAxisAlignment: pw.CrossAxisAlignment.start,
-        children: [
-          pw.Text(title, style: pw.TextStyle(fontSize: 24, fontWeight: pw.FontWeight.bold)),
-          pw.SizedBox(height: 16),
-          pw.Text(body, style: pw.TextStyle(fontSize: 14, lineHeight: 1.5)),
+      margin: const pw.EdgeInsets.all(38),
+      build: (context) => [
+        pw.Text(
+          module.title,
+          style: pw.TextStyle(font: bold, fontSize: 24),
+        ),
+        if (module.description.trim().isNotEmpty) ...[
+          pw.SizedBox(height: 8),
+          pw.Text(
+            module.description,
+            style: pw.TextStyle(font: regular, fontSize: 10),
+          ),
         ],
-      ),
+        for (final stage in module.stages) ...[
+          pw.SizedBox(height: 20),
+          pw.Text(
+            stage.title,
+            style: pw.TextStyle(font: bold, fontSize: 16),
+          ),
+          if (stage.weekRange != null || stage.ageRange != null) ...[
+            pw.SizedBox(height: 4),
+            pw.Text(
+              'Zakres: ${stage.weekRange ?? stage.ageRange}',
+              style: pw.TextStyle(font: bold, fontSize: 9),
+            ),
+          ],
+          if (stage.content.trim().isNotEmpty) ...[
+            pw.SizedBox(height: 8),
+            pw.Text(stage.content, style: pw.TextStyle(font: regular, fontSize: 10)),
+          ],
+          if (stage.bodyChanges.isNotEmpty) ...[
+            pw.SizedBox(height: 8),
+            pw.Text('Zmiany w ciele i samopoczuciu',
+                style: pw.TextStyle(font: bold, fontSize: 11)),
+            for (final item in stage.bodyChanges)
+              pw.Text('– $item', style: pw.TextStyle(font: regular, fontSize: 10)),
+          ],
+          if (stage.curiosities.isNotEmpty) ...[
+            pw.SizedBox(height: 8),
+            pw.Text('Ciekawostki', style: pw.TextStyle(font: bold, fontSize: 11)),
+            for (final item in stage.curiosities)
+              pw.Text('– $item', style: pw.TextStyle(font: regular, fontSize: 10)),
+          ],
+          if (stage.tips.isNotEmpty) ...[
+            pw.SizedBox(height: 8),
+            pw.Text('Wskazówki', style: pw.TextStyle(font: bold, fontSize: 11)),
+            for (final item in stage.tips)
+              pw.Text('– $item', style: pw.TextStyle(font: regular, fontSize: 10)),
+          ],
+          if (stage.referenceBooks.isNotEmpty) ...[
+            pw.SizedBox(height: 6),
+            pw.Text(
+              'Źródła etapu: ${stage.referenceBooks.join('; ')}',
+              style: pw.TextStyle(font: regular, fontSize: 8),
+            ),
+          ],
+        ],
+        if (module.referenceBooks.isNotEmpty) ...[
+          pw.SizedBox(height: 20),
+          pw.Text('Źródła modułu', style: pw.TextStyle(font: bold, fontSize: 12)),
+          for (final reference in module.referenceBooks)
+            pw.Text('– $reference', style: pw.TextStyle(font: regular, fontSize: 9)),
+        ],
+        pw.SizedBox(height: 18),
+        pw.Text(
+          'Materiał edukacyjny Lullabay. Nie zastępuje indywidualnej konsultacji ze specjalistą.',
+          style: pw.TextStyle(font: regular, fontSize: 8),
+        ),
+      ],
     ),
   );
-  // W przyszłości: zapisywanie do pliku przez printing
-  // print(await pdf.save());
+
+  await Printing.sharePdf(
+    bytes: await document.save(),
+    filename: 'lullabay-${module.moduleId}.pdf',
+  );
 }

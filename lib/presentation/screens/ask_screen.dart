@@ -181,7 +181,7 @@ class _AskScreenState extends ConsumerState<AskScreen> {
                 Text(
                   '${results.length} ${_resultWord(results.length)}',
                   style: LullabayTypography.labelSmall.copyWith(
-                    color: LullabayColors.charcoal.withOpacity(0.65),
+                    color: LullabayColors.mutedText,
                   ),
                 ),
               ],
@@ -250,7 +250,7 @@ class _AskHint extends StatelessWidget {
               'Możesz wpisać całe pytanie albo krótkie hasło. Wyniki prowadzą '
               'do pełnych materiałów w katalogu Wiedza.',
               style: LullabayTypography.bodyMedium.copyWith(
-                color: LullabayColors.charcoal.withOpacity(0.76),
+                color: LullabayColors.mutedText,
                 height: 1.45,
               ),
             ),
@@ -292,7 +292,7 @@ class _NoAskResults extends StatelessWidget {
           Text(
             'Spróbuj krótszego hasła lub przejdź do pełnego katalogu.',
             style: LullabayTypography.labelSmall.copyWith(
-              color: LullabayColors.charcoal.withOpacity(0.68),
+              color: LullabayColors.mutedText,
               height: 1.4,
             ),
           ),
@@ -359,7 +359,7 @@ class _AskResultCard extends StatelessWidget {
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
                   style: LullabayTypography.bodyMedium.copyWith(
-                    color: LullabayColors.charcoal.withOpacity(0.78),
+                    color: LullabayColors.mutedText,
                     height: 1.45,
                   ),
                 ),
@@ -400,7 +400,7 @@ class _AskDisclaimer extends StatelessWidget {
       'zaleceń specjalisty.',
       style: LullabayTypography.labelSmall.copyWith(
         fontSize: 12,
-        color: LullabayColors.charcoal.withOpacity(0.62),
+        color: LullabayColors.mutedText,
         height: 1.4,
       ),
     );

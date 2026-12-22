@@ -59,6 +59,13 @@ void main() {
     expect(find.text('Długi materiał'), findsNothing);
     expect(find.text('Krótki materiał'), findsOneWidget);
 
+    final favoriteButton = find.byTooltip('Zapisz w ulubionych');
+    expect(favoriteButton, findsOneWidget);
+    await tester.ensureVisible(favoriteButton);
+    final favoriteTargetSize = tester.getSize(favoriteButton);
+    expect(favoriteTargetSize.width, greaterThanOrEqualTo(48));
+    expect(favoriteTargetSize.height, greaterThanOrEqualTo(48));
+
     await tester.ensureVisible(find.text('Wyczyść'));
     await tester.tap(find.text('Wyczyść'));
     await tester.pumpAndSettle();

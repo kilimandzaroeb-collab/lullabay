@@ -60,13 +60,13 @@ class _AskScreenState extends ConsumerState<AskScreen> {
     final modulesAsync = ref.watch(moduleContentsProvider);
 
     return Scaffold(
-      backgroundColor: LullabayColors.sand,
+      backgroundColor: context.lullabayColors.sand,
       appBar: AppBar(
         automaticallyImplyLeading: false,
         leading: const RouteBackButton(fallbackLocation: '/wiedza'),
         title: const Text('Zapytaj'),
-        backgroundColor: LullabayColors.sand,
-        foregroundColor: LullabayColors.clay,
+        backgroundColor: context.lullabayColors.sand,
+        foregroundColor: context.lullabayColors.clay,
         surfaceTintColor: Colors.transparent,
       ),
       body: SafeArea(
@@ -115,7 +115,7 @@ class _AskScreenState extends ConsumerState<AskScreen> {
             onSubmitted: (value) => _submitQuery(value),
             decoration: InputDecoration(
               hintText: 'Np. jak karmić piersią?',
-              prefixIcon: const Icon(Icons.search, color: LullabayColors.clay),
+              prefixIcon: Icon(Icons.search, color: context.lullabayColors.clay),
               suffixIcon: IconButton(
                 tooltip: 'Szukaj w katalogu',
                 onPressed: _draftQuery.trim().isEmpty
@@ -124,17 +124,17 @@ class _AskScreenState extends ConsumerState<AskScreen> {
                 icon: const Icon(Icons.arrow_forward),
               ),
               filled: true,
-              fillColor: LullabayColors.cream,
+              fillColor: context.lullabayColors.cream,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(16),
                 borderSide: BorderSide(
-                  color: LullabayColors.clay.withOpacity(0.3),
+                  color: context.lullabayColors.clay.withOpacity(0.3),
                 ),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(16),
                 borderSide: BorderSide(
-                  color: LullabayColors.clay.withOpacity(0.3),
+                  color: context.lullabayColors.clay.withOpacity(0.3),
                 ),
               ),
             ),
@@ -143,7 +143,7 @@ class _AskScreenState extends ConsumerState<AskScreen> {
           Text(
             'Popularne tematy',
             style: LullabayTypography.bodyMedium.copyWith(
-              color: LullabayColors.charcoal,
+              color: context.lullabayColors.charcoal,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -156,8 +156,8 @@ class _AskScreenState extends ConsumerState<AskScreen> {
                 ActionChip(
                   label: Text(question),
                   onPressed: () => _selectQuestion(question),
-                  backgroundColor: LullabayColors.cream,
-                  side: BorderSide(color: LullabayColors.sage.withOpacity(0.7)),
+                  backgroundColor: context.lullabayColors.cream,
+                  side: BorderSide(color: context.lullabayColors.sage.withOpacity(0.7)),
                 ),
             ],
           ),
@@ -177,14 +177,14 @@ class _AskScreenState extends ConsumerState<AskScreen> {
                     'Pasujące materiały',
                     style: LullabayTypography.displayLarge.copyWith(
                       fontSize: 20,
-                      color: LullabayColors.leaf,
+                      color: context.lullabayColors.leaf,
                     ),
                   ),
                 ),
                 Text(
                   '${results.length} ${_resultWord(results.length)}',
                   style: LullabayTypography.labelSmall.copyWith(
-                    color: LullabayColors.mutedText,
+                    color: context.lullabayColors.mutedText,
                   ),
                 ),
               ],
@@ -240,20 +240,20 @@ class _AskHint extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: LullabayColors.cream,
+        color: context.lullabayColors.cream,
         borderRadius: BorderRadius.circular(18),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.lightbulb_outline, color: LullabayColors.leaf),
+          Icon(Icons.lightbulb_outline, color: context.lullabayColors.leaf),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               'Możesz wpisać całe pytanie albo krótkie hasło. Wyniki prowadzą '
               'do pełnych materiałów w katalogu Wiedza.',
               style: LullabayTypography.bodyMedium.copyWith(
-                color: LullabayColors.mutedText,
+                color: context.lullabayColors.mutedText,
                 height: 1.45,
               ),
             ),
@@ -276,18 +276,18 @@ class _NoAskResults extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: LullabayColors.cream,
+        color: context.lullabayColors.cream,
         borderRadius: BorderRadius.circular(18),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.search_off, color: LullabayColors.clay, size: 30),
+          Icon(Icons.search_off, color: context.lullabayColors.clay, size: 30),
           const SizedBox(height: 10),
           Text(
             'Nie znaleźliśmy materiału dla „$query”.',
             style: LullabayTypography.bodyMedium.copyWith(
-              color: LullabayColors.charcoal,
+              color: context.lullabayColors.charcoal,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -295,7 +295,7 @@ class _NoAskResults extends StatelessWidget {
           Text(
             'Spróbuj krótszego hasła lub przejdź do pełnego katalogu.',
             style: LullabayTypography.labelSmall.copyWith(
-              color: LullabayColors.mutedText,
+              color: context.lullabayColors.mutedText,
               height: 1.4,
             ),
           ),
@@ -320,7 +320,7 @@ class _AskResultCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: LullabayColors.cream,
+      color: context.lullabayColors.cream,
       borderRadius: BorderRadius.circular(18),
       child: InkWell(
         onTap: onTap,
@@ -334,7 +334,7 @@ class _AskResultCard extends StatelessWidget {
                 result.moduleTitle.toUpperCase(),
                 style: LullabayTypography.labelSmall.copyWith(
                   fontSize: 11,
-                  color: LullabayColors.clay,
+                  color: context.lullabayColors.clay,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 0.8,
                 ),
@@ -344,14 +344,14 @@ class _AskResultCard extends StatelessWidget {
                 result.stageTitle,
                 style: LullabayTypography.displayLarge.copyWith(
                   fontSize: 20,
-                  color: LullabayColors.charcoal,
+                  color: context.lullabayColors.charcoal,
                 ),
               ),
               const SizedBox(height: 5),
               Text(
                 result.scope,
                 style: LullabayTypography.labelSmall.copyWith(
-                  color: LullabayColors.leaf,
+                  color: context.lullabayColors.leaf,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -362,7 +362,7 @@ class _AskResultCard extends StatelessWidget {
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
                   style: LullabayTypography.bodyMedium.copyWith(
-                    color: LullabayColors.mutedText,
+                    color: context.lullabayColors.mutedText,
                     height: 1.45,
                   ),
                 ),
@@ -373,15 +373,15 @@ class _AskResultCard extends StatelessWidget {
                   Text(
                     'Otwórz materiał',
                     style: LullabayTypography.labelSmall.copyWith(
-                      color: LullabayColors.clay,
+                      color: context.lullabayColors.clay,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                   const Spacer(),
-                  const Icon(
+                  Icon(
                     Icons.arrow_forward,
                     size: 17,
-                    color: LullabayColors.clay,
+                    color: context.lullabayColors.clay,
                   ),
                 ],
               ),
@@ -403,7 +403,7 @@ class _AskDisclaimer extends StatelessWidget {
       'zaleceń specjalisty.',
       style: LullabayTypography.labelSmall.copyWith(
         fontSize: 12,
-        color: LullabayColors.mutedText,
+        color: context.lullabayColors.mutedText,
         height: 1.4,
       ),
     );
@@ -423,7 +423,7 @@ class _AskLoadError extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.error_outline, color: LullabayColors.clay, size: 36),
+            Icon(Icons.error_outline, color: context.lullabayColors.clay, size: 36),
             const SizedBox(height: 12),
             const Text('Nie udało się wczytać materiałów.'),
             const SizedBox(height: 12),

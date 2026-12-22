@@ -45,17 +45,17 @@ class _CareLogScreenState extends ConsumerState<CareLogScreen> {
     final entries = entriesAsync.asData?.value ?? const <CareEntry>[];
 
     return Scaffold(
-      backgroundColor: LullabayColors.sand,
+      backgroundColor: context.lullabayColors.sand,
       appBar: AppBar(
         automaticallyImplyLeading: false,
         leading: const RouteBackButton(fallbackLocation: '/'),
-        backgroundColor: LullabayColors.sand,
-        foregroundColor: LullabayColors.clay,
+        backgroundColor: context.lullabayColors.sand,
+        foregroundColor: context.lullabayColors.clay,
         title: Text(
           'Dziennik opieki',
           style: LullabayTypography.displayLarge.copyWith(
             fontSize: 22,
-            color: LullabayColors.charcoal,
+            color: context.lullabayColors.charcoal,
           ),
         ),
         actions: [
@@ -88,7 +88,7 @@ class _CareLogScreenState extends ConsumerState<CareLogScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.error_outline, color: LullabayColors.clay),
+                Icon(Icons.error_outline, color: context.lullabayColors.clay),
                 const SizedBox(height: 8),
                 const Text('Nie udało się wczytać dziennika.'),
                 TextButton(
@@ -102,8 +102,8 @@ class _CareLogScreenState extends ConsumerState<CareLogScreen> {
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _chooseEntryType,
-        backgroundColor: LullabayColors.clay,
-        foregroundColor: LullabayColors.cream,
+        backgroundColor: context.lullabayColors.clay,
+        foregroundColor: context.lullabayColors.cream,
         icon: const Icon(Icons.add),
         label: const Text('Dodaj wpis'),
       ),
@@ -158,7 +158,7 @@ class _CareLogScreenState extends ConsumerState<CareLogScreen> {
         Text(
           'Rodzaj wpisu',
           style: LullabayTypography.bodyMedium.copyWith(
-            color: LullabayColors.charcoal,
+            color: context.lullabayColors.charcoal,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -171,16 +171,16 @@ class _CareLogScreenState extends ConsumerState<CareLogScreen> {
               label: const Text('Wszystkie'),
               selected: _filter == null,
               onSelected: (_) => setState(() => _filter = null),
-              selectedColor: LullabayColors.mint,
-              backgroundColor: LullabayColors.cream,
+              selectedColor: context.lullabayColors.mint,
+              backgroundColor: context.lullabayColors.cream,
             ),
             for (final type in CareEntryType.values)
               FilterChip(
                 label: Text(type.label),
                 selected: _filter == type,
                 onSelected: (_) => setState(() => _filter = type),
-                selectedColor: LullabayColors.mint,
-                backgroundColor: LullabayColors.cream,
+                selectedColor: context.lullabayColors.mint,
+                backgroundColor: context.lullabayColors.cream,
               ),
           ],
         ),
@@ -193,7 +193,7 @@ class _CareLogScreenState extends ConsumerState<CareLogScreen> {
           _filter == null ? 'Historia wpisów' : _filter!.label,
           style: LullabayTypography.displayLarge.copyWith(
             fontSize: 20,
-            color: LullabayColors.leaf,
+            color: context.lullabayColors.leaf,
           ),
         ),
         const SizedBox(height: 10),
@@ -248,7 +248,7 @@ class _CareLogScreenState extends ConsumerState<CareLogScreen> {
   Future<void> _chooseEntryType() async {
     final selectedType = await showModalBottomSheet<CareEntryType>(
       context: context,
-      backgroundColor: LullabayColors.cream,
+      backgroundColor: context.lullabayColors.cream,
       showDragHandle: true,
       builder: (sheetContext) => SafeArea(
         child: ListView(
@@ -261,13 +261,13 @@ class _CareLogScreenState extends ConsumerState<CareLogScreen> {
                 'Co chcesz zapisać?',
                 style: LullabayTypography.displayLarge.copyWith(
                   fontSize: 20,
-                  color: LullabayColors.charcoal,
+                  color: context.lullabayColors.charcoal,
                 ),
               ),
             ),
             for (final type in CareEntryType.values)
               ListTile(
-                leading: Icon(_iconForType(type), color: LullabayColors.clay),
+                leading: Icon(_iconForType(type), color: context.lullabayColors.clay),
                 title: Text(type.label),
                 onTap: () => Navigator.of(sheetContext).pop(type),
               ),
@@ -330,7 +330,10 @@ class _CareLogScreenState extends ConsumerState<CareLogScreen> {
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Usuń', style: TextStyle(color: Colors.red)),
+            child: Text(
+              'Usuń',
+              style: TextStyle(color: Theme.of(dialogContext).colorScheme.error),
+            ),
           ),
         ],
       ),
@@ -361,7 +364,10 @@ class _CareLogScreenState extends ConsumerState<CareLogScreen> {
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Usuń wszystko', style: TextStyle(color: Colors.red)),
+            child: Text(
+              'Usuń wszystko',
+              style: TextStyle(color: Theme.of(dialogContext).colorScheme.error),
+            ),
           ),
         ],
       ),
@@ -432,13 +438,13 @@ class _InfoCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
-        color: LullabayColors.sage.withOpacity(0.28),
+        color: context.lullabayColors.sage.withOpacity(0.28),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 20, color: LullabayColors.leaf),
+          Icon(icon, size: 20, color: context.lullabayColors.leaf),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -447,7 +453,7 @@ class _InfoCard extends StatelessWidget {
                 Text(
                   title,
                   style: LullabayTypography.bodyMedium.copyWith(
-                    color: LullabayColors.charcoal,
+                    color: context.lullabayColors.charcoal,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -455,7 +461,7 @@ class _InfoCard extends StatelessWidget {
                 Text(
                   message,
                   style: LullabayTypography.labelSmall.copyWith(
-                    color: LullabayColors.mutedText,
+                    color: context.lullabayColors.mutedText,
                     height: 1.45,
                   ),
                 ),
@@ -479,14 +485,14 @@ class _LatestFeedingCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: LullabayColors.cream,
+        color: context.lullabayColors.cream,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: LullabayColors.sage.withOpacity(0.6)),
+        border: Border.all(color: context.lullabayColors.sage.withOpacity(0.6)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.restaurant_outlined, color: LullabayColors.clay),
+          Icon(Icons.restaurant_outlined, color: context.lullabayColors.clay),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -495,7 +501,7 @@ class _LatestFeedingCard extends StatelessWidget {
                 Text(
                   'Ostatni zapis karmienia',
                   style: LullabayTypography.bodyMedium.copyWith(
-                    color: LullabayColors.charcoal,
+                    color: context.lullabayColors.charcoal,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -503,7 +509,7 @@ class _LatestFeedingCard extends StatelessWidget {
                 Text(
                   '${_formatDateTime(entry.startedAt)} • ${_entrySummary(entry)}',
                   style: LullabayTypography.labelSmall.copyWith(
-                    color: LullabayColors.mutedText,
+                    color: context.lullabayColors.mutedText,
                     height: 1.4,
                   ),
                 ),
@@ -534,9 +540,9 @@ class _MeasurementTrendCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: LullabayColors.cream,
+        color: context.lullabayColors.cream,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: LullabayColors.sage.withOpacity(0.5)),
+        border: Border.all(color: context.lullabayColors.sage.withOpacity(0.5)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -544,7 +550,7 @@ class _MeasurementTrendCard extends StatelessWidget {
           Text(
             'Twoje pomiary: $measurementName',
             style: LullabayTypography.bodyMedium.copyWith(
-              color: LullabayColors.charcoal,
+              color: context.lullabayColors.charcoal,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -552,7 +558,7 @@ class _MeasurementTrendCard extends StatelessWidget {
           Text(
             'Podgląd własnych wpisów — bez norm, ocen i diagnoz.',
             style: LullabayTypography.labelSmall.copyWith(
-              color: LullabayColors.mutedText,
+              color: context.lullabayColors.mutedText,
             ),
           ),
           const SizedBox(height: 8),
@@ -562,7 +568,12 @@ class _MeasurementTrendCard extends StatelessWidget {
               height: 112,
               width: double.infinity,
               child: CustomPaint(
-                painter: _MeasurementTrendPainter(entries: entries),
+                painter: _MeasurementTrendPainter(
+                  entries: entries,
+                  guideColor: context.lullabayColors.sage.withOpacity(0.7),
+                  lineColor: context.lullabayColors.clay,
+                  pointColor: context.lullabayColors.leaf,
+                ),
               ),
             ),
           ),
@@ -573,7 +584,7 @@ class _MeasurementTrendCard extends StatelessWidget {
               child: Text(
                 '${_formatDateTime(entry.startedAt)} • ${_number(entry.amount!)} ${entry.unit ?? ''}'.trim(),
                 style: LullabayTypography.labelSmall.copyWith(
-                  color: LullabayColors.mutedText,
+                  color: context.lullabayColors.mutedText,
                 ),
               ),
             ),
@@ -585,8 +596,16 @@ class _MeasurementTrendCard extends StatelessWidget {
 
 class _MeasurementTrendPainter extends CustomPainter {
   final List<CareEntry> entries;
+  final Color guideColor;
+  final Color lineColor;
+  final Color pointColor;
 
-  const _MeasurementTrendPainter({required this.entries});
+  const _MeasurementTrendPainter({
+    required this.entries,
+    required this.guideColor,
+    required this.lineColor,
+    required this.pointColor,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -606,16 +625,16 @@ class _MeasurementTrendPainter extends CustomPainter {
         : rawRange;
 
     final guidePaint = Paint()
-      ..color = LullabayColors.sage.withOpacity(0.7)
+      ..color = guideColor
       ..strokeWidth = 1;
     final linePaint = Paint()
-      ..color = LullabayColors.clay
+      ..color = lineColor
       ..strokeWidth = 2.5
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
     final pointPaint = Paint()
-      ..color = LullabayColors.leaf
+      ..color = pointColor
       ..style = PaintingStyle.fill;
 
     final baseline = top + chartHeight;
@@ -649,7 +668,11 @@ class _MeasurementTrendPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _MeasurementTrendPainter oldDelegate) =>
-      oldDelegate.entries != entries || oldDelegate.entries.length != entries.length;
+      oldDelegate.entries != entries ||
+      oldDelegate.entries.length != entries.length ||
+      oldDelegate.guideColor != guideColor ||
+      oldDelegate.lineColor != lineColor ||
+      oldDelegate.pointColor != pointColor;
 }
 
 class _EmptyCareLog extends StatelessWidget {
@@ -664,17 +687,17 @@ class _EmptyCareLog extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
-        color: LullabayColors.cream,
+        color: context.lullabayColors.cream,
         borderRadius: BorderRadius.circular(18),
       ),
       child: Column(
         children: [
-          const Icon(Icons.edit_note_outlined, size: 38, color: LullabayColors.clay),
+          Icon(Icons.edit_note_outlined, size: 38, color: context.lullabayColors.clay),
           const SizedBox(height: 10),
           Text(
             isFiltered ? 'Brak wpisów tego rodzaju' : 'Nie ma jeszcze wpisów',
             style: LullabayTypography.bodyMedium.copyWith(
-              color: LullabayColors.charcoal,
+              color: context.lullabayColors.charcoal,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -685,7 +708,7 @@ class _EmptyCareLog extends StatelessWidget {
                 : 'Dodaj tylko te zapiski, które są dla Ciebie przydatne.',
             textAlign: TextAlign.center,
             style: LullabayTypography.labelSmall.copyWith(
-              color: LullabayColors.mutedText,
+              color: context.lullabayColors.mutedText,
             ),
           ),
           const SizedBox(height: 12),
@@ -718,16 +741,16 @@ class _CareEntryCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(15, 12, 8, 14),
       decoration: BoxDecoration(
-        color: LullabayColors.cream,
+        color: context.lullabayColors.cream,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: LullabayColors.sage.withOpacity(0.36)),
+        border: Border.all(color: context.lullabayColors.sage.withOpacity(0.36)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(_iconForType(entry.type), color: LullabayColors.clay, size: 21),
+              Icon(_iconForType(entry.type), color: context.lullabayColors.clay, size: 21),
               const SizedBox(width: 9),
               Expanded(
                 child: Column(
@@ -736,14 +759,14 @@ class _CareEntryCard extends StatelessWidget {
                     Text(
                       entry.type.label,
                       style: LullabayTypography.bodyMedium.copyWith(
-                        color: LullabayColors.charcoal,
+                        color: context.lullabayColors.charcoal,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                     Text(
                       _formatDateTime(entry.startedAt),
                       style: LullabayTypography.labelSmall.copyWith(
-                        color: LullabayColors.leaf,
+                        color: context.lullabayColors.leaf,
                       ),
                     ),
                   ],
@@ -769,7 +792,7 @@ class _CareEntryCard extends StatelessWidget {
               child: Text(
                 summary,
                 style: LullabayTypography.labelSmall.copyWith(
-                  color: LullabayColors.mutedText,
+                  color: context.lullabayColors.mutedText,
                   height: 1.4,
                 ),
               ),
@@ -782,7 +805,7 @@ class _CareEntryCard extends StatelessWidget {
               child: Text(
                 entry.note!,
                 style: LullabayTypography.labelSmall.copyWith(
-                  color: LullabayColors.mutedText,
+                  color: context.lullabayColors.mutedText,
                   height: 1.4,
                 ),
               ),
@@ -908,7 +931,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
                     ? 'Dodaj prywatną podpowiedź dla siebie — to nie gwarantuje, że sposób zadziała za każdym razem.'
                     : 'Wpis jest opcjonalny. Zapisz tylko to, co chcesz pamiętać.',
                 style: LullabayTypography.labelSmall.copyWith(
-                  color: LullabayColors.mutedText,
+                  color: context.lullabayColors.mutedText,
                   height: 1.4,
                 ),
               ),
@@ -924,7 +947,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
                   decoration: InputDecoration(
                     labelText: _sourceLabel,
                     filled: true,
-                    fillColor: LullabayColors.sand,
+                    fillColor: context.lullabayColors.sand,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -942,7 +965,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
                   labelText: _noteLabel,
                   alignLabelWithHint: true,
                   filled: true,
-                  fillColor: LullabayColors.sand,
+                  fillColor: context.lullabayColors.sand,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -953,7 +976,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
                 Text(
                   'Dziennik nie wylicza terminu przydatności ani nie zakłada warunków przechowywania. Ogólne wskazówki są w panelu powyżej; indywidualne okoliczności mogą wymagać innych zasad.',
                   style: LullabayTypography.labelSmall.copyWith(
-                    color: LullabayColors.mutedText,
+                    color: context.lullabayColors.mutedText,
                     height: 1.4,
                   ),
                 ),
@@ -963,7 +986,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
                 Text(
                   'Wpis nie rozpoznaje alergii ani nie zastępuje indywidualnych zaleceń specjalisty.',
                   style: LullabayTypography.labelSmall.copyWith(
-                    color: LullabayColors.mutedText,
+                    color: context.lullabayColors.mutedText,
                     height: 1.4,
                   ),
                 ),
@@ -972,7 +995,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
                 const SizedBox(height: 8),
                 Text(
                   _validationMessage!,
-                  style: const TextStyle(color: Colors.red),
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
               ],
             ],
@@ -987,8 +1010,8 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
         ElevatedButton(
           onPressed: _save,
           style: ElevatedButton.styleFrom(
-            backgroundColor: LullabayColors.clay,
-            foregroundColor: LullabayColors.cream,
+            backgroundColor: context.lullabayColors.clay,
+            foregroundColor: context.lullabayColors.cream,
           ),
           child: const Text('Zapisz'),
         ),
@@ -1006,10 +1029,10 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
         : 0.0;
 
     return Scaffold(
-      backgroundColor: LullabayColors.sand,
+      backgroundColor: context.lullabayColors.sand,
       appBar: AppBar(
-        backgroundColor: LullabayColors.sand,
-        foregroundColor: LullabayColors.charcoal,
+        backgroundColor: context.lullabayColors.sand,
+        foregroundColor: context.lullabayColors.charcoal,
         leading: IconButton(
           tooltip: 'Wstecz',
           onPressed: () => Navigator.of(context).pop(),
@@ -1023,7 +1046,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
           style: LullabayTypography.bodyMedium.copyWith(
             fontSize: 16,
             fontWeight: FontWeight.w600,
-            color: LullabayColors.charcoal,
+            color: context.lullabayColors.charcoal,
           ),
         ),
         actions: [
@@ -1032,7 +1055,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
               margin: const EdgeInsets.symmetric(vertical: 11),
               padding: const EdgeInsets.symmetric(horizontal: 9),
               decoration: BoxDecoration(
-                color: LullabayColors.mint,
+                color: context.lullabayColors.mint,
                 borderRadius: BorderRadius.circular(18),
               ),
               child: Row(
@@ -1046,10 +1069,10 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
                       fit: BoxFit.cover,
                       cacheWidth: 66,
                       excludeFromSemantics: true,
-                      errorBuilder: (context, error, stackTrace) => const Icon(
+                      errorBuilder: (context, error, stackTrace) => Icon(
                         Icons.child_care,
                         size: 15,
-                        color: LullabayColors.primaryDark,
+                        color: context.lullabayColors.primaryDark,
                       ),
                     ),
                   ),
@@ -1058,7 +1081,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
                     widget.contextLabel!,
                     style: LullabayTypography.labelSmall.copyWith(
                       fontSize: 10,
-                      color: LullabayColors.primaryDark,
+                      color: context.lullabayColors.primaryDark,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -1097,7 +1120,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
                 'Wybierz stronę:',
                 style: LullabayTypography.bodyMedium.copyWith(
                   fontSize: 13,
-                  color: LullabayColors.charcoal,
+                  color: context.lullabayColors.charcoal,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -1128,9 +1151,9 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
                         child: CircularProgressIndicator(
                           value: progress,
                           strokeWidth: 9,
-                          backgroundColor: LullabayColors.sage.withOpacity(0.5),
-                          valueColor: const AlwaysStoppedAnimation(
-                            LullabayColors.primary,
+                          backgroundColor: context.lullabayColors.sage.withOpacity(0.5),
+                          valueColor: AlwaysStoppedAnimation(
+                            context.lullabayColors.primary,
                           ),
                         ),
                       ),
@@ -1142,7 +1165,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
                           style: LullabayTypography.displayLarge.copyWith(
                             fontSize: 28,
                             fontWeight: FontWeight.w700,
-                            color: LullabayColors.charcoal,
+                            color: context.lullabayColors.charcoal,
                           ),
                         ),
                       ),
@@ -1172,10 +1195,10 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
                                 : 'Start',
                       ),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: LullabayColors.primaryDark,
-                        side: const BorderSide(color: LullabayColors.border),
-                        backgroundColor: LullabayColors.cream,
-                        minimumSize: const Size.fromHeight(42),
+                        foregroundColor: context.lullabayColors.primaryDark,
+                        side: BorderSide(color: context.lullabayColors.border),
+                        backgroundColor: context.lullabayColors.cream,
+                        minimumSize: const Size.fromHeight(48),
                       ),
                     ),
                   ),
@@ -1186,10 +1209,10 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
                       icon: const Icon(Icons.swap_horiz_rounded, size: 18),
                       label: const Text('Zmień stronę'),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: LullabayColors.primaryDark,
-                        side: const BorderSide(color: LullabayColors.border),
-                        backgroundColor: LullabayColors.cream,
-                        minimumSize: const Size.fromHeight(42),
+                        foregroundColor: context.lullabayColors.primaryDark,
+                        side: BorderSide(color: context.lullabayColors.border),
+                        backgroundColor: context.lullabayColors.cream,
+                        minimumSize: const Size.fromHeight(48),
                       ),
                     ),
                   ),
@@ -1208,8 +1231,8 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
                         : 'Wpisz czas ręcznie',
                   ),
                   style: TextButton.styleFrom(
-                    foregroundColor: LullabayColors.primaryDark,
-                    minimumSize: const Size.fromHeight(38),
+                    foregroundColor: context.lullabayColors.primaryDark,
+                    minimumSize: const Size.fromHeight(48),
                   ),
                 ),
               ),
@@ -1242,7 +1265,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
               const SizedBox(height: 6),
               Text(
                 _validationMessage!,
-                style: const TextStyle(color: Color(0xFFB3261E)),
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
             ],
           ],
@@ -1251,10 +1274,10 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
       bottomNavigationBar: SafeArea(
         top: false,
         child: Container(
-          decoration: const BoxDecoration(
-            color: LullabayColors.cream,
+          decoration: BoxDecoration(
+            color: context.lullabayColors.cream,
             border: Border(
-              top: BorderSide(color: LullabayColors.border, width: 0.7),
+              top: BorderSide(color: context.lullabayColors.border, width: 0.7),
             ),
           ),
           padding: const EdgeInsets.fromLTRB(18, 9, 18, 3),
@@ -1270,9 +1293,9 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
                       ? _finishTimer
                       : _save,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: LullabayColors.primary,
-                    foregroundColor: LullabayColors.cream,
-                    minimumSize: const Size.fromHeight(46),
+                    backgroundColor: context.lullabayColors.primary,
+                    foregroundColor: context.lullabayColors.cream,
+                    minimumSize: const Size.fromHeight(48),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(9),
                     ),
@@ -1288,8 +1311,8 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
                 TextButton(
                   onPressed: _saveWithoutTimer,
                   style: TextButton.styleFrom(
-                    foregroundColor: LullabayColors.primaryDark,
-                    minimumSize: const Size.fromHeight(38),
+                    foregroundColor: context.lullabayColors.primaryDark,
+                    minimumSize: const Size.fromHeight(48),
                   ),
                   child: const Text('Zapisz bez mierzenia czasu'),
                 ),
@@ -1357,7 +1380,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
         Text(
           'Sposób karmienia (możesz zaznaczyć więcej niż jeden)',
           style: LullabayTypography.labelSmall.copyWith(
-            color: LullabayColors.charcoal,
+            color: context.lullabayColors.charcoal,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -1377,7 +1400,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
           Text(
             'Strona (opcjonalnie; możesz zmieniać podczas karmienia)',
             style: LullabayTypography.labelSmall.copyWith(
-              color: LullabayColors.charcoal,
+              color: context.lullabayColors.charcoal,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -1422,7 +1445,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
         Text(
           'Strona (opcjonalnie)',
           style: LullabayTypography.labelSmall.copyWith(
-            color: LullabayColors.charcoal,
+            color: context.lullabayColors.charcoal,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -1452,7 +1475,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
             labelText: 'Miejsce lub warunki (opcjonalnie)',
             hintText: 'Wpisz własne określenie',
             filled: true,
-            fillColor: LullabayColors.sand,
+            fillColor: context.lullabayColors.sand,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
             ),
@@ -1476,7 +1499,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
         Text(
           'Rodzaj snu (opcjonalnie)',
           style: LullabayTypography.labelSmall.copyWith(
-            color: LullabayColors.charcoal,
+            color: context.lullabayColors.charcoal,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -1510,7 +1533,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
           Text(
             'Czas zapisu: ${_formatDuration(Duration(seconds: _endedAt!.difference(_startedAt).inSeconds))}',
             style: LullabayTypography.labelSmall.copyWith(
-              color: LullabayColors.mutedText,
+              color: context.lullabayColors.mutedText,
             ),
           ),
         ],
@@ -1520,7 +1543,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
         Text(
           'Rodzaj (opcjonalnie)',
           style: LullabayTypography.labelSmall.copyWith(
-            color: LullabayColors.charcoal,
+            color: context.lullabayColors.charcoal,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -1547,7 +1570,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
         Text(
           'To prywatny zapis. Aplikacja nie interpretuje go jako diagnozy.',
           style: LullabayTypography.labelSmall.copyWith(
-            color: LullabayColors.mutedText,
+            color: context.lullabayColors.mutedText,
           ),
         ),
       ];
@@ -1558,7 +1581,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
         Text(
           'Terminy i przypomnienia możesz też prowadzić w Kalendarzu.',
           style: LullabayTypography.labelSmall.copyWith(
-            color: LullabayColors.mutedText,
+            color: context.lullabayColors.mutedText,
           ),
         ),
       ];
@@ -1567,7 +1590,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
         Text(
           'Co mierzysz?',
           style: LullabayTypography.labelSmall.copyWith(
-            color: LullabayColors.charcoal,
+            color: context.lullabayColors.charcoal,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -1600,7 +1623,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
                 decoration: InputDecoration(
                   labelText: 'Jednostka',
                   filled: true,
-                  fillColor: LullabayColors.sand,
+                  fillColor: context.lullabayColors.sand,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -1617,7 +1640,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
         Text(
           'Osobista ściąga — nie jest gwarantowanym sposobem na uspokojenie każdego dziecka.',
           style: LullabayTypography.labelSmall.copyWith(
-            color: LullabayColors.mutedText,
+            color: context.lullabayColors.mutedText,
             height: 1.4,
           ),
         ),
@@ -1629,7 +1652,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
         Text(
           'Zapisuj własne notatki. Dziennik nie rozpoznaje alergii ani nie ocenia bezpieczeństwa na podstawie wpisu.',
           style: LullabayTypography.labelSmall.copyWith(
-            color: LullabayColors.mutedText,
+            color: context.lullabayColors.mutedText,
             height: 1.4,
           ),
         ),
@@ -1668,9 +1691,9 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: LullabayColors.sand,
+        color: context.lullabayColors.sand,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: LullabayColors.sage.withOpacity(0.7)),
+        border: Border.all(color: context.lullabayColors.sage.withOpacity(0.7)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1678,7 +1701,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
           Text(
             description,
             style: LullabayTypography.labelSmall.copyWith(
-              color: LullabayColors.mutedText,
+              color: context.lullabayColors.mutedText,
               height: 1.4,
             ),
           ),
@@ -1688,12 +1711,12 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
               width: 184,
               height: 184,
               decoration: BoxDecoration(
-                color: LullabayColors.cream,
+                color: context.lullabayColors.cream,
                 shape: BoxShape.circle,
                 border: Border.all(
                   color: _timerRunning
-                      ? LullabayColors.leaf
-                      : LullabayColors.sage,
+                      ? context.lullabayColors.leaf
+                      : context.lullabayColors.sage,
                   width: 8,
                 ),
               ),
@@ -1705,7 +1728,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
                   _formatDuration(elapsed),
                   style: LullabayTypography.displayLarge.copyWith(
                     fontSize: 30,
-                    color: LullabayColors.charcoal,
+                    color: context.lullabayColors.charcoal,
                   ),
                 ),
               ),
@@ -1741,8 +1764,8 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
                   icon: const Icon(Icons.stop),
                   label: const Text('Zakończ i podsumuj'),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: LullabayColors.clay,
-                    foregroundColor: LullabayColors.cream,
+                    backgroundColor: context.lullabayColors.clay,
+                    foregroundColor: context.lullabayColors.cream,
                   ),
                 ),
             ],
@@ -1762,7 +1785,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
         labelText: 'Czas karmienia (min, opcjonalnie)',
         helperText: 'Możesz wpisać lub poprawić czas ręcznie.',
         filled: true,
-        fillColor: LullabayColors.sand,
+        fillColor: context.lullabayColors.sand,
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
       ),
     );
@@ -1776,7 +1799,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
         labelText: label,
         suffixText: unit,
         filled: true,
-        fillColor: LullabayColors.sand,
+        fillColor: context.lullabayColors.sand,
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
       ),
     );
@@ -1790,7 +1813,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
       decoration: InputDecoration(
         labelText: label,
         filled: true,
-        fillColor: LullabayColors.sand,
+        fillColor: context.lullabayColors.sand,
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
       ),
     );
@@ -1819,8 +1842,8 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
             _endedAt = null;
           }
         }),
-        selectedColor: LullabayColors.mint,
-        backgroundColor: LullabayColors.cream,
+        selectedColor: context.lullabayColors.mint,
+        backgroundColor: context.lullabayColors.cream,
       );
 
   Widget _sideChip(String value, String label) => ChoiceChip(
@@ -1837,16 +1860,16 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
               ..add(value);
           }
         }),
-        selectedColor: LullabayColors.mint,
-        backgroundColor: LullabayColors.cream,
+        selectedColor: context.lullabayColors.mint,
+        backgroundColor: context.lullabayColors.cream,
       );
 
   Widget _categoryChip(String value, String label) => ChoiceChip(
         label: Text(label),
         selected: _category == value,
         onSelected: (_) => setState(() => _category = value),
-        selectedColor: LullabayColors.mint,
-        backgroundColor: LullabayColors.cream,
+        selectedColor: context.lullabayColors.mint,
+        backgroundColor: context.lullabayColors.cream,
       );
 
   Widget _measurementChip(String value, String label) => ChoiceChip(
@@ -1856,8 +1879,8 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
           _category = value;
           _unitController.text = _defaultUnit(widget.type, value);
         }),
-        selectedColor: LullabayColors.mint,
-        backgroundColor: LullabayColors.cream,
+        selectedColor: context.lullabayColors.mint,
+        backgroundColor: context.lullabayColors.cream,
       );
 
   Future<void> _pickStartDateTime() async {
@@ -2099,28 +2122,28 @@ class _SafetyGuidanceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textStyle = LullabayTypography.labelSmall.copyWith(
-      color: LullabayColors.mutedText,
+      color: context.lullabayColors.mutedText,
       height: 1.4,
     );
 
     return Container(
       margin: const EdgeInsets.only(top: 12),
       decoration: BoxDecoration(
-        color: LullabayColors.cream,
+        color: context.lullabayColors.cream,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: LullabayColors.sage.withOpacity(0.65)),
+        border: Border.all(color: context.lullabayColors.sage.withOpacity(0.65)),
       ),
       child: Theme(
         data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
         child: ExpansionTile(
-          leading: const Icon(
+          leading: Icon(
             Icons.health_and_safety_outlined,
-            color: LullabayColors.leaf,
+            color: context.lullabayColors.leaf,
           ),
           title: Text(
             title,
             style: LullabayTypography.bodyMedium.copyWith(
-              color: LullabayColors.charcoal,
+              color: context.lullabayColors.charcoal,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -2140,7 +2163,7 @@ class _SafetyGuidanceCard extends StatelessWidget {
                       child: Icon(
                         Icons.circle,
                         size: 5,
-                        color: LullabayColors.leaf.withOpacity(0.85),
+                        color: context.lullabayColors.leaf.withOpacity(0.85),
                       ),
                     ),
                     const SizedBox(width: 9),

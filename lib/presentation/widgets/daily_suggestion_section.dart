@@ -136,19 +136,19 @@ class _DailySuggestionLoadError extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: LullabayColors.cream,
+        color: context.lullabayColors.cream,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: LullabayColors.border),
+        border: Border.all(color: context.lullabayColors.border),
       ),
       child: Row(
         children: [
-          const Icon(Icons.info_outline, color: LullabayColors.primaryDark),
+          Icon(Icons.info_outline, color: context.lullabayColors.primaryDark),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               message,
               style: LullabayTypography.labelSmall.copyWith(
-                color: LullabayColors.mutedText,
+                color: context.lullabayColors.mutedText,
               ),
             ),
           ),
@@ -182,12 +182,12 @@ class _DailySuggestionCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: LullabayColors.cream,
+        color: context.lullabayColors.cream,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: LullabayColors.sage.withOpacity(0.68)),
+        border: Border.all(color: context.lullabayColors.sage.withOpacity(0.68)),
         boxShadow: [
           BoxShadow(
-            color: LullabayColors.clay.withOpacity(0.045),
+            color: context.lullabayColors.clay.withOpacity(0.045),
             blurRadius: 10,
             offset: const Offset(0, 3),
           ),
@@ -202,13 +202,13 @@ class _DailySuggestionCard extends StatelessWidget {
                 width: 32,
                 height: 32,
                 decoration: BoxDecoration(
-                  color: LullabayColors.peach.withOpacity(0.45),
+                  color: context.lullabayColors.peach.withOpacity(0.45),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.wb_sunny_outlined,
                   size: 18,
-                  color: LullabayColors.clay,
+                  color: context.lullabayColors.clay,
                 ),
               ),
               const SizedBox(width: 8),
@@ -219,7 +219,7 @@ class _DailySuggestionCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: LullabayTypography.bodyMedium.copyWith(
                     fontSize: 15,
-                    color: LullabayColors.charcoal,
+                    color: context.lullabayColors.charcoal,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -227,14 +227,14 @@ class _DailySuggestionCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
                 decoration: BoxDecoration(
-                  color: LullabayColors.peach.withOpacity(0.4),
+                  color: context.lullabayColors.peach.withOpacity(0.4),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
                   'około 2 min',
                   style: LullabayTypography.labelSmall.copyWith(
                     fontSize: 10,
-                    color: LullabayColors.clay,
+                    color: context.lullabayColors.clay,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -270,7 +270,7 @@ class _DailySuggestionCard extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: LullabayTypography.bodyMedium.copyWith(
               fontSize: 14,
-              color: LullabayColors.charcoal,
+              color: context.lullabayColors.charcoal,
               fontWeight: FontWeight.w600,
               height: 1.4,
             ),
@@ -284,7 +284,7 @@ class _DailySuggestionCard extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: LullabayTypography.labelSmall.copyWith(
               fontSize: 10,
-              color: LullabayColors.leaf,
+              color: context.lullabayColors.leaf,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -299,8 +299,8 @@ class _DailySuggestionCard extends StatelessWidget {
                 icon: const Icon(Icons.menu_book_outlined, size: 17),
                 label: const Text('Zobacz'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: LullabayColors.clay,
-                  foregroundColor: LullabayColors.cream,
+                  backgroundColor: context.lullabayColors.clay,
+                  foregroundColor: context.lullabayColors.cream,
                   minimumSize: const Size(104, 48),
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   shape: RoundedRectangleBorder(
@@ -311,7 +311,7 @@ class _DailySuggestionCard extends StatelessWidget {
               TextButton(
                 onPressed: onSkip,
                 style: TextButton.styleFrom(
-                  foregroundColor: LullabayColors.leaf,
+                  foregroundColor: context.lullabayColors.leaf,
                   minimumSize: const Size(84, 48),
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                 ),
@@ -326,7 +326,7 @@ class _DailySuggestionCard extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: LullabayTypography.labelSmall.copyWith(
               fontSize: 10,
-              color: LullabayColors.mutedText,
+              color: context.lullabayColors.mutedText,
             ),
           ),
         ],
@@ -346,13 +346,13 @@ class _NoDailySuggestion extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: LullabayColors.cream,
+        color: context.lullabayColors.cream,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: LullabayColors.sage.withOpacity(0.55)),
+        border: Border.all(color: context.lullabayColors.sage.withOpacity(0.55)),
       ),
       child: Row(
         children: [
-          const Icon(Icons.wb_sunny_outlined, color: LullabayColors.clay),
+          Icon(Icons.wb_sunny_outlined, color: context.lullabayColors.clay),
           const SizedBox(width: 9),
           Expanded(
             child: Column(
@@ -370,7 +370,7 @@ class _NoDailySuggestion extends StatelessWidget {
                   'Brak dopasowanej podpowiedzi. Zainteresowania i wyciszone tematy zmienisz w profilu.',
                   style: LullabayTypography.labelSmall.copyWith(
                     fontSize: 11,
-                    color: LullabayColors.mutedText,
+                    color: context.lullabayColors.mutedText,
                   ),
                 ),
               ],
@@ -379,7 +379,7 @@ class _NoDailySuggestion extends StatelessWidget {
           IconButton(
             tooltip: 'Ustawienia podpowiedzi',
             onPressed: onOpenSettings,
-            icon: const Icon(Icons.tune, color: LullabayColors.leaf),
+            icon: Icon(Icons.tune, color: context.lullabayColors.leaf),
           ),
         ],
       ),

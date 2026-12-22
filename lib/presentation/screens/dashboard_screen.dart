@@ -43,7 +43,7 @@ class DashboardScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final profileAsync = ref.watch(userProfileProvider);
     return Scaffold(
-      backgroundColor: LullabayColors.sand,
+      backgroundColor: context.lullabayColors.sand,
       body: SafeArea(
         child: profileAsync.when(
           data: (profile) => _DashboardContent(profile: profile),
@@ -168,7 +168,7 @@ class _DashboardHeader extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: LullabayTypography.displayLarge.copyWith(
               fontSize: 20,
-              color: LullabayColors.charcoal,
+              color: context.lullabayColors.charcoal,
             ),
           ),
         ),
@@ -178,7 +178,7 @@ class _DashboardHeader extends StatelessWidget {
             constraints: const BoxConstraints(maxWidth: 148),
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             decoration: BoxDecoration(
-              color: LullabayColors.sage.withOpacity(0.35),
+              color: context.lullabayColors.sage.withOpacity(0.35),
               borderRadius: BorderRadius.circular(24),
             ),
             child: Row(
@@ -195,7 +195,7 @@ class _DashboardHeader extends StatelessWidget {
                     errorBuilder: (context, error, stackTrace) => Icon(
                       _contextIcon(currentProfile),
                       size: 16,
-                      color: LullabayColors.leaf,
+                      color: context.lullabayColors.leaf,
                     ),
                   ),
                 ),
@@ -207,7 +207,7 @@ class _DashboardHeader extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: LullabayTypography.labelSmall.copyWith(
                       fontSize: 11,
-                      color: LullabayColors.leaf,
+                      color: context.lullabayColors.leaf,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -256,7 +256,7 @@ class _DashboardStageCard extends StatelessWidget {
       button: true,
       label: '$topLabel $title. $actionLabel.',
       child: Material(
-        color: LullabayColors.cream,
+        color: context.lullabayColors.cream,
         borderRadius: BorderRadius.circular(15),
         child: InkWell(
           onTap: onTap,
@@ -265,10 +265,10 @@ class _DashboardStageCard extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(15),
-              border: Border.all(color: LullabayColors.border),
+              border: Border.all(color: context.lullabayColors.border),
               boxShadow: [
                 BoxShadow(
-                  color: LullabayColors.charcoal.withOpacity(0.045),
+                  color: context.lullabayColors.charcoal.withOpacity(0.045),
                   blurRadius: 12,
                   offset: const Offset(0, 4),
                 ),
@@ -286,7 +286,7 @@ class _DashboardStageCard extends StatelessWidget {
                         style: LullabayTypography.bodyMedium.copyWith(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          color: LullabayColors.charcoal,
+                          color: context.lullabayColors.charcoal,
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -297,7 +297,7 @@ class _DashboardStageCard extends StatelessWidget {
                         style: LullabayTypography.displayLarge.copyWith(
                           fontSize: 18,
                           height: 1.2,
-                          color: LullabayColors.charcoal,
+                          color: context.lullabayColors.charcoal,
                         ),
                       ),
                       const SizedBox(height: 9),
@@ -311,16 +311,16 @@ class _DashboardStageCard extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                               style: LullabayTypography.labelSmall.copyWith(
                                 fontSize: 11,
-                                color: LullabayColors.primaryDark,
+                                color: context.lullabayColors.primaryDark,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
                           ),
                           const SizedBox(width: 4),
-                          const Icon(
+                          Icon(
                             Icons.arrow_forward_rounded,
                             size: 14,
-                            color: LullabayColors.primaryDark,
+                            color: context.lullabayColors.primaryDark,
                           ),
                         ],
                       ),
@@ -355,10 +355,10 @@ class _StagePathIllustration extends StatelessWidget {
             alignment: Alignment.centerRight,
             cacheWidth: 216,
             excludeFromSemantics: true,
-            errorBuilder: (context, error, stackTrace) => const ColoredBox(
-              color: LullabayColors.butter,
+            errorBuilder: (context, error, stackTrace) => ColoredBox(
+              color: context.lullabayColors.butter,
               child: Center(
-                child: Icon(Icons.spa_outlined, color: LullabayColors.leaf),
+                child: Icon(Icons.spa_outlined, color: context.lullabayColors.leaf),
               ),
             ),
           ),
@@ -379,7 +379,7 @@ class _SectionTitle extends StatelessWidget {
       title,
       style: LullabayTypography.displayLarge.copyWith(
         fontSize: 18,
-        color: LullabayColors.leaf,
+        color: context.lullabayColors.leaf,
       ),
     );
   }
@@ -395,7 +395,7 @@ class _EmptyNote extends StatelessWidget {
     return Text(
       text,
       style: LullabayTypography.labelSmall.copyWith(
-        color: LullabayColors.mutedText,
+        color: context.lullabayColors.mutedText,
         fontStyle: FontStyle.italic,
       ),
     );
@@ -479,7 +479,7 @@ class _RecommendationCard extends StatelessWidget {
       width: 156,
       height: 136,
       child: Material(
-        color: LullabayColors.cream,
+        color: context.lullabayColors.cream,
         borderRadius: BorderRadius.circular(15),
         child: InkWell(
           onTap: () => context.push('/module/${rec.moduleId}'),
@@ -488,10 +488,10 @@ class _RecommendationCard extends StatelessWidget {
             padding: const EdgeInsets.all(11),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(15),
-              border: Border.all(color: LullabayColors.sage.withOpacity(0.45)),
+              border: Border.all(color: context.lullabayColors.sage.withOpacity(0.45)),
               boxShadow: [
                 BoxShadow(
-                  color: LullabayColors.clay.withOpacity(0.045),
+                  color: context.lullabayColors.clay.withOpacity(0.045),
                   blurRadius: 12,
                   offset: const Offset(0, 4),
                 ),
@@ -506,13 +506,13 @@ class _RecommendationCard extends StatelessWidget {
                       width: 30,
                       height: 30,
                       decoration: BoxDecoration(
-                        color: LullabayColors.sage.withOpacity(0.32),
+                        color: context.lullabayColors.sage.withOpacity(0.32),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.lightbulb_outline,
                         size: 17,
-                        color: LullabayColors.leaf,
+                        color: context.lullabayColors.leaf,
                       ),
                     ),
                     const SizedBox(width: 7),
@@ -523,7 +523,7 @@ class _RecommendationCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: LullabayTypography.labelSmall.copyWith(
                           fontSize: 10,
-                          color: LullabayColors.clay,
+                          color: context.lullabayColors.clay,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -539,7 +539,7 @@ class _RecommendationCard extends StatelessWidget {
                     style: LullabayTypography.bodyMedium.copyWith(
                       fontSize: 12,
                       height: 1.35,
-                      color: LullabayColors.charcoal,
+                      color: context.lullabayColors.charcoal,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -551,7 +551,7 @@ class _RecommendationCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: LullabayTypography.labelSmall.copyWith(
                     fontSize: 10,
-                    color: LullabayColors.leaf,
+                    color: context.lullabayColors.leaf,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -595,7 +595,7 @@ class _NextEventSection extends ConsumerWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: LullabayColors.cream,
+                  color: context.lullabayColors.cream,
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Column(
@@ -604,7 +604,7 @@ class _NextEventSection extends ConsumerWidget {
                     Text(
                       event.title,
                       style: LullabayTypography.bodyMedium.copyWith(
-                        color: LullabayColors.charcoal,
+                        color: context.lullabayColors.charcoal,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -613,7 +613,7 @@ class _NextEventSection extends ConsumerWidget {
                       '${_formatDashboardDate(event.startsAt)} • '
                       '${_formatDashboardTime(event.startsAt)}',
                       style: LullabayTypography.labelSmall.copyWith(
-                        color: LullabayColors.leaf,
+                        color: context.lullabayColors.leaf,
                       ),
                     ),
                     if (event.reminderLabel != null) ...[
@@ -621,7 +621,7 @@ class _NextEventSection extends ConsumerWidget {
                       Text(
                         'Przypomnienie: ${event.reminderLabel}',
                         style: LullabayTypography.labelSmall.copyWith(
-                          color: LullabayColors.mutedText,
+                          color: context.lullabayColors.mutedText,
                         ),
                       ),
                     ],
@@ -629,7 +629,7 @@ class _NextEventSection extends ConsumerWidget {
                     Text(
                       'Otwórz kalendarz',
                       style: LullabayTypography.labelSmall.copyWith(
-                        color: LullabayColors.clay,
+                        color: context.lullabayColors.clay,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -667,7 +667,7 @@ class _EmptyNextEvent extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: LullabayColors.cream,
+        color: context.lullabayColors.cream,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
@@ -676,15 +676,15 @@ class _EmptyNextEvent extends StatelessWidget {
           Text(
             message,
             style: LullabayTypography.bodyMedium.copyWith(
-              color: LullabayColors.mutedText,
+              color: context.lullabayColors.mutedText,
             ),
           ),
           const SizedBox(height: 10),
           OutlinedButton(
             onPressed: onAdd,
             style: OutlinedButton.styleFrom(
-              side: const BorderSide(color: LullabayColors.clay),
-              foregroundColor: LullabayColors.clay,
+              side: BorderSide(color: context.lullabayColors.clay),
+              foregroundColor: context.lullabayColors.clay,
               minimumSize: const Size(48, 48),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(14),
@@ -725,7 +725,7 @@ class _ShortcutsSection extends StatelessWidget {
                 icon: const Icon(Icons.history, size: 17),
                 label: const Text('Historia opieki'),
                 style: TextButton.styleFrom(
-                  foregroundColor: LullabayColors.leaf,
+                  foregroundColor: context.lullabayColors.leaf,
                   padding: const EdgeInsets.symmetric(horizontal: 6),
                 ),
               ),
@@ -785,7 +785,7 @@ class _ShortcutPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final foreground = isPrimary ? LullabayColors.cream : LullabayColors.leaf;
+    final foreground = isPrimary ? context.lullabayColors.cream : context.lullabayColors.leaf;
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -793,11 +793,11 @@ class _ShortcutPill extends StatelessWidget {
         borderRadius: BorderRadius.circular(24),
         child: Ink(
           decoration: BoxDecoration(
-            color: isPrimary ? LullabayColors.leaf : LullabayColors.cream,
+            color: isPrimary ? context.lullabayColors.leaf : context.lullabayColors.cream,
             borderRadius: BorderRadius.circular(24),
             border: isPrimary
                 ? null
-                : Border.all(color: LullabayColors.sage.withOpacity(0.65)),
+                : Border.all(color: context.lullabayColors.sage.withOpacity(0.65)),
           ),
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 48),
@@ -851,10 +851,10 @@ class _ForYouSection extends ConsumerWidget {
             children: interests
                 .map((interest) => Chip(
                       label: Text(interest),
-                      backgroundColor: LullabayColors.sage.withOpacity(0.3),
+                      backgroundColor: context.lullabayColors.sage.withOpacity(0.3),
                       side: BorderSide.none,
                       labelStyle: LullabayTypography.labelSmall.copyWith(
-                        color: LullabayColors.leaf,
+                        color: context.lullabayColors.leaf,
                       ),
                     ))
                 .toList(),
@@ -973,7 +973,7 @@ class _LibrarySectionHeading extends StatelessWidget {
           child: Text(
             title,
             style: LullabayTypography.bodyMedium.copyWith(
-              color: LullabayColors.charcoal,
+              color: context.lullabayColors.charcoal,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -1002,7 +1002,7 @@ class _ForYouArticleCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: LullabayColors.cream,
+      color: context.lullabayColors.cream,
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         onTap: onTap,
@@ -1011,7 +1011,7 @@ class _ForYouArticleCard extends StatelessWidget {
           padding: const EdgeInsets.all(14),
           child: Row(
             children: [
-              Icon(icon, color: LullabayColors.clay, size: 22),
+              Icon(icon, color: context.lullabayColors.clay, size: 22),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -1020,7 +1020,7 @@ class _ForYouArticleCard extends StatelessWidget {
                     Text(
                       moduleTitle.toUpperCase(),
                       style: LullabayTypography.labelSmall.copyWith(
-                        color: LullabayColors.clay,
+                        color: context.lullabayColors.clay,
                         letterSpacing: 0.8,
                       ),
                     ),
@@ -1028,7 +1028,7 @@ class _ForYouArticleCard extends StatelessWidget {
                     Text(
                       title,
                       style: LullabayTypography.bodyMedium.copyWith(
-                        color: LullabayColors.charcoal,
+                        color: context.lullabayColors.charcoal,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -1036,13 +1036,13 @@ class _ForYouArticleCard extends StatelessWidget {
                     Text(
                       scope,
                       style: LullabayTypography.labelSmall.copyWith(
-                        color: LullabayColors.leaf,
+                        color: context.lullabayColors.leaf,
                       ),
                     ),
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right, color: LullabayColors.clay),
+              Icon(Icons.chevron_right, color: context.lullabayColors.clay),
             ],
           ),
         ),

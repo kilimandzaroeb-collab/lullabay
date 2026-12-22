@@ -31,7 +31,7 @@ class StageScreen extends ConsumerWidget {
     final contentAsync = ref.watch(moduleContentsProvider);
 
     return Scaffold(
-      backgroundColor: LullabayColors.sand,
+      backgroundColor: context.lullabayColors.sand,
       body: SafeArea(
         child: profileAsync.when(
           data: (profile) {
@@ -346,7 +346,7 @@ class _StageTimelineViewState extends State<_StageTimelineView> {
           'Tematy na ten okres',
           style: LullabayTypography.displayLarge.copyWith(
             fontSize: 21,
-            color: LullabayColors.leaf,
+            color: context.lullabayColors.leaf,
           ),
         ),
         const SizedBox(height: 12),
@@ -401,9 +401,9 @@ class _UnitSelector extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: LullabayColors.cream,
+        color: context.lullabayColors.cream,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: LullabayColors.sage.withOpacity(0.55)),
+        border: Border.all(color: context.lullabayColors.sage.withOpacity(0.55)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -411,7 +411,7 @@ class _UnitSelector extends StatelessWidget {
           Text(
             title,
             style: LullabayTypography.bodyMedium.copyWith(
-              color: LullabayColors.charcoal,
+              color: context.lullabayColors.charcoal,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -424,17 +424,17 @@ class _UnitSelector extends StatelessWidget {
                     ? () => onChanged(selectedValue - 1)
                     : null,
                 icon: const Icon(Icons.chevron_left),
-                color: LullabayColors.clay,
+                color: context.lullabayColors.clay,
               ),
               Expanded(
                 child: Container(
                   height: 52,
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   decoration: BoxDecoration(
-                    color: LullabayColors.sand,
+                    color: context.lullabayColors.sand,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: LullabayColors.clay.withOpacity(0.35),
+                      color: context.lullabayColors.clay.withOpacity(0.35),
                     ),
                   ),
                   child: DropdownButtonHideUnderline(
@@ -467,7 +467,7 @@ class _UnitSelector extends StatelessWidget {
                     ? () => onChanged(selectedValue + 1)
                     : null,
                 icon: const Icon(Icons.chevron_right),
-                color: LullabayColors.clay,
+                color: context.lullabayColors.clay,
               ),
             ],
           ),
@@ -477,7 +477,7 @@ class _UnitSelector extends StatelessWidget {
                 ? '$currentLabel • to Twój obecny etap'
                 : currentLabel,
             style: LullabayTypography.labelSmall.copyWith(
-              color: LullabayColors.leaf,
+              color: context.lullabayColors.leaf,
               height: 1.4,
             ),
           ),
@@ -512,12 +512,12 @@ class _LiteratureStageCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: LullabayColors.cream,
+        color: context.lullabayColors.cream,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: LullabayColors.sage.withOpacity(0.38)),
+        border: Border.all(color: context.lullabayColors.sage.withOpacity(0.38)),
         boxShadow: [
           BoxShadow(
-            color: LullabayColors.charcoal.withOpacity(0.035),
+            color: context.lullabayColors.charcoal.withOpacity(0.035),
             blurRadius: 16,
             offset: const Offset(0, 5),
           ),
@@ -529,7 +529,7 @@ class _LiteratureStageCard extends StatelessWidget {
           Text(
             moduleTitle.toUpperCase(),
             style: LullabayTypography.labelSmall.copyWith(
-              color: LullabayColors.clay,
+              color: context.lullabayColors.clay,
               letterSpacing: 1.2,
               fontWeight: FontWeight.w600,
             ),
@@ -539,14 +539,14 @@ class _LiteratureStageCard extends StatelessWidget {
             stageTitle,
             style: LullabayTypography.displayLarge.copyWith(
               fontSize: 23,
-              color: LullabayColors.charcoal,
+              color: context.lullabayColors.charcoal,
             ),
           ),
           const SizedBox(height: 6),
           Text(
             rangeLabel,
             style: LullabayTypography.labelSmall.copyWith(
-              color: LullabayColors.leaf,
+              color: context.lullabayColors.leaf,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -580,13 +580,13 @@ class _NoticeCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: LullabayColors.sage.withOpacity(0.3),
+        color: context.lullabayColors.sage.withOpacity(0.3),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: LullabayColors.leaf, size: 21),
+          Icon(icon, color: context.lullabayColors.leaf, size: 21),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -595,7 +595,7 @@ class _NoticeCard extends StatelessWidget {
                 Text(
                   title,
                   style: LullabayTypography.bodyMedium.copyWith(
-                    color: LullabayColors.charcoal,
+                    color: context.lullabayColors.charcoal,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -603,7 +603,7 @@ class _NoticeCard extends StatelessWidget {
                 Text(
                   message,
                   style: LullabayTypography.labelSmall.copyWith(
-                    color: LullabayColors.mutedText,
+                    color: context.lullabayColors.mutedText,
                     height: 1.45,
                   ),
                 ),
@@ -628,17 +628,17 @@ class _EducationalDisclaimer extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(
+          Icon(
             Icons.info_outline,
             size: 16,
-            color: LullabayColors.clay,
+            color: context.lullabayColors.clay,
           ),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               text,
               style: LullabayTypography.labelSmall.copyWith(
-                color: LullabayColors.mutedText,
+                color: context.lullabayColors.mutedText,
                 height: 1.45,
               ),
             ),
@@ -660,9 +660,9 @@ class _GeneralKnowledgeOverview extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: LullabayColors.cream,
+        color: context.lullabayColors.cream,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: LullabayColors.sage.withOpacity(0.38)),
+        border: Border.all(color: context.lullabayColors.sage.withOpacity(0.38)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -671,7 +671,7 @@ class _GeneralKnowledgeOverview extends StatelessWidget {
             'Wiedza, którą wybierasz sama lub sam',
             style: LullabayTypography.displayLarge.copyWith(
               fontSize: 22,
-              color: LullabayColors.charcoal,
+              color: context.lullabayColors.charcoal,
             ),
           ),
           const SizedBox(height: 8),
@@ -679,7 +679,7 @@ class _GeneralKnowledgeOverview extends StatelessWidget {
             'Nie musisz podawać dat ani wybierać etapu. Przeglądaj tematy '
             'we własnym tempie; cały katalog pozostaje dostępny.',
             style: LullabayTypography.bodyMedium.copyWith(
-              color: LullabayColors.mutedText,
+              color: context.lullabayColors.mutedText,
               height: 1.5,
             ),
           ),
@@ -691,8 +691,8 @@ class _GeneralKnowledgeOverview extends StatelessWidget {
               icon: const Icon(Icons.menu_book_outlined),
               label: const Text('Otwórz katalog Wiedza'),
               style: ElevatedButton.styleFrom(
-                backgroundColor: LullabayColors.clay,
-                foregroundColor: LullabayColors.cream,
+                backgroundColor: context.lullabayColors.clay,
+                foregroundColor: context.lullabayColors.cream,
                 minimumSize: const Size.fromHeight(48),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
@@ -721,9 +721,9 @@ class _MissingStageDateOverview extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: LullabayColors.cream,
+        color: context.lullabayColors.cream,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: LullabayColors.sage.withOpacity(0.38)),
+        border: Border.all(color: context.lullabayColors.sage.withOpacity(0.38)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -732,7 +732,7 @@ class _MissingStageDateOverview extends StatelessWidget {
             'Datę możesz dodać później',
             style: LullabayTypography.displayLarge.copyWith(
               fontSize: 22,
-              color: LullabayColors.charcoal,
+              color: context.lullabayColors.charcoal,
             ),
           ),
           const SizedBox(height: 8),
@@ -740,7 +740,7 @@ class _MissingStageDateOverview extends StatelessWidget {
             'Bez daty nie dopasowujemy widoku do tygodnia ciąży ani wieku dziecka. '
             'Możesz ją uzupełnić teraz albo po prostu przeglądać materiały.',
             style: LullabayTypography.bodyMedium.copyWith(
-              color: LullabayColors.mutedText,
+              color: context.lullabayColors.mutedText,
               height: 1.5,
             ),
           ),
@@ -752,8 +752,8 @@ class _MissingStageDateOverview extends StatelessWidget {
               icon: const Icon(Icons.edit_calendar_outlined),
               label: const Text('Uzupełnij profil'),
               style: ElevatedButton.styleFrom(
-                backgroundColor: LullabayColors.clay,
-                foregroundColor: LullabayColors.cream,
+                backgroundColor: context.lullabayColors.clay,
+                foregroundColor: context.lullabayColors.cream,
                 minimumSize: const Size.fromHeight(48),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
@@ -795,9 +795,9 @@ class _PlanningOverview extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: LullabayColors.cream,
+        color: context.lullabayColors.cream,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: LullabayColors.sage.withOpacity(0.38)),
+        border: Border.all(color: context.lullabayColors.sage.withOpacity(0.38)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -806,7 +806,7 @@ class _PlanningOverview extends StatelessWidget {
             'Etap planowania',
             style: LullabayTypography.displayLarge.copyWith(
               fontSize: 22,
-              color: LullabayColors.charcoal,
+              color: context.lullabayColors.charcoal,
             ),
           ),
           const SizedBox(height: 8),
@@ -814,7 +814,7 @@ class _PlanningOverview extends StatelessWidget {
             'Planowanie ma własne tempo. Wybieraj tematy, które są dla Ciebie '
             'przydatne — bez presji realizowania listy zadań.',
             style: LullabayTypography.bodyMedium.copyWith(
-              color: LullabayColors.mutedText,
+              color: context.lullabayColors.mutedText,
               height: 1.5,
             ),
           ),
@@ -826,10 +826,10 @@ class _PlanningOverview extends StatelessWidget {
               for (final topic in topics)
                 Chip(
                   label: Text(topic),
-                  backgroundColor: LullabayColors.sand,
+                  backgroundColor: context.lullabayColors.sand,
                   side: BorderSide.none,
                   labelStyle: LullabayTypography.labelSmall.copyWith(
-                    color: LullabayColors.charcoal,
+                    color: context.lullabayColors.charcoal,
                   ),
                 ),
             ],
@@ -839,7 +839,7 @@ class _PlanningOverview extends StatelessWidget {
             'Dedykowane materiały etapowe dla planowania nie są jeszcze '
             'zapisane w bibliotece. Cały katalog Wiedza pozostaje dostępny.',
             style: LullabayTypography.labelSmall.copyWith(
-              color: LullabayColors.mutedText,
+              color: context.lullabayColors.mutedText,
               height: 1.45,
             ),
           ),
@@ -851,8 +851,8 @@ class _PlanningOverview extends StatelessWidget {
               icon: const Icon(Icons.menu_book_outlined),
               label: const Text('Otwórz katalog Wiedza'),
               style: ElevatedButton.styleFrom(
-                backgroundColor: LullabayColors.clay,
-                foregroundColor: LullabayColors.cream,
+                backgroundColor: context.lullabayColors.clay,
+                foregroundColor: context.lullabayColors.cream,
                 minimumSize: const Size.fromHeight(48),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
@@ -904,20 +904,20 @@ class _MessageState extends StatelessWidget {
           width: double.infinity,
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-            color: LullabayColors.cream,
+            color: context.lullabayColors.cream,
             borderRadius: BorderRadius.circular(20),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 36, color: LullabayColors.clay),
+              Icon(icon, size: 36, color: context.lullabayColors.clay),
               const SizedBox(height: 12),
               Text(
                 title,
                 textAlign: TextAlign.center,
                 style: LullabayTypography.displayLarge.copyWith(
                   fontSize: 21,
-                  color: LullabayColors.charcoal,
+                  color: context.lullabayColors.charcoal,
                 ),
               ),
               const SizedBox(height: 8),
@@ -925,7 +925,7 @@ class _MessageState extends StatelessWidget {
                 message,
                 textAlign: TextAlign.center,
                 style: LullabayTypography.bodyMedium.copyWith(
-                  color: LullabayColors.mutedText,
+                  color: context.lullabayColors.mutedText,
                   height: 1.5,
                 ),
               ),
@@ -934,8 +934,8 @@ class _MessageState extends StatelessWidget {
                 ElevatedButton(
                   onPressed: onAction,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: LullabayColors.clay,
-                    foregroundColor: LullabayColors.cream,
+                    backgroundColor: context.lullabayColors.clay,
+                    foregroundColor: context.lullabayColors.cream,
                     minimumSize: const Size.fromHeight(48),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),

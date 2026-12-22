@@ -71,7 +71,7 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
     final library = libraryAsync.asData?.value ?? ContentLibraryState.empty;
     final profile = ref.watch(userProfileProvider).asData?.value;
     return Scaffold(
-      backgroundColor: LullabayColors.sand,
+      backgroundColor: context.lullabayColors.sand,
       body: SafeArea(
         child: modulesAsync.when(
           data: (modules) => _buildCatalog(
@@ -115,7 +115,7 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
                     'Wiedza',
                     style: LullabayTypography.displayLarge.copyWith(
                       fontSize: 23,
-                      color: LullabayColors.charcoal,
+                      color: context.lullabayColors.charcoal,
                     ),
                   ),
                 ),
@@ -123,9 +123,9 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
               IconButton(
                 tooltip: 'Zapytaj o temat',
                 onPressed: () => context.push('/zapytaj'),
-                icon: const Icon(
+                icon: Icon(
                   Icons.chat_bubble_outline_rounded,
-                  color: LullabayColors.primaryDark,
+                  color: context.lullabayColors.primaryDark,
                 ),
               ),
             ],
@@ -144,7 +144,7 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
             decoration: InputDecoration(
               isDense: true,
               hintText: 'Czego szukasz? np. karmienie, sen…',
-              prefixIcon: const Icon(Icons.search, color: LullabayColors.clay),
+              prefixIcon: Icon(Icons.search, color: context.lullabayColors.clay),
               suffixIcon: _query.isEmpty
                   ? null
                   : IconButton(
@@ -156,17 +156,17 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
                       icon: const Icon(Icons.close),
                     ),
               filled: true,
-              fillColor: LullabayColors.cream,
+              fillColor: context.lullabayColors.cream,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
                 borderSide: BorderSide(
-                  color: LullabayColors.clay.withOpacity(0.3),
+                  color: context.lullabayColors.clay.withOpacity(0.3),
                 ),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
                 borderSide: BorderSide(
-                  color: LullabayColors.clay.withOpacity(0.3),
+                  color: context.lullabayColors.clay.withOpacity(0.3),
                 ),
               ),
             ),
@@ -181,8 +181,8 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
                     label: Text(_stageFilterLabel(filter)),
                     selected: _stageFilter == filter,
                     onSelected: (_) => setState(() => _stageFilter = filter),
-                    selectedColor: LullabayColors.mint,
-                    backgroundColor: LullabayColors.cream,
+                    selectedColor: context.lullabayColors.mint,
+                    backgroundColor: context.lullabayColors.cream,
                   ),
                   const SizedBox(width: 6),
                 ],
@@ -191,8 +191,8 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
                   selected: _shortReadsOnly,
                   onSelected: (selected) =>
                       setState(() => _shortReadsOnly = selected),
-                  selectedColor: LullabayColors.mint,
-                  backgroundColor: LullabayColors.cream,
+                  selectedColor: context.lullabayColors.mint,
+                  backgroundColor: context.lullabayColors.cream,
                 ),
                 const SizedBox(width: 6),
                 for (final filter in _KnowledgeCollectionFilter.values) ...[
@@ -200,8 +200,8 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
                     label: Text(_collectionFilterLabel(filter, library)),
                     selected: _collectionFilter == filter,
                     onSelected: (_) => setState(() => _collectionFilter = filter),
-                    selectedColor: LullabayColors.mint,
-                    backgroundColor: LullabayColors.cream,
+                    selectedColor: context.lullabayColors.mint,
+                    backgroundColor: context.lullabayColors.cream,
                   ),
                   const SizedBox(width: 6),
                 ],
@@ -217,7 +217,7 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
                     'Kategorie',
                     style: LullabayTypography.displayLarge.copyWith(
                       fontSize: 17,
-                      color: LullabayColors.charcoal,
+                      color: context.lullabayColors.charcoal,
                     ),
                   ),
                 ),
@@ -226,9 +226,9 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
                     () => _showAllCategories = !_showAllCategories,
                   ),
                   style: TextButton.styleFrom(
-                    foregroundColor: LullabayColors.primaryDark,
+                    foregroundColor: context.lullabayColors.primaryDark,
                     padding: const EdgeInsets.symmetric(horizontal: 6),
-                    minimumSize: const Size(48, 36),
+                    minimumSize: const Size(48, 48),
                   ),
                   child: Text(_showAllCategories ? 'Mniej' : 'Wszystkie'),
                 ),
@@ -245,7 +245,7 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
                   : 'Materiały do odkrycia',
               style: LullabayTypography.displayLarge.copyWith(
                 fontSize: 18,
-                color: LullabayColors.leaf,
+                color: context.lullabayColors.leaf,
               ),
             ),
             const SizedBox(height: 4),
@@ -256,7 +256,7 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
                   : 'Wybór z lokalnego katalogu. Możesz przeglądać wszystkie '
                       'materiały poniżej.',
               style: LullabayTypography.labelSmall.copyWith(
-                color: LullabayColors.mutedText,
+                color: context.lullabayColors.mutedText,
               ),
             ),
             const SizedBox(height: 10),
@@ -280,7 +280,7 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
                       ? 'Wyniki wyszukiwania'
                       : 'Wszystkie materiały',
                   style: LullabayTypography.bodyMedium.copyWith(
-                    color: LullabayColors.charcoal,
+                    color: context.lullabayColors.charcoal,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -298,7 +298,7 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
                 child: Text(
                   '${results.length} ${_resultWord(results.length)}',
                   style: LullabayTypography.labelSmall.copyWith(
-                    color: LullabayColors.mutedText,
+                    color: context.lullabayColors.mutedText,
                   ),
                 ),
               ),
@@ -431,13 +431,13 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
       };
 
   Color _categoryTint(String moduleId) => switch (moduleId) {
-        'pregnancy' => LullabayColors.mint,
-        'sleep' => LullabayColors.sky,
-        'nutrition' => LullabayColors.peach,
-        'development' => LullabayColors.butter,
-        'parenting' => LullabayColors.sage,
-        'play' => LullabayColors.dustyRose,
-        _ => LullabayColors.sage,
+        'pregnancy' => context.lullabayColors.mint,
+        'sleep' => context.lullabayColors.sky,
+        'nutrition' => context.lullabayColors.peach,
+        'development' => context.lullabayColors.butter,
+        'parenting' => context.lullabayColors.sage,
+        'play' => context.lullabayColors.dustyRose,
+        _ => context.lullabayColors.sage,
       };
 
   List<_KnowledgeArticle> _findArticles(
@@ -736,7 +736,7 @@ class _KnowledgeCategoryCard extends StatelessWidget {
               color: tint.withOpacity(selected ? 0.9 : 0.68),
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
-                color: selected ? LullabayColors.primaryDark : Colors.transparent,
+                color: selected ? context.lullabayColors.primaryDark : Colors.transparent,
                 width: selected ? 1.5 : 1,
               ),
             ),
@@ -749,10 +749,10 @@ class _KnowledgeCategoryCard extends StatelessWidget {
                     width: 50,
                     height: 42,
                     decoration: BoxDecoration(
-                      color: LullabayColors.cream,
+                      color: context.lullabayColors.cream,
                       borderRadius: BorderRadius.circular(11),
                       border: Border.all(
-                        color: LullabayColors.border.withOpacity(0.6),
+                        color: context.lullabayColors.border.withOpacity(0.6),
                       ),
                     ),
                     alignment: Alignment.center,
@@ -769,7 +769,7 @@ class _KnowledgeCategoryCard extends StatelessWidget {
                         errorBuilder: (context, error, stackTrace) => Icon(
                           icon,
                           size: 24,
-                          color: LullabayColors.primaryDark,
+                          color: context.lullabayColors.primaryDark,
                         ),
                       ),
                     ),
@@ -781,7 +781,7 @@ class _KnowledgeCategoryCard extends StatelessWidget {
                     textAlign: TextAlign.center,
                     overflow: TextOverflow.ellipsis,
                     style: LullabayTypography.labelSmall.copyWith(
-                      color: LullabayColors.charcoal,
+                      color: context.lullabayColors.charcoal,
                       fontSize: 12,
                       height: 1.2,
                       fontWeight: FontWeight.w600,
@@ -810,12 +810,12 @@ class _KnowledgeArticleCard extends StatelessWidget {
     required this.onToggleFavorite,
   });
 
-  Color get _tint => switch (article.moduleId) {
-        'nutrition' => LullabayColors.peach,
-        'development' || 'play' => LullabayColors.butter,
-        'sleep' => LullabayColors.sky,
-        'pregnancy' => LullabayColors.mint,
-        _ => LullabayColors.dustyRose,
+  Color _tintFor(BuildContext context) => switch (article.moduleId) {
+        'nutrition' => context.lullabayColors.peach,
+        'development' || 'play' => context.lullabayColors.butter,
+        'sleep' => context.lullabayColors.sky,
+        'pregnancy' => context.lullabayColors.mint,
+        _ => context.lullabayColors.dustyRose,
       };
 
   IconData get _icon => switch (article.moduleId) {
@@ -828,8 +828,9 @@ class _KnowledgeArticleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tint = _tintFor(context);
     return Material(
-      color: LullabayColors.cream,
+      color: context.lullabayColors.cream,
       borderRadius: BorderRadius.circular(15),
       child: InkWell(
         onTap: onTap,
@@ -838,10 +839,10 @@ class _KnowledgeArticleCard extends StatelessWidget {
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(15),
-            border: Border.all(color: LullabayColors.border),
+            border: Border.all(color: context.lullabayColors.border),
             boxShadow: [
               BoxShadow(
-                color: LullabayColors.charcoal.withOpacity(0.035),
+                color: context.lullabayColors.charcoal.withOpacity(0.035),
                 blurRadius: 10,
                 offset: const Offset(0, 3),
               ),
@@ -853,7 +854,7 @@ class _KnowledgeArticleCard extends StatelessWidget {
                 width: 58,
                 height: 68,
                 decoration: BoxDecoration(
-                  color: _tint,
+                  color: tint,
                   borderRadius: BorderRadius.circular(11),
                 ),
                 alignment: Alignment.center,
@@ -870,7 +871,7 @@ class _KnowledgeArticleCard extends StatelessWidget {
                     errorBuilder: (context, error, stackTrace) => Icon(
                       _icon,
                       size: 30,
-                      color: LullabayColors.primaryDark,
+                      color: context.lullabayColors.primaryDark,
                     ),
                   ),
                 ),
@@ -887,7 +888,7 @@ class _KnowledgeArticleCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: LullabayTypography.labelSmall.copyWith(
                         fontSize: 10,
-                        color: LullabayColors.primaryDark,
+                        color: context.lullabayColors.primaryDark,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -899,24 +900,24 @@ class _KnowledgeArticleCard extends StatelessWidget {
                       style: LullabayTypography.bodyMedium.copyWith(
                         fontSize: 13,
                         height: 1.25,
-                        color: LullabayColors.charcoal,
+                        color: context.lullabayColors.charcoal,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                     const SizedBox(height: 4),
                     Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.schedule_outlined,
                           size: 13,
-                          color: LullabayColors.mutedText,
+                          color: context.lullabayColors.mutedText,
                         ),
                         const SizedBox(width: 3),
                         Text(
                           '${article.estimatedReadMinutes} min czytania',
                           style: LullabayTypography.labelSmall.copyWith(
                             fontSize: 10,
-                            color: LullabayColors.mutedText,
+                            color: context.lullabayColors.mutedText,
                           ),
                         ),
                       ],
@@ -928,7 +929,7 @@ class _KnowledgeArticleCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: LullabayTypography.labelSmall.copyWith(
                         fontSize: 9,
-                        color: LullabayColors.mutedText,
+                        color: context.lullabayColors.mutedText,
                       ),
                     ),
                   ],
@@ -939,13 +940,12 @@ class _KnowledgeArticleCard extends StatelessWidget {
                 tooltip: isFavorite
                     ? 'Usuń z ulubionych'
                     : 'Zapisz w ulubionych',
-                visualDensity: VisualDensity.compact,
-                constraints: const BoxConstraints.tightFor(width: 40, height: 44),
+                constraints: const BoxConstraints.tightFor(width: 48, height: 48),
                 onPressed: onToggleFavorite,
                 icon: Icon(
                   isFavorite ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
                   size: 20,
-                  color: LullabayColors.primaryDark,
+                  color: context.lullabayColors.primaryDark,
                 ),
               ),
             ],
@@ -973,18 +973,18 @@ class _NoSearchResults extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: LullabayColors.cream,
+        color: context.lullabayColors.cream,
         borderRadius: BorderRadius.circular(18),
       ),
       child: Column(
         children: [
-          const Icon(Icons.search_off, color: LullabayColors.clay, size: 38),
+          Icon(Icons.search_off, color: context.lullabayColors.clay, size: 38),
           const SizedBox(height: 12),
           Text(
             title,
             textAlign: TextAlign.center,
             style: LullabayTypography.bodyMedium.copyWith(
-              color: LullabayColors.charcoal,
+              color: context.lullabayColors.charcoal,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -993,7 +993,7 @@ class _NoSearchResults extends StatelessWidget {
             message,
             textAlign: TextAlign.center,
             style: LullabayTypography.labelSmall.copyWith(
-              color: LullabayColors.mutedText,
+              color: context.lullabayColors.mutedText,
               height: 1.45,
             ),
           ),
@@ -1019,19 +1019,19 @@ class _LibraryLoadErrorBanner extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: LullabayColors.cream,
+        color: context.lullabayColors.cream,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: LullabayColors.border),
+        border: Border.all(color: context.lullabayColors.border),
       ),
       child: Row(
         children: [
-          const Icon(Icons.info_outline, color: LullabayColors.primaryDark),
+          Icon(Icons.info_outline, color: context.lullabayColors.primaryDark),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               'Nie udało się wczytać ulubionych i historii. Katalog pozostaje dostępny.',
               style: LullabayTypography.labelSmall.copyWith(
-                color: LullabayColors.mutedText,
+                color: context.lullabayColors.mutedText,
               ),
             ),
           ),
@@ -1055,7 +1055,7 @@ class _CatalogError extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.error_outline, color: LullabayColors.clay, size: 36),
+            Icon(Icons.error_outline, color: context.lullabayColors.clay, size: 36),
             const SizedBox(height: 12),
             const Text('Nie udało się wczytać katalogu Wiedza.'),
             const SizedBox(height: 12),

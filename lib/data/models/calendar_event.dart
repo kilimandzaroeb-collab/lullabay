@@ -1,8 +1,8 @@
 /// Wydarzenie użytkownika w lokalnym kalendarzu.
 ///
 /// Dane są przechowywane na urządzeniu i działają offline. Przypomnienie jest
-/// na tym etapie zapisaną preferencją przy wydarzeniu; integracja powiadomień
-/// systemowych jest osobnym krokiem platformowym.
+/// opcjonalną preferencją przy wydarzeniu; synchronizację z systemem prowadzi
+/// warstwa powiadomień lokalnych.
 enum CalendarEventStatus { scheduled, completed, cancelled }
 enum CalendarEventType { personal, suggested }
 

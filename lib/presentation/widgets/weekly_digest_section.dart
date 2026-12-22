@@ -147,23 +147,23 @@ class _WeeklyDigestCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: LullabayColors.cream,
+        color: context.lullabayColors.cream,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: LullabayColors.clay.withOpacity(0.18)),
+        border: Border.all(color: context.lullabayColors.clay.withOpacity(0.18)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.auto_awesome_outlined, color: LullabayColors.clay),
+              Icon(Icons.auto_awesome_outlined, color: context.lullabayColors.clay),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   'Wasz tydzień w pigułce',
                   style: LullabayTypography.displayLarge.copyWith(
                     fontSize: 20,
-                    color: LullabayColors.leaf,
+                    color: context.lullabayColors.leaf,
                   ),
                 ),
               ),
@@ -178,7 +178,7 @@ class _WeeklyDigestCard extends StatelessWidget {
           Text(
             'Spokojny przegląd — bez ocen, serii i nadrabiania.',
             style: LullabayTypography.labelSmall.copyWith(
-              color: LullabayColors.mutedText,
+              color: context.lullabayColors.mutedText,
             ),
           ),
           const SizedBox(height: 16),
@@ -197,7 +197,7 @@ class _WeeklyDigestCard extends StatelessWidget {
               'Nie ma tu nic do nadrabiania. Zapisane i otwarte materiały '
               'pojawią się, jeśli będziesz mieć ochotę do nich wrócić.',
               style: LullabayTypography.bodyMedium.copyWith(
-                color: LullabayColors.mutedText,
+                color: context.lullabayColors.mutedText,
                 height: 1.45,
               ),
             ),
@@ -209,7 +209,7 @@ class _WeeklyDigestCard extends StatelessWidget {
             Text(
               'Brak wydarzeń w najbliższym tygodniu.',
               style: LullabayTypography.labelSmall.copyWith(
-                color: LullabayColors.mutedText,
+                color: context.lullabayColors.mutedText,
               ),
             )
           else
@@ -220,24 +220,24 @@ class _WeeklyDigestCard extends StatelessWidget {
                   onTap: onOpenCalendar,
                   child: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.event_outlined,
                         size: 18,
-                        color: LullabayColors.clay,
+                        color: context.lullabayColors.clay,
                       ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           event.title,
                           style: LullabayTypography.bodyMedium.copyWith(
-                            color: LullabayColors.charcoal,
+                            color: context.lullabayColors.charcoal,
                           ),
                         ),
                       ),
                       Text(
                         _formatDate(event.startsAt),
                         style: LullabayTypography.labelSmall.copyWith(
-                          color: LullabayColors.leaf,
+                          color: context.lullabayColors.leaf,
                         ),
                       ),
                     ],
@@ -251,7 +251,7 @@ class _WeeklyDigestCard extends StatelessWidget {
             Text(
               suggestion.text,
               style: LullabayTypography.bodyMedium.copyWith(
-                color: LullabayColors.charcoal,
+                color: context.lullabayColors.charcoal,
                 height: 1.45,
               ),
             ),
@@ -291,7 +291,7 @@ class _DigestArticleTile extends StatelessWidget {
     return ListTile(
       dense: true,
       contentPadding: EdgeInsets.zero,
-      leading: const Icon(Icons.menu_book_outlined, color: LullabayColors.clay),
+      leading: Icon(Icons.menu_book_outlined, color: context.lullabayColors.clay),
       title: Text(module.stages[article.stageIndex].title),
       subtitle: Text(module.title),
       trailing: const Icon(Icons.chevron_right),
@@ -309,7 +309,7 @@ class _DigestLabel extends StatelessWidget {
     return Text(
       text,
       style: LullabayTypography.bodyMedium.copyWith(
-        color: LullabayColors.charcoal,
+        color: context.lullabayColors.charcoal,
         fontWeight: FontWeight.w600,
       ),
     );

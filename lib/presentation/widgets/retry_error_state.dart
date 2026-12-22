@@ -24,17 +24,17 @@ class RetryErrorState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
+            Icon(
               Icons.error_outline,
               size: 36,
-              color: LullabayColors.clay,
+              color: context.lullabayColors.clay,
             ),
             const SizedBox(height: 12),
             Text(
               title,
               textAlign: TextAlign.center,
               style: LullabayTypography.bodyMedium.copyWith(
-                color: LullabayColors.charcoal,
+                color: context.lullabayColors.charcoal,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -43,7 +43,7 @@ class RetryErrorState extends StatelessWidget {
               message,
               textAlign: TextAlign.center,
               style: LullabayTypography.labelSmall.copyWith(
-                color: LullabayColors.mutedText,
+                color: context.lullabayColors.mutedText,
                 height: 1.4,
               ),
             ),

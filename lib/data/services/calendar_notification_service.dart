@@ -149,25 +149,42 @@ class CalendarNotificationService {
     int? weekday,
     bool skipToday = false,
   }) {
-    final now = timezone.TZDateTime.now(timezone.local);
-    var scheduled = timezone.TZDateTime(
-      timezone.local,
-      now.year,
-      now.month,
-      now.day,
-      10,
+    final location = timezone.local;
+    return nextSuggestionTimeAt(
+      location: location,
+      now: timezone.TZDateTime.now(location),
+      weekday: weekday,
+      skipToday: skipToday,
     );
+  }
+
+  /// Calculates the first 10:00 local occurrence without adding fixed 24-hour
+  /// durations. Calendar-date construction preserves wall-clock time over DST.
+  @visibleForTesting
+  static timezone.TZDateTime nextSuggestionTimeAt({
+    required timezone.Location location,
+    required timezone.TZDateTime now,
+    int? weekday,
+    bool skipToday = false,
+  }) {
+    timezone.TZDateTime atLocalTen(int dayOffset) => timezone.TZDateTime(
+          location,
+          now.year,
+          now.month,
+          now.day + dayOffset,
+          10,
+        );
+
     if (weekday == null) {
-      if (skipToday || !scheduled.isAfter(now)) {
-        scheduled = scheduled.add(const Duration(days: 1));
-      }
-      return scheduled;
+      final todayAtTen = atLocalTen(0);
+      if (!skipToday && todayAtTen.isAfter(now)) return todayAtTen;
+      return atLocalTen(1);
     }
 
     final dayOffset = (weekday - now.weekday + 7) % 7;
-    scheduled = scheduled.add(Duration(days: dayOffset));
+    final scheduled = atLocalTen(dayOffset);
     if ((skipToday && dayOffset == 0) || !scheduled.isAfter(now)) {
-      scheduled = scheduled.add(const Duration(days: 7));
+      return atLocalTen(dayOffset + 7);
     }
     return scheduled;
   }

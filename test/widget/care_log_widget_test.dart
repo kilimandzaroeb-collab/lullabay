@@ -34,6 +34,28 @@ void main() {
     expect(find.textContaining('całych orzechów ani popcornu'), findsOneWidget);
   });
 
+  testWidgets('feeding form controls have touch targets of at least 48 dp', (
+    tester,
+  ) async {
+    await _openEditor(tester, CareEntryType.feeding);
+
+    final targets = [
+      find.widgetWithText(OutlinedButton, 'Start'),
+      find.widgetWithText(OutlinedButton, 'Zmień stronę'),
+      find.widgetWithText(TextButton, 'Wpisz czas ręcznie'),
+      find.widgetWithText(ElevatedButton, 'Zapisz karmienie'),
+      find.widgetWithText(TextButton, 'Zapisz bez mierzenia czasu'),
+    ];
+
+    for (final target in targets) {
+      expect(target, findsOneWidget);
+      await tester.ensureVisible(target);
+      final size = tester.getSize(target);
+      expect(size.width, greaterThanOrEqualTo(48));
+      expect(size.height, greaterThanOrEqualTo(48));
+    }
+  });
+
   testWidgets('breastfeeding entry can be saved without timer or side', (
     tester,
   ) async {

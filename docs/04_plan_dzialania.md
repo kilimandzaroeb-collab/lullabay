@@ -48,7 +48,7 @@
 ### Faza 4 — Dostępność i UI/UX (tydzień 11–12) — W TRAKCIE
 - [ ] Pełny przegląd `Semantics`, czytnika ekranu i skalowania tekstu — część widgetów ma etykiety semantyczne; wymaga testu na urządzeniu
 - [x] Statyczne testy WCAG AA dla kolorów tekstu i rzeczywistego przycisku formularza — `test/widget/accessibility_test.dart`; testów jeszcze nie uruchomiono
-- [ ] Tryb ciemny — aplikacja obsługuje obecnie wyłącznie jasny motyw; `midnight` jest jasnym kolorem akcentowym, nie paletą dark
+- [x] Tryb jasny/ciemny/System z wyborem w zakładce Profil, lokalnym zapisem i osobną semantyczną paletą dla ciemnego motywu — walidacja Fluttera i urządzenia pozostaje do wykonania
 - [x] Animacje i ilustracje — używane w aplikacji; sprawdzenie układu i animacji wymaga urządzenia
 - [ ] Testy użytkowników (min. 3 osoby z grupy docelowej)
 - [ ] Zatwierdzenie przez użytkownika: czy aplikacja jest czytelna i dostępna?

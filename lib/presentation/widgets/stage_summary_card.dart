@@ -84,12 +84,12 @@ class StageSummaryCard extends StatelessWidget {
     final card = Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: LullabayColors.cream,
+        color: context.lullabayColors.cream,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: LullabayColors.sage.withOpacity(0.38)),
+        border: Border.all(color: context.lullabayColors.sage.withOpacity(0.38)),
         boxShadow: [
           BoxShadow(
-            color: LullabayColors.charcoal.withOpacity(0.035),
+            color: context.lullabayColors.charcoal.withOpacity(0.035),
             blurRadius: 16,
             offset: const Offset(0, 5),
           ),
@@ -103,7 +103,7 @@ class StageSummaryCard extends StatelessWidget {
                 ? 'Twoja przestrzeń'
                 : 'Twój etap',
             style: LullabayTypography.labelSmall.copyWith(
-              color: LullabayColors.clay,
+              color: context.lullabayColors.clay,
               fontWeight: FontWeight.w600,
               letterSpacing: 1.2,
             ),
@@ -113,14 +113,14 @@ class StageSummaryCard extends StatelessWidget {
             big,
             style: LullabayTypography.displayLarge.copyWith(
               fontSize: 28,
-              color: LullabayColors.charcoal,
+              color: context.lullabayColors.charcoal,
             ),
           ),
           const SizedBox(height: 4),
           Text(
             sub,
             style: LullabayTypography.bodyMedium.copyWith(
-              color: LullabayColors.mutedText,
+              color: context.lullabayColors.mutedText,
             ),
           ),
           if (sizeComparison != null) ...[
@@ -134,8 +134,8 @@ class StageSummaryCard extends StatelessWidget {
               child: LinearProgressIndicator(
                 value: progress,
                 minHeight: 8,
-                backgroundColor: LullabayColors.sage.withOpacity(0.3),
-                valueColor: const AlwaysStoppedAnimation(LullabayColors.leaf),
+                backgroundColor: context.lullabayColors.sage.withOpacity(0.3),
+                valueColor: AlwaysStoppedAnimation(context.lullabayColors.leaf),
               ),
             ),
           ],
@@ -148,15 +148,15 @@ class StageSummaryCard extends StatelessWidget {
                       ? 'Otwórz katalog wiedzy'
                       : 'Zobacz pełny widok etapu',
                   style: LullabayTypography.labelSmall.copyWith(
-                    color: LullabayColors.leaf,
+                    color: context.lullabayColors.leaf,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
                 const SizedBox(width: 4),
-                const Icon(
+                Icon(
                   Icons.arrow_forward,
                   size: 16,
-                  color: LullabayColors.leaf,
+                  color: context.lullabayColors.leaf,
                 ),
               ],
             ),
@@ -185,7 +185,7 @@ class _PregnancySizeComparisonView extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: LullabayColors.sage.withOpacity(0.2),
+        color: context.lullabayColors.sage.withOpacity(0.2),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
@@ -199,13 +199,13 @@ class _PregnancySizeComparisonView extends StatelessWidget {
                 Text(
                   'Orientacyjnie: wielkość jak',
                   style: LullabayTypography.labelSmall.copyWith(
-                    color: LullabayColors.mutedText,
+                    color: context.lullabayColors.mutedText,
                   ),
                 ),
                 Text(
                   comparison.item,
                   style: LullabayTypography.bodyMedium.copyWith(
-                    color: LullabayColors.charcoal,
+                    color: context.lullabayColors.charcoal,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -213,7 +213,7 @@ class _PregnancySizeComparisonView extends StatelessWidget {
                 Text(
                   'To obrazowe porównanie, nie pomiar medyczny.',
                   style: LullabayTypography.labelSmall.copyWith(
-                    color: LullabayColors.mutedText,
+                    color: context.lullabayColors.mutedText,
                   ),
                 ),
               ],

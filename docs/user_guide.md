@@ -16,7 +16,7 @@ Profil można później zmienić w zakładce **Profil**. Usunięcie profilu nie 
 - **Etap** — dostępne zakresy treści dla ciąży lub dziecka. Materiały rozwoju dziecka kończą się obecnie na zakresie 6–12 miesięcy; przy starszym wieku aplikacja pokazuje komunikat o braku dopasowanej treści i nie oznacza ostatniego zakresu jako bieżącego.
 - **Wiedza** — katalog lokalnych modułów, wyszukiwanie, ulubione i historia. W szczególe modułu możesz udostępnić pełny PDF.
 - **Kalendarz** — własne wydarzenia, lista i widok miesiąca, statusy oraz opcjonalne przypomnienia lokalne. Sugestie terminów nie są obecnie dostępne.
-- **Profil** — podsumowanie danych oraz ustawienia i częstotliwość podpowiedzi.
+- **Profil** — podsumowanie danych, ustawienia podpowiedzi oraz wybór motywu Jasny/Ciemny/System.
 
 Ekrany szczegółowe modułu, wyszukiwania **Zapytaj**, dziennika opieki i edycji profilu mają widoczny przycisk powrotu. Systemowy przycisk lub gest Wstecz działa tak samo: wraca do poprzedniego ekranu, a gdy brak historii — do odpowiedniej zakładki. Z innej zakładki systemowy Wstecz wraca najpierw do **Dla mnie**; podczas onboardingu cofa do poprzedniego kroku.
 
@@ -30,7 +30,7 @@ Dane nie są obecnie synchronizowane pomiędzy urządzeniami. Aplikacja prosi o 
 
 ## Wygląd i dostępność
 
-Aplikacja używa jasnego motywu. Tryb ciemny nie jest obecnie zaimplementowany. W kodzie są statyczne testy kontrastu kolorów i rozmiaru wybranego przycisku, ale nie potwierdzono jeszcze całej aplikacji na czytniku ekranu ani przy powiększonym tekście.
+W zakładce **Profil** wybierz wygląd aplikacji: **Jasny**, **Ciemny** lub **System** (dopasowanie do ustawień urządzenia). Preferencja jest zapisywana lokalnie. Zmiany wyglądu i dostępności sprawdzono statycznie; testów Fluttera ani weryfikacji na czytniku ekranu lub urządzeniu jeszcze nie wykonano.
 
 ## Uruchomienie (dla deweloperów)
 

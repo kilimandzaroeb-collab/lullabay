@@ -28,9 +28,9 @@ class CalendarCorruptionNotice extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: LullabayColors.butter,
+        color: context.lullabayColors.butter,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: LullabayColors.dustyRose),
+        border: Border.all(color: context.lullabayColors.dustyRose),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -38,13 +38,13 @@ class CalendarCorruptionNotice extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(Icons.warning_amber_rounded, color: LullabayColors.leaf),
+              Icon(Icons.warning_amber_rounded, color: context.lullabayColors.leaf),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   'Wykryliśmy uszkodzone dane kalendarza',
                   style: LullabayTypography.bodyMedium.copyWith(
-                    color: LullabayColors.charcoal,
+                    color: context.lullabayColors.charcoal,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -55,7 +55,7 @@ class CalendarCorruptionNotice extends StatelessWidget {
           Text(
             detail,
             style: LullabayTypography.labelSmall.copyWith(
-              color: LullabayColors.mutedText,
+              color: context.lullabayColors.mutedText,
               height: 1.4,
             ),
           ),

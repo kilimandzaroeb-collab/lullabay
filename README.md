@@ -59,4 +59,4 @@ Nie commituj keystore ani haseł. Ustalony `applicationId` powinien pozostać ni
 
 ## Status
 
-Kod i dokumentacja są rozwijane. Ostatnie poprawki zostały sprawdzone statycznie, ale nie potwierdzono ich przez `flutter analyze`, `flutter test`, build ani próbę na urządzeniu. Motyw ciemny i podpis produkcyjny wymagają osobnej konfiguracji; aplikacji nie należy traktować jako gotowej do publikacji.
+Kod i dokumentacja są rozwijane. Ostatnie poprawki (w tym tryb Jasny/Ciemny/System dostępny w zakładce Profil) zostały sprawdzone statycznie, ale nie potwierdzono ich przez `flutter analyze`, `flutter test`, build ani próbę na urządzeniu. Podpis produkcyjny wymaga osobnej konfiguracji; aplikacji nie należy traktować jako gotowej do publikacji.

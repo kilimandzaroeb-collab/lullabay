@@ -218,7 +218,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         if (!didPop && !_saving && _step > 0) _previous();
       },
       child: Scaffold(
-        backgroundColor: LullabayColors.sand,
+        backgroundColor: context.lullabayColors.sand,
         body: SafeArea(
           child: Column(
             children: [
@@ -248,7 +248,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           IconButton(
             tooltip: 'Wstecz',
             onPressed: _step == 0 || _saving ? null : _previous,
-            icon: const Icon(Icons.arrow_back, color: LullabayColors.charcoal),
+            icon: Icon(Icons.arrow_back, color: context.lullabayColors.charcoal),
           ),
           Expanded(
             child: Column(
@@ -260,7 +260,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       'Krok ${_step + 1} z $_stepCount',
                       style: LullabayTypography.labelSmall.copyWith(
                         fontSize: 12,
-                        color: LullabayColors.mutedText,
+                        color: context.lullabayColors.mutedText,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -268,9 +268,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     TextButton(
                       onPressed: _saving ? null : _skipOnboarding,
                       style: TextButton.styleFrom(
-                        foregroundColor: LullabayColors.leaf,
+                        foregroundColor: context.lullabayColors.leaf,
                         padding: const EdgeInsets.symmetric(horizontal: 6),
-                        minimumSize: const Size(48, 44),
+                        minimumSize: const Size(48, 48),
                       ),
                       child: const Text('Pomiń'),
                     ),
@@ -286,8 +286,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                           height: 4,
                           decoration: BoxDecoration(
                             color: index <= _step
-                                ? LullabayColors.leaf
-                                : LullabayColors.sage.withOpacity(0.42),
+                                ? context.lullabayColors.leaf
+                                : context.lullabayColors.sage.withOpacity(0.42),
                             borderRadius: BorderRadius.circular(8),
                           ),
                         ),
@@ -336,12 +336,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           width: 76,
           height: 76,
           decoration: BoxDecoration(
-            color: LullabayColors.sage.withOpacity(0.32),
+            color: context.lullabayColors.sage.withOpacity(0.32),
             shape: BoxShape.circle,
           ),
-          child: const Icon(
+          child: Icon(
             Icons.spa_outlined,
-            color: LullabayColors.leaf,
+            color: context.lullabayColors.leaf,
             size: 38,
           ),
         ),
@@ -351,14 +351,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         'Witaj w Lullabay',
         style: LullabayTypography.displayLarge.copyWith(
           fontSize: 30,
-          color: LullabayColors.clay,
+          color: context.lullabayColors.clay,
         ),
       ),
       const SizedBox(height: 8),
       Text(
         'Spokojny przewodnik po wiedzy o ciąży, rodzicielstwie i codziennej opiece — w Twoim tempie.',
         style: LullabayTypography.bodyMedium.copyWith(
-          color: LullabayColors.mutedText,
+          color: context.lullabayColors.mutedText,
           height: 1.5,
         ),
       ),
@@ -391,7 +391,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               style: LullabayTypography.displayLarge.copyWith(
                 fontSize: 23,
                 height: 1.15,
-                color: LullabayColors.charcoal,
+                color: context.lullabayColors.charcoal,
               ),
             ),
             const SizedBox(height: 8),
@@ -400,7 +400,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               textAlign: TextAlign.center,
               style: LullabayTypography.bodyMedium.copyWith(
                 fontSize: 13,
-                color: LullabayColors.mutedText,
+                color: context.lullabayColors.mutedText,
                 height: 1.4,
               ),
             ),
@@ -469,7 +469,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         'Dopasuj podpowiedzi',
         style: LullabayTypography.displayLarge.copyWith(
           fontSize: 27,
-          color: LullabayColors.charcoal,
+          color: context.lullabayColors.charcoal,
         ),
       ),
       const SizedBox(height: 8),
@@ -480,7 +480,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 ? 'Wybierz rolę; na etapie planowania daty nie są potrzebne. Perspektywa i zainteresowania pozostają opcjonalne.'
                 : 'Wybierz rolę i datę, aby dopasować etap. Perspektywa, zainteresowania i pomiary pozostają opcjonalne.',
         style: LullabayTypography.bodyMedium.copyWith(
-          color: LullabayColors.mutedText,
+          color: context.lullabayColors.mutedText,
           height: 1.45,
         ),
       ),
@@ -495,7 +495,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       Text(
         'Nie określa Twojej roli ani tego, kto jest w ciąży.',
         style: LullabayTypography.labelSmall.copyWith(
-          color: LullabayColors.mutedText,
+          color: context.lullabayColors.mutedText,
         ),
       ),
       const SizedBox(height: 8),
@@ -509,15 +509,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             selected: selected,
             onSelected: (value) =>
                 setState(() => _gender = value ? gender : null),
-            selectedColor: LullabayColors.sage.withOpacity(0.45),
-            backgroundColor: LullabayColors.cream,
+            selectedColor: context.lullabayColors.sage.withOpacity(0.45),
+            backgroundColor: context.lullabayColors.cream,
             side: BorderSide(
               color: selected
-                  ? LullabayColors.leaf
-                  : LullabayColors.clay.withOpacity(0.25),
+                  ? context.lullabayColors.leaf
+                  : context.lullabayColors.clay.withOpacity(0.25),
             ),
             labelStyle: LullabayTypography.labelSmall.copyWith(
-              color: selected ? LullabayColors.leaf : LullabayColors.charcoal,
+              color: selected ? context.lullabayColors.leaf : context.lullabayColors.charcoal,
               fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
             ),
           );
@@ -535,7 +535,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         Text(
           'Wybierz rolę albo „Wolę nie określać”.',
           style: LullabayTypography.labelSmall.copyWith(
-            color: LullabayColors.mutedText,
+            color: context.lullabayColors.mutedText,
           ),
         ),
         const SizedBox(height: 8),
@@ -549,15 +549,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               selected: selected,
               onSelected: (value) =>
                   setState(() => _role = value ? role : null),
-              selectedColor: LullabayColors.sage.withOpacity(0.45),
-              backgroundColor: LullabayColors.cream,
+              selectedColor: context.lullabayColors.sage.withOpacity(0.45),
+              backgroundColor: context.lullabayColors.cream,
               side: BorderSide(
                 color: selected
-                    ? LullabayColors.leaf
-                    : LullabayColors.clay.withOpacity(0.25),
+                    ? context.lullabayColors.leaf
+                    : context.lullabayColors.clay.withOpacity(0.25),
               ),
               labelStyle: LullabayTypography.labelSmall.copyWith(
-                color: selected ? LullabayColors.leaf : LullabayColors.charcoal,
+                color: selected ? context.lullabayColors.leaf : context.lullabayColors.charcoal,
               ),
             );
           }).toList(),
@@ -584,15 +584,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           'Termin pozwala dopasować widok do tygodnia ciąży.',
           style: LullabayTypography.labelSmall.copyWith(
             fontSize: 12,
-            color: LullabayColors.mutedText,
+            color: context.lullabayColors.mutedText,
           ),
         ),
         const SizedBox(height: 8),
         ExpansionTile(
           tilePadding: const EdgeInsets.symmetric(horizontal: 12),
           childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-          backgroundColor: LullabayColors.cream,
-          collapsedBackgroundColor: LullabayColors.cream,
+          backgroundColor: context.lullabayColors.cream,
+          collapsedBackgroundColor: context.lullabayColors.cream,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
           ),
@@ -623,7 +623,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       labelText: 'Wzrost (cm)',
                       errorText: _lengthError,
                       filled: true,
-                      fillColor: LullabayColors.sand,
+                      fillColor: context.lullabayColors.sand,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
@@ -649,7 +649,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       labelText: 'Waga (g)',
                       errorText: _weightError,
                       filled: true,
-                      fillColor: LullabayColors.sand,
+                      fillColor: context.lullabayColors.sand,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
@@ -674,7 +674,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           'Data pozwala dopasować widok do wieku dziecka.',
           style: LullabayTypography.labelSmall.copyWith(
             fontSize: 12,
-            color: LullabayColors.mutedText,
+            color: context.lullabayColors.mutedText,
           ),
         ),
         const SizedBox(height: 18),
@@ -697,14 +697,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         'Co Cię interesuje?',
         style: LullabayTypography.displayLarge.copyWith(
           fontSize: 27,
-          color: LullabayColors.charcoal,
+          color: context.lullabayColors.charcoal,
         ),
       ),
       const SizedBox(height: 8),
       Text(
         'Wybierz dowolną liczbę tematów lub pomiń ten krok. Wybór pomaga w podpowiedziach, ale nie ogranicza katalogu Wiedza.',
         style: LullabayTypography.bodyMedium.copyWith(
-          color: LullabayColors.mutedText,
+          color: context.lullabayColors.mutedText,
           height: 1.45,
         ),
       ),
@@ -724,15 +724,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 _interests.remove(interest);
               }
             }),
-            selectedColor: LullabayColors.sage.withOpacity(0.45),
-            backgroundColor: LullabayColors.cream,
+            selectedColor: context.lullabayColors.sage.withOpacity(0.45),
+            backgroundColor: context.lullabayColors.cream,
             side: BorderSide(
               color: selected
-                  ? LullabayColors.leaf
-                  : LullabayColors.clay.withOpacity(0.25),
+                  ? context.lullabayColors.leaf
+                  : context.lullabayColors.clay.withOpacity(0.25),
             ),
             labelStyle: LullabayTypography.labelSmall.copyWith(
-              color: selected ? LullabayColors.leaf : LullabayColors.charcoal,
+              color: selected ? context.lullabayColors.leaf : context.lullabayColors.charcoal,
             ),
           );
         }).toList(),
@@ -756,12 +756,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           width: 68,
           height: 68,
           decoration: BoxDecoration(
-            color: LullabayColors.sage.withOpacity(0.32),
+            color: context.lullabayColors.sage.withOpacity(0.32),
             shape: BoxShape.circle,
           ),
-          child: const Icon(
+          child: Icon(
             Icons.check_rounded,
-            color: LullabayColors.leaf,
+            color: context.lullabayColors.leaf,
             size: 34,
           ),
         ),
@@ -771,14 +771,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         'Gotowe na spokojny start',
         style: LullabayTypography.displayLarge.copyWith(
           fontSize: 27,
-          color: LullabayColors.charcoal,
+          color: context.lullabayColors.charcoal,
         ),
       ),
       const SizedBox(height: 8),
       Text(
         'Podsumowanie możesz zmienić później w profilu. Nie ma obowiązkowych zadań ani harmonogramu.',
         style: LullabayTypography.bodyMedium.copyWith(
-          color: LullabayColors.mutedText,
+          color: context.lullabayColors.mutedText,
           height: 1.45,
         ),
       ),
@@ -808,7 +808,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       Text(
         'Profil zapisujemy lokalnie na tym urządzeniu. Nie musisz zakładać konta.',
         style: LullabayTypography.labelSmall.copyWith(
-          color: LullabayColors.mutedText,
+          color: context.lullabayColors.mutedText,
           height: 1.45,
         ),
       ),
@@ -846,20 +846,20 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             child: ElevatedButton(
               onPressed: _saving || !canContinue ? null : _next,
               style: ElevatedButton.styleFrom(
-                backgroundColor: LullabayColors.leaf,
-                foregroundColor: LullabayColors.cream,
+                backgroundColor: context.lullabayColors.leaf,
+                foregroundColor: context.lullabayColors.cream,
                 minimumSize: const Size.fromHeight(52),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(15),
                 ),
               ),
               child: _saving
-                  ? const SizedBox(
+                  ?  SizedBox(
                       width: 20,
                       height: 20,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: LullabayColors.cream,
+                        color: context.lullabayColors.cream,
                       ),
                     )
                   : Text(label),
@@ -869,8 +869,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             TextButton(
               onPressed: _saving ? null : _skipDetails,
               style: TextButton.styleFrom(
-                foregroundColor: LullabayColors.leaf,
-                minimumSize: const Size.fromHeight(44),
+                foregroundColor: context.lullabayColors.leaf,
+                minimumSize: const Size.fromHeight(48),
               ),
               child: const Text('Wprowadź dane później'),
             ),
@@ -911,10 +911,10 @@ class _StageChoiceCard extends StatelessWidget {
             constraints: const BoxConstraints(minHeight: 58),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
-              color: selected ? LullabayColors.mint : LullabayColors.cream,
+              color: selected ? context.lullabayColors.mint : context.lullabayColors.cream,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: selected ? LullabayColors.primary : LullabayColors.border,
+                color: selected ? context.lullabayColors.primary : context.lullabayColors.border,
                 width: selected ? 1.5 : 1,
               ),
             ),
@@ -925,8 +925,8 @@ class _StageChoiceCard extends StatelessWidget {
                   height: 40,
                   decoration: BoxDecoration(
                     color: selected
-                        ? LullabayColors.cream.withOpacity(0.8)
-                        : LullabayColors.sand,
+                        ? context.lullabayColors.cream.withOpacity(0.8)
+                        : context.lullabayColors.sand,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   alignment: Alignment.center,
@@ -942,7 +942,7 @@ class _StageChoiceCard extends StatelessWidget {
                       errorBuilder: (context, error, stackTrace) => Icon(
                         icon,
                         size: 23,
-                        color: LullabayColors.primaryDark,
+                        color: context.lullabayColors.primaryDark,
                       ),
                     ),
                   ),
@@ -953,17 +953,17 @@ class _StageChoiceCard extends StatelessWidget {
                     label,
                     style: LullabayTypography.bodyMedium.copyWith(
                       fontSize: 13,
-                      color: LullabayColors.charcoal,
+                      color: context.lullabayColors.charcoal,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
                 const SizedBox(width: 8),
                 if (selected)
-                  const Icon(
+                  Icon(
                     Icons.check_circle_rounded,
                     size: 20,
-                    color: LullabayColors.primaryDark,
+                    color: context.lullabayColors.primaryDark,
                   )
                 else
                   const SizedBox(width: 20),
@@ -992,7 +992,7 @@ class _DateSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: LullabayColors.cream,
+      color: context.lullabayColors.cream,
       borderRadius: BorderRadius.circular(15),
       child: InkWell(
         onTap: onTap,
@@ -1001,11 +1001,11 @@ class _DateSelector extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(15),
-            border: Border.all(color: LullabayColors.clay.withOpacity(0.24)),
+            border: Border.all(color: context.lullabayColors.clay.withOpacity(0.24)),
           ),
           child: Row(
             children: [
-              const Icon(Icons.event_outlined, color: LullabayColors.clay),
+              Icon(Icons.event_outlined, color: context.lullabayColors.clay),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
@@ -1015,7 +1015,7 @@ class _DateSelector extends StatelessWidget {
                       label,
                       style: LullabayTypography.labelSmall.copyWith(
                         fontSize: 12,
-                        color: LullabayColors.mutedText,
+                        color: context.lullabayColors.mutedText,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -1029,7 +1029,7 @@ class _DateSelector extends StatelessWidget {
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right, color: LullabayColors.clay),
+              Icon(Icons.chevron_right, color: context.lullabayColors.clay),
             ],
           ),
         ),
@@ -1055,14 +1055,14 @@ class _InfoPanel extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
-        color: LullabayColors.cream,
+        color: context.lullabayColors.cream,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: LullabayColors.sage.withOpacity(0.42)),
+        border: Border.all(color: context.lullabayColors.sage.withOpacity(0.42)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: LullabayColors.leaf, size: 22),
+          Icon(icon, color: context.lullabayColors.leaf, size: 22),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -1079,7 +1079,7 @@ class _InfoPanel extends StatelessWidget {
                 Text(
                   description,
                   style: LullabayTypography.labelSmall.copyWith(
-                    color: LullabayColors.mutedText,
+                    color: context.lullabayColors.mutedText,
                     height: 1.4,
                   ),
                 ),

@@ -67,7 +67,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
     final eventsAsync = ref.watch(calendarEventsProvider);
 
     return Scaffold(
-      backgroundColor: LullabayColors.sand,
+      backgroundColor: context.lullabayColors.sand,
       body: SafeArea(
         child: eventsAsync.when(
           data: (snapshot) => _buildCalendar(context, snapshot),
@@ -119,8 +119,8 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
               icon: const Icon(Icons.add),
               label: const Text('Dodaj wydarzenie'),
               style: ElevatedButton.styleFrom(
-                backgroundColor: LullabayColors.clay,
-                foregroundColor: LullabayColors.cream,
+                backgroundColor: context.lullabayColors.clay,
+                foregroundColor: context.lullabayColors.cream,
                 minimumSize: const Size.fromHeight(52),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
@@ -133,7 +133,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
             'Twoje wydarzenia',
             style: LullabayTypography.displayLarge.copyWith(
               fontSize: 21,
-              color: LullabayColors.leaf,
+              color: context.lullabayColors.leaf,
             ),
           ),
           const SizedBox(height: 12),
@@ -146,10 +146,10 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
                   label: Text(_filterLabel(filter)),
                   selected: _filter == filter,
                   onSelected: (_) => setState(() => _filter = filter),
-                  selectedColor: LullabayColors.mint,
-                  backgroundColor: LullabayColors.cream,
+                  selectedColor: context.lullabayColors.mint,
+                  backgroundColor: context.lullabayColors.cream,
                   labelStyle: LullabayTypography.labelSmall.copyWith(
-                    color: LullabayColors.charcoal,
+                    color: context.lullabayColors.charcoal,
                     fontWeight: _filter == filter
                         ? FontWeight.w600
                         : FontWeight.normal,
@@ -161,7 +161,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
           Text(
             'Rodzaj',
             style: LullabayTypography.labelSmall.copyWith(
-              color: LullabayColors.mutedText,
+              color: context.lullabayColors.mutedText,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -173,8 +173,8 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
                 label: const Text('Wszystkie'),
                 selected: _typeFilter == null,
                 onSelected: (_) => setState(() => _typeFilter = null),
-                selectedColor: LullabayColors.mint,
-                backgroundColor: LullabayColors.cream,
+                selectedColor: context.lullabayColors.mint,
+                backgroundColor: context.lullabayColors.cream,
               ),
               ChoiceChip(
                 label: const Text('Własne'),
@@ -182,8 +182,8 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
                 onSelected: (_) => setState(
                   () => _typeFilter = CalendarEventType.personal,
                 ),
-                selectedColor: LullabayColors.mint,
-                backgroundColor: LullabayColors.cream,
+                selectedColor: context.lullabayColors.mint,
+                backgroundColor: context.lullabayColors.cream,
               ),
             ],
           ),
@@ -191,7 +191,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
           Text(
             'Sugestie terminów nie są jeszcze dostępne; możesz dodawać własne wydarzenia.',
             style: LullabayTypography.labelSmall.copyWith(
-              color: LullabayColors.mutedText,
+              color: context.lullabayColors.mutedText,
               height: 1.4,
             ),
           ),
@@ -199,7 +199,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
           Text(
             'Widok',
             style: LullabayTypography.labelSmall.copyWith(
-              color: LullabayColors.mutedText,
+              color: context.lullabayColors.mutedText,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -213,8 +213,8 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
                 onSelected: (_) => setState(
                   () => _viewMode = _CalendarViewMode.list,
                 ),
-                selectedColor: LullabayColors.mint,
-                backgroundColor: LullabayColors.cream,
+                selectedColor: context.lullabayColors.mint,
+                backgroundColor: context.lullabayColors.cream,
               ),
               ChoiceChip(
                 label: const Text('Miesiąc'),
@@ -222,8 +222,8 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
                 onSelected: (_) => setState(
                   () => _viewMode = _CalendarViewMode.month,
                 ),
-                selectedColor: LullabayColors.mint,
-                backgroundColor: LullabayColors.cream,
+                selectedColor: context.lullabayColors.mint,
+                backgroundColor: context.lullabayColors.cream,
               ),
             ],
           ),
@@ -281,7 +281,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
               child: Text(
                 'Wydarzenia — ${_formatDate(_selectedDate)}',
                 style: LullabayTypography.bodyMedium.copyWith(
-                  color: LullabayColors.charcoal,
+                  color: context.lullabayColors.charcoal,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -301,7 +301,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
             child: Text(
               'Brak wydarzeń w tym dniu. Możesz dodać własne, jeśli chcesz.',
               style: LullabayTypography.labelSmall.copyWith(
-                color: LullabayColors.mutedText,
+                color: context.lullabayColors.mutedText,
                 height: 1.45,
               ),
             ),
@@ -502,7 +502,10 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Usuń', style: TextStyle(color: Colors.red)),
+            child: Text(
+              'Usuń',
+              style: TextStyle(color: Theme.of(dialogContext).colorScheme.error),
+            ),
           ),
         ],
       ),
@@ -554,9 +557,9 @@ class _CalendarMonthGrid extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: LullabayColors.cream,
+        color: context.lullabayColors.cream,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: LullabayColors.sage.withOpacity(0.55)),
+        border: Border.all(color: context.lullabayColors.sage.withOpacity(0.55)),
       ),
       child: Column(
         children: [
@@ -566,14 +569,14 @@ class _CalendarMonthGrid extends StatelessWidget {
                 tooltip: 'Poprzedni miesiąc',
                 onPressed: () => onMonthChanged(-1),
                 icon: const Icon(Icons.chevron_left),
-                color: LullabayColors.clay,
+                color: context.lullabayColors.clay,
               ),
               Expanded(
                 child: Text(
                   '${_monthName(month.month)} ${month.year}',
                   textAlign: TextAlign.center,
                   style: LullabayTypography.bodyMedium.copyWith(
-                    color: LullabayColors.charcoal,
+                    color: context.lullabayColors.charcoal,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -582,7 +585,7 @@ class _CalendarMonthGrid extends StatelessWidget {
                 tooltip: 'Następny miesiąc',
                 onPressed: () => onMonthChanged(1),
                 icon: const Icon(Icons.chevron_right),
-                color: LullabayColors.clay,
+                color: context.lullabayColors.clay,
               ),
             ],
           ),
@@ -602,7 +605,7 @@ class _CalendarMonthGrid extends StatelessWidget {
                     child: Text(
                       weekday,
                       style: LullabayTypography.labelSmall.copyWith(
-                        color: LullabayColors.mutedText,
+                        color: context.lullabayColors.mutedText,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -653,12 +656,12 @@ class _CalendarMonthGrid extends StatelessWidget {
                   child: Container(
                     decoration: BoxDecoration(
                       color: isSelected
-                          ? LullabayColors.sage.withOpacity(0.65)
-                          : LullabayColors.sand,
+                          ? context.lullabayColors.sage.withOpacity(0.65)
+                          : context.lullabayColors.sand,
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
                         color: isToday
-                            ? LullabayColors.clay
+                            ? context.lullabayColors.clay
                             : Colors.transparent,
                         width: isToday ? 1.4 : 1,
                       ),
@@ -669,7 +672,7 @@ class _CalendarMonthGrid extends StatelessWidget {
                         Text(
                           '$dayNumber',
                           style: LullabayTypography.labelSmall.copyWith(
-                            color: LullabayColors.charcoal,
+                            color: context.lullabayColors.charcoal,
                             fontWeight: isSelected || isToday
                                 ? FontWeight.w700
                                 : FontWeight.normal,
@@ -681,14 +684,14 @@ class _CalendarMonthGrid extends StatelessWidget {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               if (hasPersonal)
-                                const _CalendarEventDot(
-                                  color: LullabayColors.clay,
+                                _CalendarEventDot(
+                                  color: context.lullabayColors.clay,
                                 ),
                               if (hasPersonal && hasSuggested)
                                 const SizedBox(width: 3),
                               if (hasSuggested)
-                                const _CalendarEventDot(
-                                  color: LullabayColors.leaf,
+                                _CalendarEventDot(
+                                  color: context.lullabayColors.leaf,
                                 ),
                             ],
                           ),
@@ -705,15 +708,15 @@ class _CalendarMonthGrid extends StatelessWidget {
             spacing: 14,
             runSpacing: 6,
             children: [
-              const _CalendarMonthLegend(
-                color: LullabayColors.clay,
+              _CalendarMonthLegend(
+                color: context.lullabayColors.clay,
                 label: 'Własne',
               ),
               if (events.any(
                 (event) => event.type == CalendarEventType.suggested,
               ))
-                const _CalendarMonthLegend(
-                  color: LullabayColors.leaf,
+                _CalendarMonthLegend(
+                  color: context.lullabayColors.leaf,
                   label: 'Sugestie',
                 ),
             ],
@@ -758,7 +761,7 @@ class _CalendarMonthLegend extends StatelessWidget {
         Text(
           label,
           style: LullabayTypography.labelSmall.copyWith(
-            color: LullabayColors.mutedText,
+            color: context.lullabayColors.mutedText,
           ),
         ),
       ],
@@ -791,9 +794,9 @@ class _CalendarEventCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: LullabayColors.cream,
+        color: context.lullabayColors.cream,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: LullabayColors.sage.withOpacity(0.45)),
+        border: Border.all(color: context.lullabayColors.sage.withOpacity(0.45)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -805,7 +808,7 @@ class _CalendarEventCard extends StatelessWidget {
                 child: Text(
                   event.title,
                   style: LullabayTypography.bodyMedium.copyWith(
-                    color: LullabayColors.charcoal,
+                    color: context.lullabayColors.charcoal,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -908,7 +911,7 @@ class _CalendarEventCard extends StatelessWidget {
             _EventDetail(
               icon: Icons.notifications_none,
               text: 'Ustawienie przypomnienia: ${event.reminderLabel}',
-              color: LullabayColors.leaf,
+              color: context.lullabayColors.leaf,
             ),
           ],
         ],
@@ -920,26 +923,27 @@ class _CalendarEventCard extends StatelessWidget {
 class _EventDetail extends StatelessWidget {
   final IconData icon;
   final String text;
-  final Color color;
+  final Color? color;
 
   const _EventDetail({
     required this.icon,
     required this.text,
-    this.color = LullabayColors.charcoal,
+    this.color,
   });
 
   @override
   Widget build(BuildContext context) {
+    final detailColor = color ?? context.lullabayColors.charcoal;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 17, color: color.withOpacity(0.72)),
+        Icon(icon, size: 17, color: detailColor.withOpacity(0.72)),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
             text,
             style: LullabayTypography.labelSmall.copyWith(
-              color: color.withOpacity(0.8),
+              color: detailColor.withOpacity(0.8),
               height: 1.4,
             ),
           ),
@@ -960,18 +964,18 @@ class _EventTag extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
       decoration: BoxDecoration(
-        color: LullabayColors.sand,
+        color: context.lullabayColors.sand,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 14, color: LullabayColors.clay),
+          Icon(icon, size: 14, color: context.lullabayColors.clay),
           const SizedBox(width: 5),
           Text(
             label,
             style: LullabayTypography.labelSmall.copyWith(
-              color: LullabayColors.charcoal,
+              color: context.lullabayColors.charcoal,
             ),
           ),
         ],
@@ -987,16 +991,16 @@ class _ReminderInfoCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: LullabayColors.sage.withOpacity(0.28),
+        color: context.lullabayColors.sage.withOpacity(0.28),
         borderRadius: BorderRadius.circular(14),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(
+          Icon(
             Icons.notifications_none,
             size: 20,
-            color: LullabayColors.leaf,
+            color: context.lullabayColors.leaf,
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -1006,7 +1010,7 @@ class _ReminderInfoCard extends StatelessWidget {
               'powiadomienia nie ujawnia nazwy, miejsca ani notatki wydarzenia. '
               'Czas dostarczenia może zależeć od ustawień Androida.',
               style: LullabayTypography.labelSmall.copyWith(
-                color: LullabayColors.mutedText,
+                color: context.lullabayColors.mutedText,
                 height: 1.45,
               ),
             ),
@@ -1030,22 +1034,22 @@ class _EmptyCalendarState extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: LullabayColors.cream,
+        color: context.lullabayColors.cream,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
         children: [
-          const Icon(
+          Icon(
             Icons.event_note,
             size: 38,
-            color: LullabayColors.clay,
+            color: context.lullabayColors.clay,
           ),
           const SizedBox(height: 12),
           Text(
             isUpcoming ? 'Nie masz nadchodzących wydarzeń' : 'Brak wydarzeń',
             textAlign: TextAlign.center,
             style: LullabayTypography.bodyMedium.copyWith(
-              color: LullabayColors.charcoal,
+              color: context.lullabayColors.charcoal,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -1057,7 +1061,7 @@ class _EmptyCalendarState extends StatelessWidget {
                 : 'W tej kategorii nie ma jeszcze wydarzeń.',
             textAlign: TextAlign.center,
             style: LullabayTypography.labelSmall.copyWith(
-              color: LullabayColors.mutedText,
+              color: context.lullabayColors.mutedText,
               height: 1.45,
             ),
           ),
@@ -1088,7 +1092,7 @@ class _CalendarLoadError extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.error_outline, color: LullabayColors.clay, size: 36),
+            Icon(Icons.error_outline, color: context.lullabayColors.clay, size: 36),
             const SizedBox(height: 12),
             const Text('Nie udało się wczytać kalendarza.'),
             const SizedBox(height: 12),
@@ -1379,7 +1383,7 @@ class _EventEditorDialogState extends State<_EventEditorDialog> {
                   'jeśli wyprzedzenie już minęło, powiadomienie nie będzie '
                   'planowane. Android może dostarczyć je z opóźnieniem.',
                   style: LullabayTypography.labelSmall.copyWith(
-                    color: LullabayColors.mutedText,
+                    color: context.lullabayColors.mutedText,
                     height: 1.4,
                   ),
                 ),
@@ -1396,8 +1400,8 @@ class _EventEditorDialogState extends State<_EventEditorDialog> {
         ElevatedButton(
           onPressed: _save,
           style: ElevatedButton.styleFrom(
-            backgroundColor: LullabayColors.clay,
-            foregroundColor: LullabayColors.cream,
+            backgroundColor: context.lullabayColors.clay,
+            foregroundColor: context.lullabayColors.cream,
           ),
           child: const Text('Zapisz'),
         ),

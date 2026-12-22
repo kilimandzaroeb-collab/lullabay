@@ -33,17 +33,17 @@ class ModuleScreen extends ConsumerWidget {
     final libraryAsync = ref.watch(contentLibraryProvider);
     final library = libraryAsync.asData?.value ?? ContentLibraryState.empty;
     return Scaffold(
-      backgroundColor: LullabayColors.sand,
+      backgroundColor: context.lullabayColors.sand,
       appBar: AppBar(
         automaticallyImplyLeading: false,
         leading: const RouteBackButton(fallbackLocation: '/wiedza'),
-        backgroundColor: LullabayColors.sand,
-        foregroundColor: LullabayColors.clay,
+        backgroundColor: context.lullabayColors.sand,
+        foregroundColor: context.lullabayColors.clay,
         title: Text(
           title,
           style: LullabayTypography.displayLarge.copyWith(
             fontSize: 22,
-            color: LullabayColors.charcoal,
+            color: context.lullabayColors.charcoal,
           ),
         ),
       ),
@@ -141,7 +141,7 @@ class ModuleScreen extends ConsumerWidget {
                 icon: const Icon(Icons.picture_as_pdf_outlined),
                 label: const Text('Eksportuj cały moduł jako PDF'),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: LullabayColors.primaryDark,
+                  foregroundColor: context.lullabayColors.primaryDark,
                   minimumSize: const Size.fromHeight(48),
                 ),
               ),
@@ -195,7 +195,7 @@ class ModuleScreen extends ConsumerWidget {
               icon: const Icon(Icons.view_list_outlined),
               label: const Text('Pokaż wszystkie tematy modułu'),
               style: OutlinedButton.styleFrom(
-                foregroundColor: LullabayColors.clay,
+                foregroundColor: context.lullabayColors.clay,
                 minimumSize: const Size.fromHeight(48),
               ),
             ),
@@ -243,12 +243,12 @@ class _ModuleStageCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: LullabayColors.cream,
+        color: context.lullabayColors.cream,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: LullabayColors.sage.withOpacity(0.38)),
+        border: Border.all(color: context.lullabayColors.sage.withOpacity(0.38)),
         boxShadow: [
           BoxShadow(
-            color: LullabayColors.charcoal.withOpacity(0.035),
+            color: context.lullabayColors.charcoal.withOpacity(0.035),
             blurRadius: 16,
             offset: const Offset(0, 5),
           ),
@@ -265,7 +265,7 @@ class _ModuleStageCard extends StatelessWidget {
                   title,
                   style: LullabayTypography.displayLarge.copyWith(
                     fontSize: 22,
-                    color: LullabayColors.charcoal,
+                    color: context.lullabayColors.charcoal,
                   ),
                 ),
               ),
@@ -276,7 +276,7 @@ class _ModuleStageCard extends StatelessWidget {
                 onPressed: onToggleFavorite,
                 icon: Icon(
                   isFavorite ? Icons.bookmark : Icons.bookmark_border,
-                  color: LullabayColors.clay,
+                  color: context.lullabayColors.clay,
                 ),
               ),
             ],
@@ -285,7 +285,7 @@ class _ModuleStageCard extends StatelessWidget {
           Text(
             rangeLabel,
             style: LullabayTypography.labelSmall.copyWith(
-              color: LullabayColors.leaf,
+              color: context.lullabayColors.leaf,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -311,7 +311,7 @@ class _ModuleDisclaimer extends StatelessWidget {
       'Treści mają charakter edukacyjny i nie zastępują indywidualnej '
       'konsultacji ze specjalistą.',
       style: LullabayTypography.labelSmall.copyWith(
-        color: LullabayColors.mutedText,
+        color: context.lullabayColors.mutedText,
         height: 1.45,
       ),
     );
@@ -329,19 +329,19 @@ class _ModuleLibraryErrorBanner extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: LullabayColors.cream,
+        color: context.lullabayColors.cream,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: LullabayColors.border),
+        border: Border.all(color: context.lullabayColors.border),
       ),
       child: Row(
         children: [
-          const Icon(Icons.info_outline, color: LullabayColors.primaryDark),
+          Icon(Icons.info_outline, color: context.lullabayColors.primaryDark),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               'Nie udało się wczytać ulubionych i historii.',
               style: LullabayTypography.labelSmall.copyWith(
-                color: LullabayColors.mutedText,
+                color: context.lullabayColors.mutedText,
               ),
             ),
           ),
@@ -371,14 +371,14 @@ class _ModuleMessage extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.menu_book_outlined, size: 36, color: LullabayColors.clay),
+            Icon(Icons.menu_book_outlined, size: 36, color: context.lullabayColors.clay),
             const SizedBox(height: 12),
             Text(
               title,
               textAlign: TextAlign.center,
               style: LullabayTypography.displayLarge.copyWith(
                 fontSize: 22,
-                color: LullabayColors.charcoal,
+                color: context.lullabayColors.charcoal,
               ),
             ),
             const SizedBox(height: 8),
@@ -386,7 +386,7 @@ class _ModuleMessage extends StatelessWidget {
               message,
               textAlign: TextAlign.center,
               style: LullabayTypography.bodyMedium.copyWith(
-                color: LullabayColors.mutedText,
+                color: context.lullabayColors.mutedText,
               ),
             ),
             if (onRetry != null) ...[

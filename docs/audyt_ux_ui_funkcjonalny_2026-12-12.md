@@ -19,15 +19,18 @@
 - Błędy ładowania: dodano retry dla profilu, modułu, biblioteki treści i ustawień podpowiedzi; błędy ulubionych/historii nie są już przedstawiane jako pusty katalog.
 - Eksport PDF modułu został podłączony do wielostronicowego udostępniania. README, instrukcja Androida i roadmapa zostały skorygowane; usunięto nieużywany provider z `UnimplementedError`.
 - Nawigacja: szczegół modułu, „Zapytaj”, dziennik opieki i edycja profilu mają jawny przycisk powrotu oraz obsługę systemowego Wstecz. Powrót używa stosu GoRoutera, a bez historii prowadzi do bezpiecznej zakładki; z pozostałych zakładek systemowy Wstecz wraca do strony głównej, a onboarding cofa krok. Edycja profilu zachowuje ten sam fallback po zapisie.
+- Powiadomienia: wyznaczanie następnej godziny 10:00 używa lokalnej daty kalendarzowej zamiast dodawania stałych dób, co zapobiega przesunięciu godziny przy zmianie czasu. Dodano testy regresyjne dla obu zmian czasu w Warszawie; wynik testów pozostaje nieznany.
+- Dostępność: zwiększono do minimum 48×48 dp małe cele dotykowe w katalogu, onboardingu i formularzu karmienia; dodano testy geometrii przycisków ulubionych i formularza.
+- PDF: generowanie odseparowano od systemowego udostępniania, dodano stopki z numeracją stron i większy limit wielostronicowych eksportów; dodano testy poprawności nagłówka PDF i pustego dziennika.
+- Motyw: dodano wybór Jasny/Ciemny/System w Profilu, zapis lokalny przez `shared_preferences`, osobne palety semantyczne oraz aktywne motywy Fluttera; testy i urządzenie nie zostały jeszcze uruchomione.
 
 **Nadal otwarte / wymagające decyzji lub środowiska:**
 
 - `pubspec.lock` nadal nie zawiera wpisów dla zadeklarowanych zależności powiadomień i zachowuje nieaktualny wpis Isar po usunięciu tej zależności z `pubspec.yaml`; trzeba wygenerować go od nowa przez Flutter SDK / `flutter pub get`.
 - W katalogu Android jest `gradle-wrapper.properties`, ale brak skryptów `gradlew` / `gradlew.bat` i `gradle-wrapper.jar` (wyklucza je `android/.gitignore`). Przed buildem trzeba zapewnić zgodny wrapper albo potwierdzić systemowy Gradle.
-- Nie uruchomiono testów, `flutter analyze`, formatowania ani builda. Dodano testy parsera pomiarów i profilu, test aktualizacji date pickera, testy uszkodzonego kalendarza oraz testy widgetowe powrotu przyciskiem i systemowym Wstecz (także nawigacji zakładek i onboardingu); wynik ich wykonania jest nieznany.
+- Nie uruchomiono testów, `flutter analyze`, formatowania ani builda w tym środowisku. Dodano testy parsera pomiarów i profilu, kalendarza, nawigacji, celów dotykowych, DST powiadomień, generowania PDF i lokalnego zapisu preferencji motywu; wyniki nowych testów nadal wymagają potwierdzenia w lokalnym Flutterze.
 - Nie sprawdzono powiadomień, PDF, układu, czytnika ekranu, touch targets ani trybów odmowy zgody na emulatorze/urządzeniu.
 - Docelowy identyfikator Androida i klucz podpisujący pozostają niepodane; release jest celowo niedostępny do czasu ich konfiguracji.
-- Motyw ciemny nie został zaimplementowany; dokumentacja nie deklaruje go już jako gotowego.
 - Kalendarz i reszta modułów rozwoju nadal nie mają nowych treści dla dziecka po 12. miesiącu; UI nie przypisuje mu błędnie ostatniego zakresu.
 
 ## Wnioski w skrócie
@@ -126,7 +129,7 @@ Motyw w `lib/main.dart:82–90` ustawia mały tekst przycisków na kremowym `#FF
 
 Dodatkowo `main.dart:114` wymusza `ThemeMode.light` i nie definiuje aktywnego `darkTheme`, mimo że `docs/04_plan_dzialania.md:48–50` oznacza tryb nocny jako gotowy. `midnight` jest jasnym kolorem (`#DDEBF0`), nie ciemną paletą.
 
-**Dalszy krok:** podnieść kontrast CTA i małych opisów oraz zdecydować, czy tryb ciemny jest w zakresie; jeśli tak, zaimplementować go i dodać testy rzeczywistych par tekst/tło.
+**Status po poprawkach:** wprowadzono palety dla jasnego i ciemnego motywu oraz wybór Jasny/Ciemny/System w Profilu z lokalnym zapisem. Wartości palety są stosowane w ekranach przez `BuildContext.lullabayColors`. Nadal należy wykonać testy rzeczywistych par kolor/tło i sprawdzić wygląd na urządzeniu; wcześniejsze stwierdzenie wyżej opisuje stan bazowy przed poprawką.
 
 #### 11. PDF modułu jest szkieletem, nie eksportem
 
@@ -182,6 +185,6 @@ Dodatkowo `main.dart:114` wymusza `ThemeMode.light` i nie definiuje aktywnego `d
 3. Na emulatorze/urządzeniu sprawdzić Android 13+: przyznanie/odmowę zgody, przypomnienie kalendarza, powiadomienie cykliczne, restart, zmianę strefy czasu oraz działanie systemowego udostępniania PDF.
 4. Przejrzeć nowe testy widgetowe i dodać brakujące testy integracyjne pełnych przepływów profilu/kalendarza; obecnie nie ma testów nawigacji powiadomień ani testu UI dla komunikatu o dziecku po 12. miesiącu.
 5. Zmierzyć kontrast wszystkich rzeczywistych par kolorów/tła i hit targets w głównych przepływach; sprawdzić semantykę czytnika ekranu, powiększony tekst i brak poziomego przepełnienia.
-6. Potwierdzić produktowo, czy tryb ciemny i materiały po 12. miesiącu mają wejść do zakresu; obecny kod i dokumentacja nie deklarują ich jako gotowych.
+6. Zweryfikować na Flutterze i urządzeniu wybór motywu Jasny/Ciemny/System (w tym reakcję na zmianę ustawienia systemu) oraz potwierdzić zakres treści po 12. miesiącu.
 
 **Do wykonania tych kroków wynik pozostaje statycznym przeglądem i zestawem poprawek, nie potwierdzeniem poprawności runtime ani gotowości release.**

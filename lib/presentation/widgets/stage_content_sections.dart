@@ -33,7 +33,7 @@ class StageContentSections extends StatelessWidget {
         Text(
           content,
           style: LullabayTypography.bodyMedium.copyWith(
-            color: LullabayColors.mutedText,
+            color: context.lullabayColors.mutedText,
             height: 1.6,
           ),
         ),
@@ -94,13 +94,13 @@ class _StageBulletSection extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, size: 19, color: LullabayColors.clay),
+            Icon(icon, size: 19, color: context.lullabayColors.clay),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
                 title,
                 style: LullabayTypography.bodyMedium.copyWith(
-                  color: LullabayColors.charcoal,
+                  color: context.lullabayColors.charcoal,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -120,8 +120,8 @@ class _StageBulletSection extends StatelessWidget {
                     child: Container(
                       width: 5,
                       height: 5,
-                      decoration: const BoxDecoration(
-                        color: LullabayColors.leaf,
+                      decoration: BoxDecoration(
+                        color: context.lullabayColors.leaf,
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -131,7 +131,7 @@ class _StageBulletSection extends StatelessWidget {
                     child: Text(
                       item,
                       style: LullabayTypography.bodyMedium.copyWith(
-                        color: LullabayColors.mutedText,
+                        color: context.lullabayColors.mutedText,
                         height: 1.45,
                       ),
                     ),

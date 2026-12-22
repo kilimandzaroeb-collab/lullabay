@@ -58,10 +58,10 @@ class MainShell extends StatelessWidget {
       child: Scaffold(
         body: navigationShell,
         bottomNavigationBar: DecoratedBox(
-          decoration: const BoxDecoration(
-            color: LullabayColors.cream,
+          decoration: BoxDecoration(
+            color: context.lullabayColors.cream,
             border: Border(
-              top: BorderSide(color: LullabayColors.border, width: 0.7),
+              top: BorderSide(color: context.lullabayColors.border, width: 0.7),
             ),
           ),
           child: SafeArea(
@@ -113,7 +113,7 @@ class _ShellDestinationButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? LullabayColors.primaryDark : LullabayColors.mutedText;
+    final color = selected ? context.lullabayColors.primaryDark : context.lullabayColors.mutedText;
     return Semantics(
       button: true,
       selected: selected,

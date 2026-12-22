@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import 'colors.dart';
-
 /// Typography tuned to the compact, native Android mock-up.
-/// Roboto is the system face on Android and keeps labels crisp at small sizes.
+/// Colors are inherited from the active Theme so text remains legible in both
+/// light and dark modes. Presentation widgets can still override a color via
+/// `copyWith` using their semantic palette tokens.
 class LullabayTypography {
   static const String fontFamily = 'Roboto';
 
@@ -12,7 +12,6 @@ class LullabayTypography {
     fontSize: 26,
     fontWeight: FontWeight.w700,
     height: 1.16,
-    color: LullabayColors.text,
   );
 
   static const TextStyle bodyMedium = TextStyle(
@@ -20,7 +19,6 @@ class LullabayTypography {
     fontSize: 14,
     fontWeight: FontWeight.w400,
     height: 1.45,
-    color: LullabayColors.text,
   );
 
   static const TextStyle labelSmall = TextStyle(
@@ -28,6 +26,5 @@ class LullabayTypography {
     fontSize: 12,
     fontWeight: FontWeight.w400,
     height: 1.35,
-    color: LullabayColors.primary,
   );
 }

@@ -245,12 +245,12 @@ class _ProfileFormState extends State<ProfileForm> {
                 selected: selected,
                 onSelected: (value) =>
                     setState(() => _gender = value ? gender : null),
-                selectedColor: LullabayColors.mint,
-                backgroundColor: LullabayColors.cream,
+                selectedColor: context.lullabayColors.mint,
+                backgroundColor: context.lullabayColors.cream,
                 labelStyle: LullabayTypography.labelSmall.copyWith(
                   color: selected
-                      ? LullabayColors.leaf
-                      : LullabayColors.charcoal,
+                      ? context.lullabayColors.leaf
+                      : context.lullabayColors.charcoal,
                 ),
               );
             }).toList(),
@@ -272,12 +272,12 @@ class _ProfileFormState extends State<ProfileForm> {
                   label: Text(role.label),
                   selected: selected,
                   onSelected: (_) => setState(() => _role = role),
-                  selectedColor: LullabayColors.mint,
-                  backgroundColor: LullabayColors.cream,
+                  selectedColor: context.lullabayColors.mint,
+                  backgroundColor: context.lullabayColors.cream,
                   labelStyle: LullabayTypography.labelSmall.copyWith(
                     color: selected
-                        ? LullabayColors.leaf
-                        : LullabayColors.charcoal,
+                        ? context.lullabayColors.leaf
+                        : context.lullabayColors.charcoal,
                   ),
                 );
               }).toList(),
@@ -322,14 +322,14 @@ class _ProfileFormState extends State<ProfileForm> {
                       labelText: 'Wzrost (cm)',
                       errorText: _lengthError,
                       filled: true,
-                      fillColor: LullabayColors.sand,
+                      fillColor: context.lullabayColors.sand,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(color: LullabayColors.border),
+                        borderSide: BorderSide(color: context.lullabayColors.border),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(color: LullabayColors.border),
+                        borderSide: BorderSide(color: context.lullabayColors.border),
                       ),
                     ),
                   ),
@@ -353,14 +353,14 @@ class _ProfileFormState extends State<ProfileForm> {
                       labelText: 'Waga (g)',
                       errorText: _weightError,
                       filled: true,
-                      fillColor: LullabayColors.sand,
+                      fillColor: context.lullabayColors.sand,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(color: LullabayColors.border),
+                        borderSide: BorderSide(color: context.lullabayColors.border),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(color: LullabayColors.border),
+                        borderSide: BorderSide(color: context.lullabayColors.border),
                       ),
                     ),
                   ),
@@ -402,12 +402,12 @@ class _ProfileFormState extends State<ProfileForm> {
                     _interests.remove(interest);
                   }
                 }),
-                selectedColor: LullabayColors.mint,
-                backgroundColor: LullabayColors.cream,
+                selectedColor: context.lullabayColors.mint,
+                backgroundColor: context.lullabayColors.cream,
                 labelStyle: LullabayTypography.labelSmall.copyWith(
                   color: selected
-                      ? LullabayColors.leaf
-                      : LullabayColors.charcoal,
+                      ? context.lullabayColors.leaf
+                      : context.lullabayColors.charcoal,
                 ),
               );
             }).toList(),
@@ -421,20 +421,20 @@ class _ProfileFormState extends State<ProfileForm> {
           child: ElevatedButton(
             onPressed: _saving ? null : _submit,
             style: ElevatedButton.styleFrom(
-              backgroundColor: LullabayColors.primary,
-              foregroundColor: LullabayColors.cream,
+              backgroundColor: context.lullabayColors.primary,
+              foregroundColor: context.lullabayColors.cream,
               minimumSize: const Size.fromHeight(52),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),
             ),
             child: _saving
-                ? const SizedBox(
+                ?  SizedBox(
                     width: 20,
                     height: 20,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      color: LullabayColors.cream,
+                      color: context.lullabayColors.cream,
                     ),
                   )
                 : Text(widget.submitLabel),
@@ -462,9 +462,9 @@ class _FormSection extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: LullabayColors.cream,
+        color: context.lullabayColors.cream,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: LullabayColors.sage.withOpacity(0.36)),
+        border: Border.all(color: context.lullabayColors.sage.withOpacity(0.36)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -474,7 +474,7 @@ class _FormSection extends StatelessWidget {
             style: LullabayTypography.displayLarge.copyWith(
               fontSize: 17,
               height: 1.2,
-              color: LullabayColors.charcoal,
+              color: context.lullabayColors.charcoal,
             ),
           ),
           if (description != null) ...[
@@ -482,7 +482,7 @@ class _FormSection extends StatelessWidget {
             Text(
               description!,
               style: LullabayTypography.labelSmall.copyWith(
-                color: LullabayColors.mutedText,
+                color: context.lullabayColors.mutedText,
                 height: 1.4,
               ),
             ),
@@ -523,11 +523,11 @@ class _StatusCard extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 10),
           decoration: BoxDecoration(
             color: selected
-                ? LullabayColors.mint.withOpacity(0.8)
-                : LullabayColors.sand,
+                ? context.lullabayColors.mint.withOpacity(0.8)
+                : context.lullabayColors.sand,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: selected ? LullabayColors.primary : LullabayColors.border,
+              color: selected ? context.lullabayColors.primary : context.lullabayColors.border,
               width: selected ? 1.5 : 1,
             ),
           ),
@@ -537,7 +537,7 @@ class _StatusCard extends StatelessWidget {
               Icon(
                 icon,
                 size: 28,
-                color: selected ? LullabayColors.leaf : LullabayColors.clay,
+                color: selected ? context.lullabayColors.leaf : context.lullabayColors.clay,
               ),
               const SizedBox(height: 6),
               Text(
@@ -545,8 +545,8 @@ class _StatusCard extends StatelessWidget {
                 style: LullabayTypography.labelSmall.copyWith(
                   fontSize: 12,
                   color: selected
-                      ? LullabayColors.leaf
-                      : LullabayColors.mutedText,
+                      ? context.lullabayColors.leaf
+                      : context.lullabayColors.mutedText,
                   fontWeight: FontWeight.w600,
                 ),
                 textAlign: TextAlign.center,
@@ -583,13 +583,13 @@ class _DateField extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         decoration: BoxDecoration(
-          color: LullabayColors.sand,
+          color: context.lullabayColors.sand,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: LullabayColors.border),
+          border: Border.all(color: context.lullabayColors.border),
         ),
         child: Row(
           children: [
-            const Icon(Icons.event, color: LullabayColors.clay),
+            Icon(Icons.event, color: context.lullabayColors.clay),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -598,7 +598,7 @@ class _DateField extends StatelessWidget {
                   Text(
                     label,
                     style: LullabayTypography.labelSmall.copyWith(
-                      color: LullabayColors.mutedText,
+                      color: context.lullabayColors.mutedText,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -606,17 +606,17 @@ class _DateField extends StatelessWidget {
                     value != null ? _format(value!) : 'Wybierz datę',
                     style: value != null
                         ? LullabayTypography.bodyMedium.copyWith(
-                            color: LullabayColors.charcoal,
+                            color: context.lullabayColors.charcoal,
                             fontWeight: FontWeight.w600,
                           )
                         : LullabayTypography.labelSmall.copyWith(
-                            color: LullabayColors.mutedText,
+                            color: context.lullabayColors.mutedText,
                           ),
                   ),
                 ],
               ),
             ),
-            const Icon(Icons.arrow_drop_down, color: LullabayColors.clay),
+            Icon(Icons.arrow_drop_down, color: context.lullabayColors.clay),
           ],
         ),
       ),

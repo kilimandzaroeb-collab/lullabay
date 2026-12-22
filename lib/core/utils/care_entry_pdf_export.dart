@@ -1,3 +1,6 @@
+import 'dart:typed_data';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -5,9 +8,18 @@ import 'package:printing/printing.dart';
 
 import '../../data/models/care_entry.dart';
 
-/// Creates a PDF only after the user explicitly chooses to export/share it.
+/// Creates and shares a PDF only after the user explicitly chooses to export.
 /// The journal itself remains stored locally on the device.
 Future<void> exportCareEntriesToPdf(List<CareEntry> entries) async {
+  await Printing.sharePdf(
+    bytes: await buildCareEntriesPdfBytes(entries),
+    filename: 'lullabay-dziennik-opieki.pdf',
+  );
+}
+
+/// Separates PDF generation from the platform share sheet for smoke testing.
+@visibleForTesting
+Future<Uint8List> buildCareEntriesPdfBytes(List<CareEntry> entries) async {
   final regular = pw.Font.ttf(
     await rootBundle.load('assets/fonts/Inter-Regular.ttf'),
   );
@@ -24,6 +36,29 @@ Future<void> exportCareEntriesToPdf(List<CareEntry> entries) async {
     pw.MultiPage(
       pageFormat: PdfPageFormat.a4,
       margin: const pw.EdgeInsets.all(36),
+      maxPages: 500,
+      footer: (context) => pw.Container(
+        margin: const pw.EdgeInsets.only(top: 12),
+        padding: const pw.EdgeInsets.only(top: 5),
+        decoration: pw.BoxDecoration(
+          border: pw.Border(
+            top: pw.BorderSide(color: PdfColors.grey300, width: 0.5),
+          ),
+        ),
+        child: pw.Row(
+          mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+          children: [
+            pw.Text(
+              'Lullabay · Prywatny dziennik opieki',
+              style: pw.TextStyle(font: regular, fontSize: 8),
+            ),
+            pw.Text(
+              'Strona ${context.pageNumber} z ${context.pagesCount}',
+              style: pw.TextStyle(font: regular, fontSize: 8),
+            ),
+          ],
+        ),
+      ),
       build: (context) => [
         pw.Text(
           'Prywatny dziennik opieki',
@@ -57,11 +92,17 @@ Future<void> exportCareEntriesToPdf(List<CareEntry> entries) async {
                   ),
                   if (_summary(entry).isNotEmpty) ...[
                     pw.SizedBox(height: 4),
-                    pw.Text(_summary(entry), style: pw.TextStyle(font: regular, fontSize: 9)),
+                    pw.Text(
+                      _summary(entry),
+                      style: pw.TextStyle(font: regular, fontSize: 9),
+                    ),
                   ],
                   if (entry.note != null) ...[
                     pw.SizedBox(height: 4),
-                    pw.Text(entry.note!, style: pw.TextStyle(font: regular, fontSize: 9)),
+                    pw.Text(
+                      entry.note!,
+                      style: pw.TextStyle(font: regular, fontSize: 9),
+                    ),
                   ],
                 ],
               ),
@@ -71,10 +112,7 @@ Future<void> exportCareEntriesToPdf(List<CareEntry> entries) async {
     ),
   );
 
-  await Printing.sharePdf(
-    bytes: await document.save(),
-    filename: 'lullabay-dziennik-opieki.pdf',
-  );
+  return document.save();
 }
 
 String _summary(CareEntry entry) {

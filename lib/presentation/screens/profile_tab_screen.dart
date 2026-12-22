@@ -8,6 +8,8 @@ import 'package:lullabay/core/design/illustrations.dart';
 import 'package:lullabay/core/design/typography.dart';
 import 'package:lullabay/core/providers/daily_suggestion_provider.dart';
 import 'package:lullabay/core/providers/profile_providers.dart';
+import 'package:lullabay/core/providers/theme_mode_provider.dart';
+import 'package:lullabay/core/settings/theme_mode_preference.dart';
 import 'package:lullabay/data/models/daily_suggestion_settings.dart';
 import 'package:lullabay/data/models/module_model.dart';
 import 'package:lullabay/data/models/user_profile.dart';
@@ -26,7 +28,7 @@ class ProfileTabScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final profileAsync = ref.watch(userProfileProvider);
     return Scaffold(
-      backgroundColor: LullabayColors.sand,
+      backgroundColor: context.lullabayColors.sand,
       body: SafeArea(
         child: profileAsync.when(
           data: (profile) => SingleChildScrollView(
@@ -50,14 +52,14 @@ class ProfileTabScreen extends ConsumerWidget {
                       width: double.infinity,
                       padding: const EdgeInsets.all(18),
                       decoration: BoxDecoration(
-                        color: LullabayColors.cream,
+                        color: context.lullabayColors.cream,
                         borderRadius: BorderRadius.circular(22),
                         border: Border.all(
-                          color: LullabayColors.sage.withOpacity(0.38),
+                          color: context.lullabayColors.sage.withOpacity(0.38),
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: LullabayColors.charcoal.withOpacity(0.035),
+                            color: context.lullabayColors.charcoal.withOpacity(0.035),
                             blurRadius: 16,
                             offset: const Offset(0, 5),
                           ),
@@ -71,7 +73,7 @@ class ProfileTabScreen extends ConsumerWidget {
                             style: LullabayTypography.bodyMedium.copyWith(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
-                              color: LullabayColors.charcoal,
+                              color: context.lullabayColors.charcoal,
                             ),
                           ),
                           const SizedBox(height: 14),
@@ -113,11 +115,11 @@ class ProfileTabScreen extends ConsumerWidget {
                               value:
                                   '${profile.babyWeightG!.toStringAsFixed(0)} g',
                             ),
-                          const Divider(height: 22, color: LullabayColors.border),
+                          Divider(height: 22, color: context.lullabayColors.border),
                           Text(
                             'Zainteresowania',
                             style: LullabayTypography.labelSmall.copyWith(
-                              color: LullabayColors.mutedText,
+                              color: context.lullabayColors.mutedText,
                             ),
                           ),
                           const SizedBox(height: 8),
@@ -127,7 +129,7 @@ class ProfileTabScreen extends ConsumerWidget {
                                   ? 'Nie wybrano — możesz przeglądać cały katalog wiedzy.'
                                   : 'Nie wybrano — dobieramy materiały tylko na podstawie etapu.',
                               style: LullabayTypography.labelSmall.copyWith(
-                                color: LullabayColors.mutedText,
+                                color: context.lullabayColors.mutedText,
                                 fontStyle: FontStyle.italic,
                               ),
                             )
@@ -139,12 +141,12 @@ class ProfileTabScreen extends ConsumerWidget {
                                   .map((interest) => Chip(
                                         label: Text(interest),
                                         backgroundColor:
-                                            LullabayColors.sage.withOpacity(0.3),
+                                            context.lullabayColors.sage.withOpacity(0.3),
                                         side: BorderSide.none,
                                         labelStyle:
                                             LullabayTypography.labelSmall
                                                 .copyWith(
-                                          color: LullabayColors.leaf,
+                                          color: context.lullabayColors.leaf,
                                         ),
                                       ))
                                   .toList(),
@@ -155,6 +157,8 @@ class ProfileTabScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 24),
                 ],
+                const _ThemeModePreferencesSection(),
+                const SizedBox(height: 24),
                 const _SuggestionPreferencesSection(),
                 const SizedBox(height: 24),
                 LullabayAnimations.fadeSlideUp(
@@ -166,8 +170,8 @@ class ProfileTabScreen extends ConsumerWidget {
                       icon: const Icon(Icons.edit_outlined),
                       label: const Text('Edytuj profil'),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: LullabayColors.primary,
-                        foregroundColor: LullabayColors.cream,
+                        backgroundColor: context.lullabayColors.primary,
+                        foregroundColor: context.lullabayColors.cream,
                         minimumSize: const Size.fromHeight(52),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),
@@ -241,7 +245,7 @@ class _InfoRow extends StatelessWidget {
           Text(
             label,
             style: LullabayTypography.labelSmall.copyWith(
-              color: LullabayColors.mutedText,
+              color: context.lullabayColors.mutedText,
             ),
           ),
           const SizedBox(width: 12),
@@ -250,7 +254,7 @@ class _InfoRow extends StatelessWidget {
               value,
               textAlign: TextAlign.end,
               style: LullabayTypography.bodyMedium.copyWith(
-                color: LullabayColors.charcoal,
+                color: context.lullabayColors.charcoal,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -258,6 +262,108 @@ class _InfoRow extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+class _ThemeModePreferencesSection extends ConsumerWidget {
+  const _ThemeModePreferencesSection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final preferenceAsync = ref.watch(themeModePreferenceProvider);
+    final preference =
+        preferenceAsync.asData?.value ?? ThemeModePreference.system;
+    final palette = context.lullabayColors;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: palette.cream,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: palette.sage.withOpacity(0.38)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Wygląd aplikacji',
+            style: LullabayTypography.displayLarge.copyWith(
+              fontSize: 20,
+              color: palette.leaf,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Wybierz jasny lub ciemny motyw albo dopasuj go do ustawień systemu. Zmiana jest zapisywana na tym urządzeniu.',
+            style: LullabayTypography.labelSmall.copyWith(
+              color: palette.mutedText,
+              height: 1.45,
+            ),
+          ),
+          const SizedBox(height: 14),
+          SizedBox(
+            width: double.infinity,
+            child: SegmentedButton<ThemeModePreference>(
+              segments: ThemeModePreference.values
+                  .map(
+                    (mode) => ButtonSegment<ThemeModePreference>(
+                      value: mode,
+                      label: Text(mode.label),
+                    ),
+                  )
+                  .toList(),
+              selected: {preference},
+              showSelectedIcon: false,
+              style: const ButtonStyle(
+                minimumSize: WidgetStatePropertyAll(Size(0, 48)),
+                tapTargetSize: MaterialTapTargetSize.padded,
+              ),
+              onSelectionChanged: preferenceAsync.asData == null
+                  ? null
+                  : (selection) {
+                      if (selection.isNotEmpty) {
+                        _savePreference(context, ref, selection.first);
+                      }
+                    },
+            ),
+          ),
+          if (preferenceAsync.hasError) ...[
+            const SizedBox(height: 8),
+            Text(
+              'Nie udało się wczytać zapisanej preferencji motywu.',
+              style: LullabayTypography.labelSmall.copyWith(
+                color: palette.mutedText,
+              ),
+            ),
+            TextButton(
+              onPressed: () => ref.invalidate(themeModePreferenceProvider),
+              child: const Text('Spróbuj ponownie'),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Future<void> _savePreference(
+    BuildContext context,
+    WidgetRef ref,
+    ThemeModePreference preference,
+  ) async {
+    try {
+      await ref
+          .read(themeModePreferenceProvider.notifier)
+          .setPreference(preference);
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Nie udało się zapisać ustawienia wyglądu.'),
+          ),
+        );
+      }
+    }
   }
 }
 
@@ -272,9 +378,9 @@ class _SuggestionPreferencesSection extends ConsumerWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: LullabayColors.cream,
+        color: context.lullabayColors.cream,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: LullabayColors.sage.withOpacity(0.38)),
+        border: Border.all(color: context.lullabayColors.sage.withOpacity(0.38)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -283,14 +389,14 @@ class _SuggestionPreferencesSection extends ConsumerWidget {
             'Podpowiedzi „Dziś dla Was”',
             style: LullabayTypography.displayLarge.copyWith(
               fontSize: 20,
-              color: LullabayColors.leaf,
+              color: context.lullabayColors.leaf,
             ),
           ),
           const SizedBox(height: 6),
           Text(
             'Bez serii, kar i zaległych kart. Zmienisz te ustawienia w każdej chwili.',
             style: LullabayTypography.labelSmall.copyWith(
-              color: LullabayColors.mutedText,
+              color: context.lullabayColors.mutedText,
               height: 1.45,
             ),
           ),
@@ -302,7 +408,7 @@ class _SuggestionPreferencesSection extends ConsumerWidget {
                 Text(
                   'Nie udało się wczytać ustawień podpowiedzi.',
                   style: LullabayTypography.labelSmall.copyWith(
-                    color: LullabayColors.mutedText,
+                    color: context.lullabayColors.mutedText,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -320,7 +426,7 @@ class _SuggestionPreferencesSection extends ConsumerWidget {
               decoration: InputDecoration(
                 labelText: 'Częstotliwość',
                 filled: true,
-                fillColor: LullabayColors.sand,
+                fillColor: context.lullabayColors.sand,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),
@@ -341,7 +447,7 @@ class _SuggestionPreferencesSection extends ConsumerWidget {
             Text(
               settings.frequency.description,
               style: LullabayTypography.labelSmall.copyWith(
-                color: LullabayColors.mutedText,
+                color: context.lullabayColors.mutedText,
               ),
             ),
             const SizedBox(height: 10),
@@ -359,17 +465,17 @@ class _SuggestionPreferencesSection extends ConsumerWidget {
                     ? 'Przy tej opcji karty są wyłączone; przypomnienia kalendarza działają niezależnie.'
                     : 'Neutralna wiadomość o 10:00. Zgodę Androida pokażemy dopiero po włączeniu.',
                 style: LullabayTypography.labelSmall.copyWith(
-                  color: LullabayColors.mutedText,
+                  color: context.lullabayColors.mutedText,
                 ),
               ),
-              activeColor: LullabayColors.leaf,
+              activeColor: context.lullabayColors.leaf,
             ),
             if (settings.mutedTopicIds.isNotEmpty) ...[
               const SizedBox(height: 8),
               Text(
                 'Wyciszone tematy',
                 style: LullabayTypography.bodyMedium.copyWith(
-                  color: LullabayColors.charcoal,
+                  color: context.lullabayColors.charcoal,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -382,8 +488,8 @@ class _SuggestionPreferencesSection extends ConsumerWidget {
                     label: Text('${_moduleTitle(moduleId)}  ×'),
                     selected: true,
                     onSelected: (_) => _toggleMutedTopic(context, ref, moduleId),
-                    selectedColor: LullabayColors.sage.withOpacity(0.5),
-                    backgroundColor: LullabayColors.sand,
+                    selectedColor: context.lullabayColors.sage.withOpacity(0.5),
+                    backgroundColor: context.lullabayColors.sand,
                   );
                 }).toList(),
               ),
@@ -391,7 +497,7 @@ class _SuggestionPreferencesSection extends ConsumerWidget {
               Text(
                 'Dotknij tematu, aby go ponownie włączyć.',
                 style: LullabayTypography.labelSmall.copyWith(
-                  color: LullabayColors.mutedText,
+                  color: context.lullabayColors.mutedText,
                 ),
               ),
             ],

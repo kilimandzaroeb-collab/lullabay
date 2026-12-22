@@ -15,6 +15,8 @@ W aktualnych plikach:
 
 Konfiguracja jest zastosowana statycznie, ale nadal wymaga `flutter pub get`, kompilacji i sprawdzenia na urządzeniu. `pubspec.lock` nie zawiera jeszcze wszystkich zadeklarowanych zależności powiadomień; po udostępnieniu Flutter SDK wygeneruj i zapisz lockfile.
 
+Cykliczne podpowiedzi są planowane na 10:00 w lokalnej strefie urządzenia. Kolejną datę wyznaczamy kalendarzowo, a nie przez dodanie stałych 24 godzin, aby zachować tę godzinę przy zmianie czasu letniego/zimowego. Dodano testy regresyjne dla strefy `Europe/Warsaw`; wymagają uruchomienia w Flutterze.
+
 ## Wymagania i Gradle
 
 Projekt wymaga Fluttera **3.50+** z powodu używanej konfiguracji AGP 9.3.1 (sama wtyczka `flutter_local_notifications` 22.3.3 wymaga niższej wersji). Wtyczka wymaga core-library desugaringu, Javy/Kotlina 17 i odpowiedniego Android SDK. Zmiany powinny pozostać w module aplikacji `android/app/build.gradle.kts`; nie dodawaj drugiego bloku `android` ani nie przenoś desugaringu do głównego `android/build.gradle.kts`.

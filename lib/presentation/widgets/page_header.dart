@@ -34,12 +34,12 @@ class LullabayPageHeader extends StatelessWidget {
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                LullabayColors.cream,
-                LullabayColors.mint.withOpacity(0.58),
+                context.lullabayColors.cream,
+                context.lullabayColors.mint.withOpacity(0.58),
               ],
             ),
             borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: LullabayColors.sage.withOpacity(0.45)),
+            border: Border.all(color: context.lullabayColors.sage.withOpacity(0.45)),
           ),
           child: Row(
             children: [
@@ -54,7 +54,7 @@ class LullabayPageHeader extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: LullabayTypography.labelSmall.copyWith(
-                          color: LullabayColors.leaf,
+                          color: context.lullabayColors.leaf,
                           fontSize: 10,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 1.0,
@@ -67,7 +67,7 @@ class LullabayPageHeader extends StatelessWidget {
                       style: LullabayTypography.displayLarge.copyWith(
                         fontSize: 23,
                         height: 1.12,
-                        color: LullabayColors.charcoal,
+                        color: context.lullabayColors.charcoal,
                       ),
                     ),
                     const SizedBox(height: 5),
@@ -76,7 +76,7 @@ class LullabayPageHeader extends StatelessWidget {
                       style: LullabayTypography.bodyMedium.copyWith(
                         fontSize: 12.5,
                         height: 1.4,
-                        color: LullabayColors.mutedText,
+                        color: context.lullabayColors.mutedText,
                       ),
                     ),
                   ],
@@ -87,7 +87,7 @@ class LullabayPageHeader extends StatelessWidget {
                 width: imageSize,
                 height: imageSize,
                 decoration: BoxDecoration(
-                  color: LullabayColors.butter.withOpacity(0.42),
+                  color: context.lullabayColors.butter.withOpacity(0.42),
                   shape: BoxShape.circle,
                 ),
                 alignment: Alignment.center,
@@ -103,7 +103,7 @@ class LullabayPageHeader extends StatelessWidget {
                       child: Icon(
                         fallbackIcon,
                         size: 34,
-                        color: LullabayColors.leaf,
+                        color: context.lullabayColors.leaf,
                       ),
                     ),
                   ),

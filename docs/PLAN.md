@@ -350,7 +350,7 @@ Warto używać autorskich, prostych ilustracji i charakterystycznego motywu prze
 
 ### 14.5. Tryb ciemny
 
-Może zostać dodany po dopracowaniu podstawowego motywu. Powinien być prawdziwym, testowanym trybem ciemnym, a nie prostym odwróceniem kolorów.
+W aplikacji dostępny jest wybór **Jasny / Ciemny / System** w zakładce Profil. Preferencja zapisywana jest lokalnie, a ciemny motyw korzysta z osobnej semantycznej palety zamiast odwracania kolorów. Weryfikacja testami Fluttera i na urządzeniu pozostaje do wykonania.
 
 ## 15. Zachowanie interfejsu i mikrointerakcje
 

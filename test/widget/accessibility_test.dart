@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lullabay/core/design/app_theme.dart';
 import 'package:lullabay/core/design/colors.dart';
 import 'package:lullabay/data/models/user_profile.dart';
 import 'package:lullabay/presentation/widgets/profile_form.dart';
@@ -35,7 +36,24 @@ void main() {
       }
     });
 
-    test('kolor Midnight jest zgodny z paletą (nie oznacza trybu nocnego)', () {
+    test('ciemna paleta zachowuje kontrast tekstu i odrębny motyw', () {
+      final palette = LullabayPalette.dark;
+      final theme = buildLullabayTheme(dark: true);
+
+      expect(theme.brightness, Brightness.dark);
+      expect(palette.sand, isNot(LullabayPalette.light.sand));
+      expect(
+        _contrastRatio(palette.text, palette.cream),
+        greaterThanOrEqualTo(4.5),
+      );
+      expect(
+        _contrastRatio(palette.mutedText, palette.sand),
+        greaterThanOrEqualTo(4.5),
+      );
+      expect(
+        _contrastRatio(theme.colorScheme.onPrimary, theme.colorScheme.primary),
+        greaterThanOrEqualTo(4.5),
+      );
       expect(LullabayColors.midnight, const Color(0xFFDDEBF0));
     });
 

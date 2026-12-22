@@ -21,7 +21,7 @@ class ProfileScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final profileAsync = ref.watch(userProfileProvider);
     return Scaffold(
-      backgroundColor: LullabayColors.sand,
+      backgroundColor: context.lullabayColors.sand,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -31,7 +31,7 @@ class ProfileScreen extends ConsumerWidget {
           'Mój profil',
           style: LullabayTypography.displayLarge.copyWith(
             fontSize: 22,
-            color: LullabayColors.charcoal,
+            color: context.lullabayColors.charcoal,
           ),
         ),
       ),
@@ -76,10 +76,10 @@ class ProfileScreen extends ConsumerWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: LullabayColors.cream,
+                  color: context.lullabayColors.cream,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
-                    color: LullabayColors.dustyRose.withOpacity(0.7),
+                    color: context.lullabayColors.dustyRose.withOpacity(0.7),
                   ),
                 ),
                 child: Column(
@@ -89,14 +89,14 @@ class ProfileScreen extends ConsumerWidget {
                       'Zarządzanie profilem',
                       style: LullabayTypography.bodyMedium.copyWith(
                         fontWeight: FontWeight.w700,
-                        color: LullabayColors.charcoal,
+                        color: context.lullabayColors.charcoal,
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       'Możesz usunąć profil i wrócić do wyboru etapu.',
                       style: LullabayTypography.labelSmall.copyWith(
-                        color: LullabayColors.mutedText,
+                        color: context.lullabayColors.mutedText,
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -104,13 +104,20 @@ class ProfileScreen extends ConsumerWidget {
                       width: double.infinity,
                       child: OutlinedButton.icon(
                         onPressed: () => _confirmDelete(context, ref),
-                        icon: const Icon(Icons.delete_outline, color: Colors.red),
-                        label: const Text(
+                        icon: Icon(
+                          Icons.delete_outline,
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                        label: Text(
                           'Usuń profil i zacznij od nowa',
-                          style: TextStyle(color: Colors.red),
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.error,
+                          ),
                         ),
                         style: OutlinedButton.styleFrom(
-                          side: const BorderSide(color: Colors.red),
+                          side: BorderSide(
+                            color: Theme.of(context).colorScheme.error,
+                          ),
                           padding: const EdgeInsets.symmetric(vertical: 14),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(14),
@@ -159,7 +166,10 @@ class ProfileScreen extends ConsumerWidget {
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Usuń', style: TextStyle(color: Colors.red)),
+            child: Text(
+              'Usuń',
+              style: TextStyle(color: Theme.of(dialogContext).colorScheme.error),
+            ),
           ),
         ],
       ),

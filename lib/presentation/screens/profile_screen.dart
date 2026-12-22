@@ -10,6 +10,7 @@ import 'package:lullabay/data/models/user_profile.dart';
 import 'package:lullabay/presentation/widgets/page_header.dart';
 import 'package:lullabay/presentation/widgets/profile_form.dart';
 import 'package:lullabay/presentation/widgets/retry_error_state.dart';
+import 'package:lullabay/presentation/widgets/route_back_button.dart';
 
 /// Ekran edycji profilu — użytkownik może w każdej chwili zmienić
 /// swoje dane i potrzeby. Zmiany zapisywane lokalnie (offline).
@@ -24,10 +25,8 @@ class ProfileScreen extends ConsumerWidget {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: LullabayColors.clay),
-          onPressed: () => context.pop(),
-        ),
+        automaticallyImplyLeading: false,
+        leading: const RouteBackButton(fallbackLocation: '/profil'),
         title: Text(
           'Mój profil',
           style: LullabayTypography.displayLarge.copyWith(
@@ -57,7 +56,9 @@ class ProfileScreen extends ConsumerWidget {
                 onSave: (updated) async {
                   try {
                     await ref.read(userProfileProvider.notifier).save(updated);
-                    if (context.mounted) context.pop();
+                    if (context.mounted) {
+                      goBackOrFallback(context, '/profil');
+                    }
                   } catch (_) {
                     if (!context.mounted) return;
                     ScaffoldMessenger.of(context).showSnackBar(

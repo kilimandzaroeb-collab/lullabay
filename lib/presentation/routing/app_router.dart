@@ -13,6 +13,7 @@ import '../screens/onboarding_screen.dart';
 import '../screens/profile_screen.dart';
 import '../screens/profile_tab_screen.dart';
 import '../screens/stage_screen.dart';
+import '../widgets/route_back_button.dart';
 
 class AppRouter {
   final router = GoRouter(
@@ -83,18 +84,27 @@ class AppRouter {
       ),
       GoRoute(
         path: '/profile',
-        builder: (context, state) => const ProfileScreen(),
+        builder: (context, state) => const RouteBackScope(
+          fallbackLocation: '/profil',
+          child: ProfileScreen(),
+        ),
       ),
       GoRoute(
         path: '/zapytaj',
-        builder: (context, state) => const AskScreen(),
+        builder: (context, state) => const RouteBackScope(
+          fallbackLocation: '/wiedza',
+          child: AskScreen(),
+        ),
       ),
       GoRoute(
         path: '/opieka',
-        builder: (context, state) => CareLogScreen(
-          initialType: state.uri.queryParameters['add'] == 'feeding'
-              ? CareEntryType.feeding
-              : null,
+        builder: (context, state) => RouteBackScope(
+          fallbackLocation: '/',
+          child: CareLogScreen(
+            initialType: state.uri.queryParameters['add'] == 'feeding'
+                ? CareEntryType.feeding
+                : null,
+          ),
         ),
       ),
       GoRoute(
@@ -104,10 +114,13 @@ class AppRouter {
           final title = _moduleTitle(id);
           final selectedStageIndex =
               int.tryParse(state.uri.queryParameters['stage'] ?? '');
-          return ModuleScreen(
-            moduleId: id,
-            title: title,
-            selectedStageIndex: selectedStageIndex,
+          return RouteBackScope(
+            fallbackLocation: '/wiedza',
+            child: ModuleScreen(
+              moduleId: id,
+              title: title,
+              selectedStageIndex: selectedStageIndex,
+            ),
           );
         },
       ),

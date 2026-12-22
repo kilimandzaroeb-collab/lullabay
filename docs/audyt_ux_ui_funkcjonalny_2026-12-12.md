@@ -18,12 +18,13 @@
 - Kalendarz: usunięto niedziałający filtr „Sugestie” i dodano komunikat o niedostępności; błędne rekordy są izolowane, czytelne wpisy pozostają widoczne, normalny zapis jest blokowany, a jawna naprawa archiwizuje poprzedni zapis.
 - Błędy ładowania: dodano retry dla profilu, modułu, biblioteki treści i ustawień podpowiedzi; błędy ulubionych/historii nie są już przedstawiane jako pusty katalog.
 - Eksport PDF modułu został podłączony do wielostronicowego udostępniania. README, instrukcja Androida i roadmapa zostały skorygowane; usunięto nieużywany provider z `UnimplementedError`.
+- Nawigacja: szczegół modułu, „Zapytaj”, dziennik opieki i edycja profilu mają jawny przycisk powrotu oraz obsługę systemowego Wstecz. Powrót używa stosu GoRoutera, a bez historii prowadzi do bezpiecznej zakładki; z pozostałych zakładek systemowy Wstecz wraca do strony głównej, a onboarding cofa krok. Edycja profilu zachowuje ten sam fallback po zapisie.
 
 **Nadal otwarte / wymagające decyzji lub środowiska:**
 
 - `pubspec.lock` nadal nie zawiera wpisów dla zadeklarowanych zależności powiadomień i zachowuje nieaktualny wpis Isar po usunięciu tej zależności z `pubspec.yaml`; trzeba wygenerować go od nowa przez Flutter SDK / `flutter pub get`.
 - W katalogu Android jest `gradle-wrapper.properties`, ale brak skryptów `gradlew` / `gradlew.bat` i `gradle-wrapper.jar` (wyklucza je `android/.gitignore`). Przed buildem trzeba zapewnić zgodny wrapper albo potwierdzić systemowy Gradle.
-- Nie uruchomiono testów, `flutter analyze`, formatowania ani builda. Dodano testy parsera pomiarów i profilu, test aktualizacji date pickera oraz testy uszkodzonego kalendarza; wynik ich wykonania jest nieznany.
+- Nie uruchomiono testów, `flutter analyze`, formatowania ani builda. Dodano testy parsera pomiarów i profilu, test aktualizacji date pickera, testy uszkodzonego kalendarza oraz testy widgetowe powrotu przyciskiem i systemowym Wstecz (także nawigacji zakładek i onboardingu); wynik ich wykonania jest nieznany.
 - Nie sprawdzono powiadomień, PDF, układu, czytnika ekranu, touch targets ani trybów odmowy zgody na emulatorze/urządzeniu.
 - Docelowy identyfikator Androida i klucz podpisujący pozostają niepodane; release jest celowo niedostępny do czasu ich konfiguracji.
 - Motyw ciemny nie został zaimplementowany; dokumentacja nie deklaruje go już jako gotowego.

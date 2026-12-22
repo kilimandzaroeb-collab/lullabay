@@ -18,6 +18,8 @@ Profil można później zmienić w zakładce **Profil**. Usunięcie profilu nie 
 - **Kalendarz** — własne wydarzenia, lista i widok miesiąca, statusy oraz opcjonalne przypomnienia lokalne. Sugestie terminów nie są obecnie dostępne.
 - **Profil** — podsumowanie danych oraz ustawienia i częstotliwość podpowiedzi.
 
+Ekrany szczegółowe modułu, wyszukiwania **Zapytaj**, dziennika opieki i edycji profilu mają widoczny przycisk powrotu. Systemowy przycisk lub gest Wstecz działa tak samo: wraca do poprzedniego ekranu, a gdy brak historii — do odpowiedniej zakładki. Z innej zakładki systemowy Wstecz wraca najpierw do **Dla mnie**; podczas onboardingu cofa do poprzedniego kroku.
+
 ## Dziennik opieki i PDF
 
 Dziennik opieki pozwala zapisywać własne wpisy. Zawartość pozostaje lokalna; eksport PDF otwiera systemowy panel udostępniania. Eksport pełnego modułu jest dostępny z ekranu szczegółów modułu. Sprawdzenie eksportu na fizycznym urządzeniu/emulatorze pozostaje do wykonania.

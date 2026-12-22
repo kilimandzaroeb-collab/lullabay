@@ -212,23 +212,29 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: LullabayColors.sand,
-      body: SafeArea(
-        child: Column(
-          children: [
-            _buildProgressHeader(),
-            Expanded(
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 220),
-                child: KeyedSubtree(
-                  key: ValueKey(_step),
-                  child: _buildStepContent(),
+    return PopScope<Object?>(
+      canPop: _step == 0 && !_saving,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && !_saving && _step > 0) _previous();
+      },
+      child: Scaffold(
+        backgroundColor: LullabayColors.sand,
+        body: SafeArea(
+          child: Column(
+            children: [
+              _buildProgressHeader(),
+              Expanded(
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 220),
+                  child: KeyedSubtree(
+                    key: ValueKey(_step),
+                    child: _buildStepContent(),
+                  ),
                 ),
               ),
-            ),
-            _buildBottomActions(),
-          ],
+              _buildBottomActions(),
+            ],
+          ),
         ),
       ),
     );

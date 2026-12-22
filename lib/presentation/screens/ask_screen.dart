@@ -11,6 +11,7 @@ import 'package:lullabay/data/models/content_library.dart';
 import 'package:lullabay/data/sources/module_json_loader.dart';
 import 'package:lullabay/domain/use_cases/knowledge_search_service.dart';
 import 'package:lullabay/presentation/widgets/page_header.dart';
+import 'package:lullabay/presentation/widgets/route_back_button.dart';
 
 /// Proste wyszukiwanie pytań w lokalnym katalogu, bez generowania porad.
 class AskScreen extends ConsumerStatefulWidget {
@@ -61,6 +62,8 @@ class _AskScreenState extends ConsumerState<AskScreen> {
     return Scaffold(
       backgroundColor: LullabayColors.sand,
       appBar: AppBar(
+        automaticallyImplyLeading: false,
+        leading: const RouteBackButton(fallbackLocation: '/wiedza'),
         title: const Text('Zapytaj'),
         backgroundColor: LullabayColors.sand,
         foregroundColor: LullabayColors.clay,

@@ -11,6 +11,7 @@ import 'package:lullabay/core/utils/pdf_export.dart';
 import 'package:lullabay/data/models/content_library.dart';
 import 'package:lullabay/data/sources/module_json_loader.dart';
 import 'package:lullabay/presentation/widgets/page_header.dart';
+import 'package:lullabay/presentation/widgets/route_back_button.dart';
 import 'package:lullabay/presentation/widgets/stage_content_sections.dart';
 
 /// Szczegółowa treść modułu lub pojedynczego materiału z katalogu.
@@ -34,6 +35,8 @@ class ModuleScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: LullabayColors.sand,
       appBar: AppBar(
+        automaticallyImplyLeading: false,
+        leading: const RouteBackButton(fallbackLocation: '/wiedza'),
         backgroundColor: LullabayColors.sand,
         foregroundColor: LullabayColors.clay,
         title: Text(
@@ -188,7 +191,7 @@ class ModuleScreen extends ConsumerWidget {
           if (hasSelectedStage) ...[
             const SizedBox(height: 4),
             OutlinedButton.icon(
-              onPressed: () => context.go('/module/$moduleId'),
+              onPressed: () => context.pushReplacement('/module/$moduleId'),
               icon: const Icon(Icons.view_list_outlined),
               label: const Text('Pokaż wszystkie tematy modułu'),
               style: OutlinedButton.styleFrom(

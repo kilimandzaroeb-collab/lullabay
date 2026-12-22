@@ -47,30 +47,39 @@ class MainShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: navigationShell,
-      bottomNavigationBar: DecoratedBox(
-        decoration: const BoxDecoration(
-          color: LullabayColors.cream,
-          border: Border(
-            top: BorderSide(color: LullabayColors.border, width: 0.7),
+    // Android/system Back returns to the home tab first; on home it may exit.
+    return PopScope<Object?>(
+      canPop: navigationShell.currentIndex == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && navigationShell.currentIndex != 0) {
+          navigationShell.goBranch(0, initialLocation: true);
+        }
+      },
+      child: Scaffold(
+        body: navigationShell,
+        bottomNavigationBar: DecoratedBox(
+          decoration: const BoxDecoration(
+            color: LullabayColors.cream,
+            border: Border(
+              top: BorderSide(color: LullabayColors.border, width: 0.7),
+            ),
           ),
-        ),
-        child: SafeArea(
-          top: false,
-          child: SizedBox(
-            height: 54,
-            child: Row(
-              children: [
-                for (var index = 0; index < _destinations.length; index++)
-                  Expanded(
-                    child: _ShellDestinationButton(
-                      destination: _destinations[index],
-                      selected: navigationShell.currentIndex == index,
-                      onTap: () => _onTap(index),
+          child: SafeArea(
+            top: false,
+            child: SizedBox(
+              height: 54,
+              child: Row(
+                children: [
+                  for (var index = 0; index < _destinations.length; index++)
+                    Expanded(
+                      child: _ShellDestinationButton(
+                        destination: _destinations[index],
+                        selected: navigationShell.currentIndex == index,
+                        onTap: () => _onTap(index),
+                      ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

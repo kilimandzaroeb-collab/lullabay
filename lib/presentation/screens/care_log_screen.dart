@@ -12,6 +12,7 @@ import 'package:lullabay/core/providers/profile_providers.dart';
 import 'package:lullabay/core/utils/care_entry_pdf_export.dart';
 import 'package:lullabay/data/models/care_entry.dart';
 import 'package:lullabay/domain/use_cases/pregnancy_calculator.dart';
+import 'package:lullabay/presentation/widgets/route_back_button.dart';
 
 /// Private care logs stored on the current device. The screen intentionally
 /// contains no diagnostic, developmental scoring, or feeding-intake estimate.
@@ -46,6 +47,8 @@ class _CareLogScreenState extends ConsumerState<CareLogScreen> {
     return Scaffold(
       backgroundColor: LullabayColors.sand,
       appBar: AppBar(
+        automaticallyImplyLeading: false,
+        leading: const RouteBackButton(fallbackLocation: '/'),
         backgroundColor: LullabayColors.sand,
         foregroundColor: LullabayColors.clay,
         title: Text(

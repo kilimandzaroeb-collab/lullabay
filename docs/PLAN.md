@@ -490,12 +490,12 @@ To jest **częściowa implementacja**, nie zweryfikowana funkcja wydania: testy 
 
 ### 22.4. Nowe propozycje A/B/C do oceny
 
-To docelowy zakres wskazany przez użytkownika, do wdrożenia etapami, nie wszystko naraz w MVP. B15 pominięto na życzenie użytkownika. Szczegółowe wymagania, prywatność, wykonalność platformową i bramki kliniczne/MDR opisuje dokument roadmapy; zachowano pozostałe identyfikatory z listy źródłowej.
+To docelowy zakres 28 funkcji A/B/C do wdrożenia etapami, nie wszystko naraz w MVP. Szczegółowe wymagania, prywatność, wykonalność platformową i bramki kliniczne/MDR opisuje dokument roadmapy; zachowano identyfikatory z listy źródłowej.
 
 **A. Mechanizmy edukacyjne**
 - **A2:** rozłożone powtórki tylko dla treści krytycznych (RKO niemowlęcia, zadławienie, gorączka poniżej 3 miesięcy) — po recenzji klinicznej, bez RAG i bez sugerowania certyfikacji.
 - **A4:** słowniczek ok. 60 terminów medycznych z krótkimi, prostymi objaśnieniami; nie interpretuje indywidualnych wyników.
-- **A10:** „Pokaż to tacie” — edytowalna karta w trzech slajdach do dobrowolnego udostępnienia; rozważyć też neutralną nazwę „osobie wspierającej”.
+- **A10:** „Pokaż to tacie” — edytowalna karta w trzech slajdach do dobrowolnego udostępnienia; rozważyć też neutralną nazwę „osobie wspierającej”. W kodzie są trzy ogólne tematy wsparcia, podgląd i korekta treści oraz eksport PDF przez systemowy arkusz udostępniania; bez profilu i danych Dziennika. Testy dodano, ale nie uruchomiono.
 
 **B. Ułatwienia — deklarowany największy zwrot**
 - **B1–B4:** widget ekranu blokady „ostatnie karmienie”, Live Activity/Dynamic Island dla karmienia/snu, jedno-tapowe logowanie z Apple Watch/Wear OS i wywoływane głosem skróty Siri/Asystenta. Wymagają osobnej oceny platform i prywatności; bez stałego nasłuchiwania.
@@ -511,4 +511,4 @@ To docelowy zakres wskazany przez użytkownika, do wdrożenia etapami, nie wszys
 - **C7–C10:** delikatne podsumowanie nocy bez ocen, film z opcjonalnych sekundowych klipów, biały szum/dźwięki stylizowane z timerem oraz porównanie wyłącznie z własnym wpisem sprzed miesiąca.
 - **C11–C13:** prywatna, opcjonalna mapa wspomnień; „nocna zmiana taty” z osobną zgodą drugiej osoby przed wyciszeniem jej powiadomień; mikro-celebracje bez punktów, serii i rankingów. C13 — pierwszy wycinek: opcjonalny lokalny komunikat po zapisaniu wpisu w Dzienniku, domyślnie wyłączony; testy dodano, lecz nie uruchomiono.
 
-Dla A2, B8 i wszelkich funkcji, które mogłyby interpretować objawy lub wpływać na decyzje zdrowotne, obowiązują bramki kliniczne/MDR. B15 pominięto na życzenie użytkownika. Funkcje ekranów blokady, synchronizacji, linków, głosu, zdjęć i lokalizacji wymagają osobnego przeglądu prywatności i bezpieczeństwa.
+Dla A2, B8 i wszelkich funkcji, które mogłyby interpretować objawy lub wpływać na decyzje zdrowotne, obowiązują bramki kliniczne/MDR. Funkcje ekranów blokady, synchronizacji, linków, głosu, zdjęć i lokalizacji wymagają osobnego przeglądu prywatności i bezpieczeństwa.

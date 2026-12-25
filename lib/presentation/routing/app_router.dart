@@ -14,6 +14,7 @@ import '../screens/onboarding_screen.dart';
 import '../screens/profile_screen.dart';
 import '../screens/profile_tab_screen.dart';
 import '../screens/stage_screen.dart';
+import '../screens/support_share_card_screen.dart';
 import '../widgets/route_back_button.dart';
 
 class AppRouter {
@@ -92,6 +93,10 @@ class AppRouter {
           fallbackLocation:
               state.extra is String ? state.extra as String : '/onboarding',
         ),
+      ),
+      GoRoute(
+        path: '/karta-wsparcia',
+        builder: (context, state) => const SupportShareCardScreen(),
       ),
       GoRoute(
         path: '/profile',

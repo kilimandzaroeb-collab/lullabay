@@ -174,6 +174,8 @@ class ProfileTabScreen extends ConsumerWidget {
                 ],
                 const _GuestDemoLaunchSection(),
                 const SizedBox(height: 24),
+                const _ShareCardLaunchSection(),
+                const SizedBox(height: 24),
                 const _ThemeModePreferencesSection(),
                 const SizedBox(height: 24),
                 _SuggestionPreferencesSection(
@@ -280,6 +282,57 @@ class _InfoRow extends StatelessWidget {
               style: LullabayTypography.bodyMedium.copyWith(
                 color: context.lullabayColors.charcoal,
                 fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ShareCardLaunchSection extends StatelessWidget {
+  const _ShareCardLaunchSection();
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.lullabayColors;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: palette.cream,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: palette.sage.withOpacity(0.38)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Karta do rozmowy',
+            style: LullabayTypography.displayLarge.copyWith(
+              fontSize: 20,
+              color: palette.leaf,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Wybierz jeden z ogólnych tematów, popraw trzy slajdy i udostępnij je osobie wspierającej.',
+            style: LullabayTypography.labelSmall.copyWith(
+              color: palette.mutedText,
+              height: 1.45,
+            ),
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: () => context.push('/karta-wsparcia'),
+              icon: const Icon(Icons.ios_share_outlined),
+              label: const Text('Przygotuj kartę'),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(52),
+                foregroundColor: palette.leaf,
               ),
             ),
           ),

@@ -99,7 +99,7 @@ To odrębna funkcja od obecnego katalogu modułów w zakładce Wiedza. Planowana
 
 ## Proponowana kolejność dalszych prac
 
-Kolejność dotyczy **pozostałych** prac; pozycje już obecne w kodzie nie są przedstawiane jako przyszłe zadania. Dokument `docs/roadmap_dodatkowe_wymagania_2026-12-12.md` zawiera 10 głównych obszarów, 4 wcześniejsze pomysły backlogowe i 28 wymagań A/B/C zaakceptowanych jako docelowy zakres do wdrożenia etapami; B15 pominięto na życzenie użytkownika.
+Kolejność dotyczy **pozostałych** prac; pozycje już obecne w kodzie nie są przedstawiane jako przyszłe zadania. Dokument `docs/roadmap_dodatkowe_wymagania_2026-12-12.md` zawiera 10 głównych obszarów, 4 wcześniejsze pomysły backlogowe i 28 wymagań A/B/C zaakceptowanych jako docelowy zakres do wdrożenia etapami.
 
 1. Gdy SDK będzie dostępne, uruchomić `flutter pub get`, `flutter analyze`, `flutter test` i build debug; poprawić znalezione problemy przed dalszym rozszerzaniem funkcji.
 2. Zweryfikować na emulatorze tryb `paused`: brak ujawniania zapisanych dat, roli, perspektywy i zainteresowań w widoku profilu; brak automatycznych rekomendacji/kart na dashboardzie i w katalogu; anulowanie codziennych powiadomień, zachowanie po restarcie oraz niezależność wydarzeń kalendarza. Obecne środowisko nie ma poleceń `flutter` ani `dart`.

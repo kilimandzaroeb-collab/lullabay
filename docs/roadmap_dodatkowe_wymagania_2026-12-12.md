@@ -8,7 +8,7 @@
 
 ## Decyzje zakresu i bezpieczeństwa
 
-- Użytkownik zgłosił 10 głównych obszarów, 4 wcześniejsze pomysły backlogowe oraz 29 propozycji A/B/C. Decyzja z 2026-12-12: B15 pominięto; pozostałe 28 pozycji A/B/C są docelowym zakresem aplikacji do etapowego wdrożenia. Nie oznacza to, że wszystko trafi do jednego wydania.
+- Aktywny zakres obejmuje 28 pozycji A/B/C do wdrożenia etapami. Nie oznacza to, że wszystko trafi do jednego wydania.
 - Płodność, antykoncepcja i objawy pozostają **ogólną, niepersonalizowaną edukacją**. Nie dodawać kalkulatorów płodności/antykoncepcji, indywidualnych rekomendacji, diagnozy, interpretacji objawów ani triage bez udokumentowanego i zatwierdzonego przeglądu MDR.
 - MDR pozostaje **nierozstrzygnięty**. Ten dokument nie jest opinią prawną ani klasyfikacją wyrobu medycznego.
 - Treści zdrowotne wymagają źródeł, daty przeglądu i właściwej recenzji. Materiały kryzysowe, RKO i pierwsza pomoc wymagają osobnej ścieżki klinicznej i bezpieczeństwa; nie wolno ich generować ani aktualizować przez generatywny RAG.
@@ -40,7 +40,7 @@
 
 ## Zakres docelowy A/B/C — wdrażanie etapami
 
-**Status zakresu:** decyzja użytkownika z 2026-12-12: B15 pominięto; pozostałe 28 funkcji są docelowym zakresem aplikacji i mają być wdrażane etapami. B12 i C13 mają pierwsze wycinki w kodzie; B17 ma trzyekranowy pokaz syntetycznych danych, dostępny przed utworzeniem profilu. Testy dla tych zmian dodano, lecz nie uruchomiono. Pozostałe 25 pozycji nie są rozpoczęte; B12 i C13 nie spełniają jeszcze pełnych kryteriów. Nie oznacza to wdrożenia wszystkiego w jednym wydaniu. Zachowano identyfikatory i luki w numeracji z listy użytkownika; brakujące numery nie są dopisywane ani interpretowane.
+**Status zakresu:** aktywnych jest 28 funkcji A/B/C do wdrażania etapami. A10 ma edytowalne, trzystronicowe karty ogólnych tematów wsparcia z podglądem i udostępnieniem PDF; testy dodano, lecz nie uruchomiono. B12 i C13 mają pierwsze wycinki w kodzie; B17 ma trzyekranowy pokaz syntetycznych danych, dostępny przed utworzeniem profilu. Testy dla tych zmian dodano, lecz nie uruchomiono. Pozostałe 24 pozycje nie są rozpoczęte; B12 i C13 nie spełniają jeszcze pełnych kryteriów. Nie oznacza to wdrożenia wszystkiego w jednym wydaniu. Zachowano identyfikatory i luki w numeracji z listy użytkownika; brakujące numery nie są dopisywane ani interpretowane.
 
 ### A. Mechanizmy edukacyjne
 
@@ -48,7 +48,7 @@
 |---|---|---|
 | A2 | Powtórki rozłożone dla treści krytycznych: RKO niemowlęcia, zadławienie, gorączka u dziecka poniżej 3 miesięcy itp. | Treści wyłącznie z aktualnych, zatwierdzonych wytycznych; osobna recenzja pediatryczna i bezpieczeństwa, data/wersja, możliwość aktualizacji i wycofania. Nie generować przez RAG. Powtórka wspiera zapamiętanie, ale nie jest certyfikatem kompetencji, diagnozą ani triage; udział i przypomnienia są opcjonalne. |
 | A4 | Słowniczek ok. 60 haseł żargonu medycznego z krótkim, ok. 10-sekundowym wyjaśnieniem (np. przezierność karkowa, PAPP-A, GBS, KTG). | Proste, ogólne definicje ze źródłem i datą przeglądu; jasno odróżnić objaśnienie terminu od interpretacji indywidualnego wyniku badania. Wyszukiwanie może być offline; nie wysyłać wpisywanych wyników do usługi zewnętrznej. |
-| A10 | „Pokaż to tacie” — karta tematu streszczona do trzech slajdów do przekazania partnerowi. | Użytkownik wybiera kartę, przegląda i poprawia podgląd przed udostępnieniem. Bez profilu, dziennika ani innych danych wrażliwych domyślnie. Rozważyć również neutralny wariant „Pokaż osobie wspierającej”; udostępnianie jest dobrowolne i przez systemowy share sheet. |
+| A10 | „Pokaż to tacie” — karta tematu streszczona do trzech slajdów do przekazania partnerowi. | Użytkownik wybiera kartę, przegląda i poprawia podgląd przed udostępnieniem. Bez profilu, dziennika ani innych danych wrażliwych domyślnie. Rozważyć również neutralny wariant „Pokaż osobie wspierającej”; udostępnianie jest dobrowolne i przez systemowy share sheet. **Stan:** dostępne są trzy neutralne tematy wsparcia, edycja tekstu dla każdego slajdu, podgląd i jawne udostępnienie trzystronicowego PDF; dane pozostają w pamięci ekranu i nie są pobierane z profilu ani Dziennika. Testy dodano, ale nie uruchomiono. |
 
 ### B. Ułatwienia — największy deklarowany zwrot
 
@@ -88,7 +88,7 @@
 
 ### Bramki przekrojowe dla nowych propozycji
 
-- **Kliniczne i MDR:** A2 oraz treści o RKO/zadławieniu/gorączce wymagają osobnej recenzji klinicznej i aktualizacji wytycznych. B8 może zawierać dane objawowe; nie wolno ich interpretować ani prowadzić triage bez udokumentowanego przeglądu MDR. C7/C10 pozostają opisem własnych wpisów, nie oceną zdrowia lub rozwoju. RAG nie może generować ani aktualizować treści ratunkowych. B15 jest wyłączone z zakresu na życzenie użytkownika.
+- **Kliniczne i MDR:** A2 oraz treści o RKO/zadławieniu/gorączce wymagają osobnej recenzji klinicznej i aktualizacji wytycznych. B8 może zawierać dane objawowe; nie wolno ich interpretować ani prowadzić triage bez udokumentowanego przeglądu MDR. C7/C10 pozostają opisem własnych wpisów, nie oceną zdrowia lub rozwoju. RAG nie może generować ani aktualizować treści ratunkowych.
 - **Prywatność i bezpieczeństwo:** lock screen/Live Activity, linki gościnne, wspólna synchronizacja, dziennik zdrowia, przypomnienia adaptacyjne, nagrania, zdjęcia i lokalizacje wymagają minimalizacji danych, jawnej zgody, ustawień widoczności, retencji/usuwania i osobnego threat modelu przed udostępnieniem.
 - **Platformy i architektura:** B1–B4 wymagają macierzy iOS/Android/Watch; obecny plan repozytorium wskazuje Android scaffold bez katalogu `ios/`, więc nie zakładać gotowości Apple Watch, Live Activities ani Dynamic Island. B5 zmienia lokalny model danych na synchronizowany i wymaga odrębnego projektu kont, konfliktów offline i bezpieczeństwa.
 - **Priorytety:** kategorie A/B/C i deklaracja „największy zwrot” pochodzą od użytkownika; wszystkie 28 pozostałych pozycji są docelowym zakresem, ale kolejność, wydania, właściciele i kryteria sukcesu wymagają etapowego planowania oraz spełnienia wskazanych bramek.

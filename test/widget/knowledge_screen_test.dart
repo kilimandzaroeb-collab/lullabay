@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lullabay/core/providers/content_providers.dart';
 import 'package:lullabay/core/providers/profile_providers.dart';
-import 'package:lullabay/data/models/module_model.dart';
 import 'package:lullabay/data/models/user_profile.dart';
 import 'package:lullabay/data/repositories/user_profile_repository.dart';
 import 'package:lullabay/data/sources/module_json_loader.dart';

@@ -55,32 +55,70 @@ class KnowledgeSearchService {
   };
 
   /// Zmieniaj wersję przy każdej modyfikacji kuratorowanych aliasów.
-  static const int colloquialSynonymsVersion = 1;
+  static const int colloquialSynonymsVersion = 2;
 
   /// Lokalny, jawnie kuratorowany słownik potocznych haseł. Klucze i wpisy
   /// są normalizowane przed dopasowaniem; to mapowanie wyszukiwania, nie
   /// interpretacja objawów ani porada zdrowotna.
   static const _colloquialSynonyms = <String, List<String>>{
+    // Dziecko i bliskie, potoczne określenia.
     'bobo': ['dziecko', 'niemowle'],
     'bobas': ['dziecko', 'niemowle'],
     'brzdac': ['dziecko', 'niemowle'],
+    'dzidzia': ['dziecko', 'niemowle'],
     'dzidzius': ['dziecko', 'niemowle'],
     'maluch': ['dziecko', 'niemowle'],
+    'malucha': ['dziecko', 'niemowle'],
     'maluszek': ['dziecko', 'niemowle'],
-    'cyc': ['piers', 'karmienie piersia', 'laktacja'],
+    'niunio': ['dziecko', 'niemowle'],
+    'niunius': ['dziecko', 'niemowle'],
+    'szkrab': ['dziecko', 'niemowle'],
+
+    // Karmienie piersią, butelką i żywienie uzupełniające.
     'butla': ['butelka', 'karmienie', 'zywienie'],
+    'butelka': ['karmienie', 'zywienie'],
+    'butelki': ['karmienie', 'zywienie'],
+    'cyc': ['piers', 'karmienie piersia', 'laktacja'],
+    'cyca': ['piers', 'karmienie piersia', 'laktacja'],
+    'cyckiem': ['piers', 'karmienie piersia', 'laktacja'],
+    'cycus': ['piers', 'karmienie piersia', 'laktacja'],
     'mieszanka': ['mleko modyfikowane', 'karmienie', 'zywienie'],
+    'mieszane': ['karmienie', 'zywienie'],
     'mleko': ['karmienie', 'zywienie'],
+    'mleka': ['karmienie', 'zywienie'],
+    'mlekiem': ['karmienie', 'zywienie'],
+    'mleku': ['karmienie', 'zywienie'],
+    'modyfikowane': ['mleko', 'karmienie', 'zywienie'],
+    'papka': ['zywienie', 'rozszerzanie diety'],
+    'papki': ['zywienie', 'rozszerzanie diety'],
+    'obiadek': ['zywienie', 'rozszerzanie diety'],
+    'obiadki': ['zywienie', 'rozszerzanie diety'],
+
+    // Sen i zasypianie.
     'drzemka': ['sen', 'odpoczynek'],
+    'drzemki': ['sen', 'odpoczynek'],
     'kimanie': ['sen', 'odpoczynek'],
+    'kimanko': ['sen', 'odpoczynek'],
+    'lulu': ['sen', 'zasypianie', 'rytual snu'],
     'spac': ['sen', 'zasypianie'],
     'spanko': ['sen', 'odpoczynek', 'rytual snu'],
     'spanie': ['sen', 'odpoczynek'],
     'spi': ['sen', 'zasypianie'],
+    'zasypianie': ['sen', 'rytual snu'],
+    'zasypia': ['sen', 'zasypianie'],
     'usypianie': ['sen', 'zasypianie', 'rytual snu'],
+    'utulanie': ['sen', 'uspokojenie', 'rytual snu'],
+    'lulanie': ['sen', 'uspokojenie', 'rytual snu'],
+
+    // Zabawa i rozwój.
+    'bawienie': ['zabawa', 'rozwoj'],
+    'figle': ['zabawa', 'rozwoj'],
+    'klocuszki': ['zabawa', 'rozwoj'],
+    'klocki': ['zabawa', 'rozwoj'],
+    'pobawic': ['zabawa', 'rozwoj'],
+    'zabawa': ['zabawa', 'rozwoj'],
     'zabawka': ['zabawa', 'rozwoj'],
     'zabawki': ['zabawa', 'rozwoj'],
-    'klocuszki': ['zabawa', 'rozwoj'],
   };
 
   static List<KnowledgeSearchResult> search(
@@ -263,5 +301,6 @@ class KnowledgeSearchService {
       .replaceAll('ó', 'o')
       .replaceAll('ś', 's')
       .replaceAll('ż', 'z')
-      .replaceAll('ź', 'z');
+      .replaceAll('ź', 'z')
+      .replaceAll(RegExp(r'[\u0300-\u036f]'), '');
 }

@@ -52,6 +52,31 @@ void main() {
     );
   });
 
+  testWidgets('potoczne hasło zwraca materiał lokalny bez generowania porady', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          moduleContentsProvider.overrideWith((ref) async => modules),
+        ],
+        child: const MaterialApp(home: AskScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), 'butelką');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Pasujące materiały'), findsOneWidget);
+    expect(find.text('Karmienie piersią'), findsWidgets);
+    expect(
+      find.textContaining('bez generowania indywidualnych porad'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('brak dopasowania jest jawny i prowadzi do pełnego katalogu', (
     tester,
   ) async {

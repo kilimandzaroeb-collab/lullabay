@@ -7,7 +7,6 @@ import 'package:lullabay/core/design/illustrations.dart';
 import 'package:lullabay/core/design/typography.dart';
 import 'package:lullabay/core/providers/content_library_provider.dart';
 import 'package:lullabay/core/providers/content_providers.dart';
-import 'package:lullabay/data/models/content_library.dart';
 import 'package:lullabay/data/sources/module_json_loader.dart';
 import 'package:lullabay/domain/use_cases/knowledge_search_service.dart';
 import 'package:lullabay/presentation/widgets/page_header.dart';

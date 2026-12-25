@@ -495,20 +495,20 @@ To docelowy zakres 28 funkcji A/B/C do wdrożenia etapami, nie wszystko naraz w 
 **A. Mechanizmy edukacyjne**
 - **A2:** rozłożone powtórki tylko dla treści krytycznych (RKO niemowlęcia, zadławienie, gorączka poniżej 3 miesięcy) — po recenzji klinicznej, bez RAG i bez sugerowania certyfikacji.
 - **A4:** słowniczek ok. 60 terminów medycznych z krótkimi, prostymi objaśnieniami; nie interpretuje indywidualnych wyników.
-- **A10:** „Pokaż to tacie” — edytowalna karta w trzech slajdach do dobrowolnego udostępnienia; rozważyć też neutralną nazwę „osobie wspierającej”. W kodzie są trzy ogólne tematy wsparcia, podgląd i korekta treści oraz eksport PDF przez systemowy arkusz udostępniania; bez profilu i danych Dziennika. Testy dodano, ale nie uruchomiono.
+- **A10:** „Pokaż to tacie” — edytowalna karta w trzech slajdach do dobrowolnego udostępnienia; rozważyć też neutralną nazwę „osobie wspierającej”. W kodzie są trzy ogólne tematy wsparcia, podgląd i korekta treści oraz eksport PDF przez systemowy arkusz udostępniania; bez profilu i danych Dziennika. Test eksportu PDF przeszedł; test widgetowy wymaga doprecyzowania findera tekstu, który obecnie znajduje i nagłówek, i pole edycji.
 
 **B. Ułatwienia — deklarowany największy zwrot**
 - **B1–B4:** widget ekranu blokady „ostatnie karmienie”, Live Activity/Dynamic Island dla karmienia/snu, jedno-tapowe logowanie z Apple Watch/Wear OS i wywoływane głosem skróty Siri/Asystenta. Wymagają osobnej oceny platform i prywatności; bez stałego nasłuchiwania.
 - **B5–B6:** synchronizacja rodziców/opiekunów na wspólnej bazie oraz 24-godzinny, ograniczony link z trzema zadaniami dla bliskiej osoby. To zmienia model lokalny; wymaga zgody, kontroli dostępu, ograniczonego zakresu i możliwości cofnięcia.
 - **B8, B10:** wspólna oś czasu wizyt/badań/objawów/leków i eksport wybranych wizyt/badań do ICS; bez interpretacji klinicznej, z podglądem eksportu i ochroną wrażliwych danych.
-- **B11–B14:** opcjonalny tryb nocny po 23:00, słownik potocznych synonimów w wyszukiwarce, adaptacyjne przypomnienia oraz onboarding 60-sekundowy z edytowalnymi presetami. B12 — słownik lokalny w wersji 1 jest używany w katalogu Wiedza i usłudze wyszukiwania; pojedyncza literówka rozwija się tylko przy jednoznacznym aliasie. Testy oczekują na uruchomienie.
-- **B17:** gościnny „pokaz dla babci” — trzy ekrany, duży tekst, syntetyczne dane i bez logowania. Pierwszy wycinek jest dostępny z onboardingu i Profilu; pokaz nie czyta ani nie zapisuje danych użytkownika. Test widgetowy dodano, ale nie uruchomiono.
+- **B11–B14:** opcjonalny tryb nocny po 23:00, słownik potocznych synonimów w wyszukiwarce, adaptacyjne przypomnienia oraz onboarding 60-sekundowy z edytowalnymi presetami. B12 — lokalny słownik w wersji 2 jest używany w katalogu Wiedza i ekranie „Zapytaj”; pojedyncza literówka rozwija się tylko przy jednoznacznym aliasie. Ukierunkowane testy jednostkowe i widgetowe przeszły (15/15); analiza usługi i testu jednostkowego również przeszła bez uwag.
+- **B17:** gościnny „pokaz dla babci” — trzy ekrany, duży tekst, syntetyczne dane i bez logowania. Pierwszy wycinek jest dostępny z onboardingu i Profilu; pokaz nie czyta ani nie zapisuje danych użytkownika. Ukierunkowane testy widgetowe przeszły.
 
 **C. „Bajery z sensem”**
 - **C1:** edukacyjna wizualizacja AR rozmiaru 1:1, bez obietnicy dokładnego pomiaru.
 - **C3–C4:** kołysanka z imieniem oraz bajka z wcześniej nagranym głosem rodzica; z prawami do audio, zgodą i prywatnym przechowywaniem.
 - **C5–C6:** skrzynka listów do odczytu za rok/5/18 lat oraz album do druku z wybranych wpisów i zdjęć; wymagają kontroli podglądu, retencji i udostępnienia.
 - **C7–C10:** delikatne podsumowanie nocy bez ocen, film z opcjonalnych sekundowych klipów, biały szum/dźwięki stylizowane z timerem oraz porównanie wyłącznie z własnym wpisem sprzed miesiąca.
-- **C11–C13:** prywatna, opcjonalna mapa wspomnień; „nocna zmiana taty” z osobną zgodą drugiej osoby przed wyciszeniem jej powiadomień; mikro-celebracje bez punktów, serii i rankingów. C13 — pierwszy wycinek: opcjonalny lokalny komunikat po zapisaniu wpisu w Dzienniku, domyślnie wyłączony; testy dodano, lecz nie uruchomiono.
+- **C11–C13:** prywatna, opcjonalna mapa wspomnień; „nocna zmiana taty” z osobną zgodą drugiej osoby przed wyciszeniem jej powiadomień; mikro-celebracje bez punktów, serii i rankingów. C13 — pierwszy wycinek: opcjonalny lokalny komunikat po zapisaniu wpisu w Dzienniku, domyślnie wyłączony; ukierunkowane testy preferencji i dostawcy przeszły.
 
 Dla A2, B8 i wszelkich funkcji, które mogłyby interpretować objawy lub wpływać na decyzje zdrowotne, obowiązują bramki kliniczne/MDR. Funkcje ekranów blokady, synchronizacji, linków, głosu, zdjęć i lokalizacji wymagają osobnego przeglądu prywatności i bezpieczeństwa.

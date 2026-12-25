@@ -66,27 +66,71 @@ void main() {
 
   test('dopasowuje potoczne określenia dziecka i karmienia', () {
     final babyResults = KnowledgeSearchService.search(
-      'bobo',
+      'dzidziuś',
       {'nutrition': nutrition, 'sleep': sleep},
     );
-    final feedingResults = KnowledgeSearchService.search(
-      'butla',
+    final decomposedAccentResults = KnowledgeSearchService.search(
+      'dzidzius\u0301',
+      {'nutrition': nutrition, 'sleep': sleep},
+    );
+    final bottleResults = KnowledgeSearchService.search(
+      'karmienie butelką',
+      {'nutrition': nutrition, 'sleep': sleep},
+    );
+    final mixedFeedingResults = KnowledgeSearchService.search(
+      'mieszane',
+      {'nutrition': nutrition, 'sleep': sleep},
+    );
+    final solidFoodResults = KnowledgeSearchService.search(
+      'papki',
       {'nutrition': nutrition, 'sleep': sleep},
     );
 
     expect(babyResults, isNotEmpty);
-    expect(feedingResults, isNotEmpty);
-    expect(feedingResults.first.reference.moduleId, 'nutrition');
+    expect(decomposedAccentResults, isNotEmpty);
+    expect(bottleResults, isNotEmpty);
+    expect(bottleResults.first.reference.moduleId, 'nutrition');
+    expect(mixedFeedingResults, isNotEmpty);
+    expect(mixedFeedingResults.first.reference.moduleId, 'nutrition');
+    expect(solidFoodResults, isNotEmpty);
+    expect(solidFoodResults.first.reference.moduleId, 'nutrition');
   });
 
-  test('dopasowuje potoczne określenia snu', () {
+  test('dopasowuje różne potoczne formy snu', () {
+    for (final query in ['spanko', 'lulu', 'drzemki']) {
+      final results = KnowledgeSearchService.search(
+        query,
+        {'nutrition': nutrition, 'sleep': sleep},
+      );
+
+      expect(results, isNotEmpty, reason: 'Zapytanie: $query');
+      expect(results.first.reference.moduleId, 'sleep');
+    }
+  });
+
+  test('dopasowuje potoczne słowa związane z zabawą', () {
+    const play = ModuleContent(
+      moduleId: 'play-demo',
+      title: 'Rozwój i zabawa',
+      description: 'Pomysły edukacyjne.',
+      referenceBooks: [],
+      stages: [
+        ModuleStageContent(
+          ageRange: '6-12 miesięcy',
+          title: 'Wspólna zabawa',
+          content: 'Zabawa wspiera odkrywanie otoczenia.',
+          tips: ['Wybieraj bezpieczne aktywności.'],
+        ),
+      ],
+    );
+
     final results = KnowledgeSearchService.search(
-      'spanko',
-      {'nutrition': nutrition, 'sleep': sleep},
+      'klocuszki',
+      {'play-demo': play},
     );
 
     expect(results, isNotEmpty);
-    expect(results.first.reference.moduleId, 'sleep');
+    expect(results.first.reference.moduleId, 'play-demo');
   });
 
   test('koryguje pojedynczą literówkę w jednoznacznym aliasie', () {
@@ -95,7 +139,7 @@ void main() {
       {'nutrition': nutrition, 'sleep': sleep},
     );
 
-    expect(KnowledgeSearchService.colloquialSynonymsVersion, 1);
+    expect(KnowledgeSearchService.colloquialSynonymsVersion, 2);
     expect(results, isNotEmpty);
     expect(results.first.reference.moduleId, 'sleep');
   });
@@ -119,10 +163,14 @@ void main() {
     expect(KnowledgeSearchService.search('zabawke', {'play-demo': play}), isEmpty);
   });
 
-  test('puste i niedopasowane pytania nie zwracają odpowiedzi', () {
+  test('puste, niepasujące i objawowe hasła nie tworzą odpowiedzi', () {
     expect(KnowledgeSearchService.search('   ', {'sleep': sleep}), isEmpty);
     expect(
       KnowledgeSearchService.search('samochód i pogoda', {'sleep': sleep}),
+      isEmpty,
+    );
+    expect(
+      KnowledgeSearchService.search('gorączka', {'sleep': sleep}),
       isEmpty,
     );
   });

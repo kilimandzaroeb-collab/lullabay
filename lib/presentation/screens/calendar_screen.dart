@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:share_plus/share_plus.dart';
 
 import 'package:lullabay/core/design/colors.dart';
 import 'package:lullabay/core/design/illustrations.dart';
@@ -9,8 +10,10 @@ import 'package:lullabay/core/design/typography.dart';
 import 'package:lullabay/core/providers/calendar_providers.dart';
 import 'package:lullabay/data/models/calendar_event.dart';
 import 'package:lullabay/data/repositories/calendar_event_repository.dart';
+import 'package:lullabay/data/services/calendar_ics_export_service.dart';
 import 'package:lullabay/data/services/calendar_notification_service.dart';
 import 'package:lullabay/presentation/widgets/calendar_corruption_notice.dart';
+import 'package:lullabay/presentation/widgets/calendar_ics_export_dialog.dart';
 import 'package:lullabay/presentation/widgets/page_header.dart';
 
 /// Kalendarz offline: własne wydarzenia i lokalnie zapisane ustawienia przypomnień.
@@ -86,6 +89,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
   ) {
     final events = snapshot.events;
     final isReadOnly = snapshot.hasCorruptData;
+    final exportableEvents = CalendarIcsExportService.exportableEvents(events);
     final visibleEvents = _filteredEvents(events);
 
     return SingleChildScrollView(
@@ -128,6 +132,47 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
               ),
             ),
           ),
+          const SizedBox(height: 8),
+          Builder(
+            builder: (shareButtonContext) => SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: isReadOnly || exportableEvents.isEmpty
+                    ? null
+                    : () => _exportEventsToIcs(
+                          exportableEvents,
+                          sharePositionOrigin:
+                              _sharePositionOrigin(shareButtonContext),
+                        ),
+                icon: const Icon(Icons.ios_share_outlined),
+                label: const Text('Eksportuj wybrane do kalendarza'),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(48),
+                  foregroundColor: context.lullabayColors.clay,
+                ),
+              ),
+            ),
+          ),
+          if (isReadOnly)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(
+                'Najpierw napraw lokalny kalendarz, aby wyeksportować kompletne dane.',
+                style: LullabayTypography.labelSmall.copyWith(
+                  color: context.lullabayColors.mutedText,
+                ),
+              ),
+            )
+          else if (exportableEvents.isEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(
+                'Brak aktywnych wydarzeń do eksportu.',
+                style: LullabayTypography.labelSmall.copyWith(
+                  color: context.lullabayColors.mutedText,
+                ),
+              ),
+            ),
           const SizedBox(height: 24),
           Text(
             'Twoje wydarzenia',
@@ -439,6 +484,68 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Nie udało się naprawić kalendarza.')),
+      );
+    }
+  }
+
+  Rect? _sharePositionOrigin(BuildContext context) {
+    final renderObject = context.findRenderObject();
+    if (renderObject is! RenderBox || !renderObject.hasSize) return null;
+    return renderObject.localToGlobal(Offset.zero) & renderObject.size;
+  }
+
+  Future<void> _exportEventsToIcs(
+    List<CalendarEvent> events, {
+    required Rect? sharePositionOrigin,
+  }) async {
+    final selectedEvents = await showDialog<List<CalendarEvent>>(
+      context: context,
+      builder: (_) => CalendarIcsExportDialog(events: events),
+    );
+    if (selectedEvents == null || selectedEvents.isEmpty || !mounted) return;
+
+    try {
+      final result = await ref
+          .read(calendarIcsShareServiceProvider)
+          .shareEvents(
+            selectedEvents,
+            sharePositionOrigin: sharePositionOrigin,
+          );
+      if (!mounted) return;
+      if (result == ShareResultStatus.success) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Plik ICS przekazano do udostępniania. Zatwierdź import w wybranym kalendarzu.',
+            ),
+          ),
+        );
+      } else if (result == ShareResultStatus.unavailable) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Nie można potwierdzić importu pliku. Sprawdź jego status w wybranej aplikacji.',
+            ),
+          ),
+        );
+      }
+    } on UnimplementedError {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Ta platforma nie obsługuje udostępniania plików kalendarza.',
+          ),
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Nie udało się przygotować pliku ICS. Wydarzenia pozostały w kalendarzu aplikacji.',
+          ),
+        ),
       );
     }
   }

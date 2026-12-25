@@ -2,7 +2,8 @@
 ///
 /// Dane są przechowywane na urządzeniu i działają offline. Przypomnienie jest
 /// opcjonalną preferencją przy wydarzeniu; synchronizację z systemem prowadzi
-/// warstwa powiadomień lokalnych.
+/// warstwa powiadomień lokalnych. Licznik [icsSequence] umożliwia przekazywanie
+/// kolejnych rewizji wydarzenia w eksportach iCalendar.
 enum CalendarEventStatus { scheduled, completed, cancelled }
 enum CalendarEventType { personal, suggested }
 
@@ -15,6 +16,7 @@ class CalendarEvent {
   final int? reminderMinutesBefore;
   final CalendarEventType type;
   final CalendarEventStatus status;
+  final int icsSequence;
 
   const CalendarEvent({
     required this.id,
@@ -25,6 +27,7 @@ class CalendarEvent {
     this.reminderMinutesBefore,
     this.type = CalendarEventType.personal,
     this.status = CalendarEventStatus.scheduled,
+    this.icsSequence = 0,
   });
 
   CalendarEvent copyWithStatus(CalendarEventStatus newStatus) {
@@ -37,6 +40,21 @@ class CalendarEvent {
       reminderMinutesBefore: reminderMinutesBefore,
       type: type,
       status: newStatus,
+      icsSequence: icsSequence + 1,
+    );
+  }
+
+  CalendarEvent copyWithIcsSequence(int newSequence) {
+    return CalendarEvent(
+      id: id,
+      title: title,
+      startsAt: startsAt,
+      location: location,
+      note: note,
+      reminderMinutesBefore: reminderMinutesBefore,
+      type: type,
+      status: status,
+      icsSequence: newSequence < 0 ? 0 : newSequence,
     );
   }
 
@@ -49,6 +67,7 @@ class CalendarEvent {
         'reminderMinutesBefore': reminderMinutesBefore,
         'type': type.name,
         'status': status.name,
+        'icsSequence': icsSequence,
       };
 
   factory CalendarEvent.fromJson(Map<String, dynamic> json) {
@@ -61,6 +80,7 @@ class CalendarEvent {
       reminderMinutesBefore: (json['reminderMinutesBefore'] as num?)?.toInt(),
       type: _eventTypeFromValue(json['type']?.toString()),
       status: _eventStatusFromValue(json['status']?.toString()),
+      icsSequence: _nonNegativeIcsSequence(json['icsSequence']),
     );
   }
 
@@ -71,6 +91,11 @@ class CalendarEvent {
     if (minutes == 60) return '1 godzinę przed';
     return '$minutes min przed';
   }
+}
+
+int _nonNegativeIcsSequence(Object? value) {
+  final sequence = (value as num?)?.toInt() ?? 0;
+  return sequence < 0 ? 0 : sequence;
 }
 
 CalendarEventType _eventTypeFromValue(String? value) {

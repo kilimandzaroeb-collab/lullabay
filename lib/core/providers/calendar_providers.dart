@@ -2,7 +2,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lullabay/data/models/calendar_event.dart';
 import 'package:lullabay/data/repositories/calendar_event_repository.dart';
+import 'package:lullabay/data/services/calendar_ics_export_service.dart';
+import 'package:lullabay/data/services/calendar_ics_share_service.dart';
 import 'package:lullabay/data/services/calendar_notification_service.dart';
+
+final calendarIcsExportServiceProvider = Provider<CalendarIcsExportService>(
+  (ref) => const CalendarIcsExportService(),
+);
+
+final calendarIcsShareServiceProvider = Provider<CalendarIcsShareService>(
+  (ref) => CalendarIcsShareService(
+    exportService: ref.watch(calendarIcsExportServiceProvider),
+  ),
+);
 
 final calendarNotificationServiceProvider =
     Provider<CalendarNotificationService>(
@@ -56,9 +68,14 @@ class CalendarEventsNotifier extends AsyncNotifier<CalendarEventsSnapshot> {
   Future<void> upsert(CalendarEvent event) async {
     final current = await _currentSnapshot();
     _ensureWritable(current);
+    final previousRevisions =
+        current.events.where((existing) => existing.id == event.id);
+    final savedEvent = event.copyWithIcsSequence(
+      CalendarIcsExportService.nextSequence(previousRevisions),
+    );
     final updated = [
       ...current.events.where((existing) => existing.id != event.id),
-      event,
+      savedEvent,
     ]..sort((a, b) => a.startsAt.compareTo(b.startsAt));
     await _saveAndUpdate(updated);
   }

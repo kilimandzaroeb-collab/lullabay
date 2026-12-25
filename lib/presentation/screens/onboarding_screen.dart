@@ -7,6 +7,7 @@ import 'package:lullabay/core/design/illustrations.dart';
 import 'package:lullabay/core/design/typography.dart';
 import 'package:lullabay/core/providers/profile_providers.dart';
 import 'package:lullabay/core/utils/profile_measurement_parser.dart';
+import 'package:lullabay/data/models/onboarding_quick_preset.dart';
 import 'package:lullabay/data/models/user_profile.dart';
 
 /// Pięcioetapowy onboarding. Profil i ustawienia są zapisywane lokalnie.
@@ -22,6 +23,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   static const int _stepCount = 5;
 
   int _step = 0;
+  OnboardingQuickPreset? _quickPreset;
   ProfileStatus? _status;
   ProfileGender? _gender;
   ProfileRole? _role;
@@ -85,6 +87,33 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     );
   }
 
+  Future<void> _primaryAction() async {
+    final preset = _quickPreset;
+    if (_step == 0 && preset != null) {
+      await _saveQuickPreset(preset);
+      return;
+    }
+    await _next();
+  }
+
+  Future<void> _saveQuickPreset(OnboardingQuickPreset preset) async {
+    if (_saving) return;
+    await _persistProfile(preset.toProfile(updatedAt: DateTime.now()));
+  }
+
+  Future<void> _continueFullFlow() async {
+    if (_saving) return;
+    final preset = _quickPreset;
+    if (preset != null) {
+      setState(() {
+        _interests
+          ..clear()
+          ..addAll(preset.interests);
+      });
+    }
+    await _next();
+  }
+
   Future<void> _saveProfile({
     ProfileStatus? status,
     required bool skipDetails,
@@ -92,7 +121,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     final selectedStatus = status ?? _status ?? ProfileStatus.knowledge;
     final profile = UserProfile(
       status: selectedStatus,
-      gender: _gender,
+      gender: skipDetails ? null : _gender,
       role: skipDetails || selectedStatus.isGeneralMode ? null : _role,
       dueDate: !skipDetails && selectedStatus == ProfileStatus.pregnancy
           ? _dueDate
@@ -110,6 +139,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       updatedAt: DateTime.now(),
     );
 
+    await _persistProfile(profile);
+  }
+
+  Future<void> _persistProfile(UserProfile profile) async {
     setState(() => _saving = true);
     try {
       await ref.read(userProfileProvider.notifier).save(profile);
@@ -374,6 +407,55 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         description:
             'Personalizacja pomaga znaleźć materiały, ale cały katalog Wiedza pozostaje dostępny.',
       ),
+      const SizedBox(height: 22),
+      Text(
+        'Szybki start (opcjonalnie)',
+        style: LullabayTypography.bodyMedium.copyWith(
+          color: context.lullabayColors.charcoal,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      const SizedBox(height: 5),
+      Text(
+        'Wybierz zestaw tematów i rozpocznij bez wypełniania profilu etapowego.',
+        style: LullabayTypography.labelSmall.copyWith(
+          color: context.lullabayColors.mutedText,
+          height: 1.4,
+        ),
+      ),
+      const SizedBox(height: 10),
+      Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: OnboardingQuickPreset.values.map((preset) {
+          final selected = _quickPreset == preset;
+          return ChoiceChip(
+            label: Text(preset.label),
+            selected: selected,
+            onSelected: _saving
+                ? null
+                : (value) => setState(() {
+                    _quickPreset = value ? preset : null;
+                  }),
+            selectedColor: context.lullabayColors.sage.withOpacity(0.45),
+            backgroundColor: context.lullabayColors.cream,
+            side: BorderSide(
+              color: selected
+                  ? context.lullabayColors.leaf
+                  : context.lullabayColors.clay.withOpacity(0.25),
+            ),
+          );
+        }).toList(),
+      ),
+      if (_quickPreset != null) ...[
+        const SizedBox(height: 10),
+        _InfoPanel(
+          icon: Icons.tune,
+          title: _quickPreset!.label,
+          description:
+              '${_quickPreset!.description} Zapisze tylko wybrane tematy. Etap, rola, płeć/perspektywa, daty i pomiary pozostaną puste. Ten skrót nie prosi o uprawnienia ani nie włącza powiadomień, synchronizacji czy udostępniania; wybór zmienisz później w profilu. W pełnym onboardingu tematy będą wstępnie zaznaczone.',
+        ),
+      ],
     ]);
   }
 
@@ -833,7 +915,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   Widget _buildBottomActions() {
     final canContinue = _step != 1 || _status != null;
     final label = _step == 0
-        ? 'Dopasuj aplikację do siebie'
+        ? (_quickPreset == null
+            ? 'Dopasuj aplikację do siebie'
+            : 'Rozpocznij z tym zestawem')
         : _step == _stepCount - 1
             ? 'Rozpocznij'
             : 'Dalej';
@@ -846,7 +930,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed: _saving || !canContinue ? null : _next,
+              onPressed: _saving || !canContinue ? null : _primaryAction,
               style: ElevatedButton.styleFrom(
                 backgroundColor: context.lullabayColors.leaf,
                 foregroundColor: context.lullabayColors.cream,
@@ -867,6 +951,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   : Text(label),
             ),
           ),
+          if (_step == 0 && _quickPreset != null)
+            TextButton(
+              onPressed: _saving ? null : _continueFullFlow,
+              style: TextButton.styleFrom(
+                foregroundColor: context.lullabayColors.leaf,
+                minimumSize: const Size.fromHeight(44),
+              ),
+              child: const Text('Dopasuj krok po kroku'),
+            ),
           if (_step == 0)
             TextButton.icon(
               onPressed: _saving

@@ -89,6 +89,36 @@ void main() {
     expect(results.first.reference.moduleId, 'sleep');
   });
 
+  test('koryguje pojedynczą literówkę w jednoznacznym aliasie', () {
+    final results = KnowledgeSearchService.search(
+      'spank',
+      {'nutrition': nutrition, 'sleep': sleep},
+    );
+
+    expect(KnowledgeSearchService.colloquialSynonymsVersion, 1);
+    expect(results, isNotEmpty);
+    expect(results.first.reference.moduleId, 'sleep');
+  });
+
+  test('nie rozwija literówki, która pasuje do wielu aliasów', () {
+    const play = ModuleContent(
+      moduleId: 'play-demo',
+      title: 'Zabawa',
+      description: 'Materiały edukacyjne.',
+      referenceBooks: [],
+      stages: [
+        ModuleStageContent(
+          ageRange: '0-3 miesiące',
+          title: 'Zabawa i rozwój',
+          content: 'Propozycje zabaw.',
+          tips: [],
+        ),
+      ],
+    );
+
+    expect(KnowledgeSearchService.search('zabawke', {'play-demo': play}), isEmpty);
+  });
+
   test('puste i niedopasowane pytania nie zwracają odpowiedzi', () {
     expect(KnowledgeSearchService.search('   ', {'sleep': sleep}), isEmpty);
     expect(

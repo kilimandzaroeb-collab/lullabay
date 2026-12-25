@@ -54,6 +54,9 @@ class KnowledgeSearchService {
     'ze',
   };
 
+  /// Zmieniaj wersję przy każdej modyfikacji kuratorowanych aliasów.
+  static const int colloquialSynonymsVersion = 1;
+
   /// Lokalny, jawnie kuratorowany słownik potocznych haseł. Klucze i wpisy
   /// są normalizowane przed dopasowaniem; to mapowanie wyszukiwania, nie
   /// interpretacja objawów ani porada zdrowotna.
@@ -98,7 +101,7 @@ class KnowledgeSearchService {
 
     final expandedQueryTerms = <String>{...queryTerms};
     for (final word in queryTerms) {
-      for (final synonym in _colloquialSynonyms[word] ?? const <String>[]) {
+      for (final synonym in _synonymsFor(word)) {
         expandedQueryTerms.addAll(
           _words(_normalize(synonym)).where(
             (term) => term.length > 1 && !_stopWords.contains(term),
@@ -171,6 +174,48 @@ class KnowledgeSearchService {
       return left.stageTitle.compareTo(right.stageTitle);
     });
     return results.take(limit).toList(growable: false);
+  }
+
+  static List<String> _synonymsFor(String queryWord) {
+    final exactMatch = _colloquialSynonyms[queryWord];
+    if (exactMatch != null) return exactMatch;
+
+    // Tolerate only one typo in longer alias words, and expand only when the
+    // correction points to exactly one curated alias. Short/ambiguous words
+    // are left untouched to avoid surprising broad matches.
+    if (queryWord.length < 5) return const [];
+    final candidates = _colloquialSynonyms.keys
+        .where((alias) => _isWithinOneEdit(queryWord, alias))
+        .toList(growable: false);
+    if (candidates.length != 1) return const [];
+    return _colloquialSynonyms[candidates.single] ?? const [];
+  }
+
+  static bool _isWithinOneEdit(String left, String right) {
+    if ((left.length - right.length).abs() > 1) return false;
+
+    var leftIndex = 0;
+    var rightIndex = 0;
+    var edits = 0;
+    while (leftIndex < left.length && rightIndex < right.length) {
+      if (left[leftIndex] == right[rightIndex]) {
+        leftIndex++;
+        rightIndex++;
+        continue;
+      }
+      edits++;
+      if (edits > 1) return false;
+      if (left.length > right.length) {
+        leftIndex++;
+      } else if (right.length > left.length) {
+        rightIndex++;
+      } else {
+        leftIndex++;
+        rightIndex++;
+      }
+    }
+    if (leftIndex < left.length || rightIndex < right.length) edits++;
+    return edits <= 1;
   }
 
   static Module? _moduleForId(String id) {

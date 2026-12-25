@@ -64,6 +64,31 @@ void main() {
     expect(results.first.stageTitle, 'Rytuały przed snem');
   });
 
+  test('dopasowuje potoczne określenia dziecka i karmienia', () {
+    final babyResults = KnowledgeSearchService.search(
+      'bobo',
+      {'nutrition': nutrition, 'sleep': sleep},
+    );
+    final feedingResults = KnowledgeSearchService.search(
+      'butla',
+      {'nutrition': nutrition, 'sleep': sleep},
+    );
+
+    expect(babyResults, isNotEmpty);
+    expect(feedingResults, isNotEmpty);
+    expect(feedingResults.first.reference.moduleId, 'nutrition');
+  });
+
+  test('dopasowuje potoczne określenia snu', () {
+    final results = KnowledgeSearchService.search(
+      'spanko',
+      {'nutrition': nutrition, 'sleep': sleep},
+    );
+
+    expect(results, isNotEmpty);
+    expect(results.first.reference.moduleId, 'sleep');
+  });
+
   test('puste i niedopasowane pytania nie zwracają odpowiedzi', () {
     expect(KnowledgeSearchService.search('   ', {'sleep': sleep}), isEmpty);
     expect(

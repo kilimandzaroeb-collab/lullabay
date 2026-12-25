@@ -133,4 +133,40 @@ void main() {
     expect(find.text('Wszystkie materiały'), findsOneWidget);
     expect(find.text('Materiał snu'), findsOneWidget);
   });
+
+  testWidgets('wyszukiwarka katalogu rozumie potoczne synonimy', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final modules = {
+      'sleep': ModuleContent(
+        moduleId: 'sleep',
+        title: 'Sen',
+        description: 'Rytm snu i odpoczynek dziecka.',
+        referenceBooks: const [],
+        stages: const [
+          ModuleStageContent(
+            ageRange: '0-3 miesiące',
+            title: 'Rytuały przed snem',
+            content: 'Spokojne czynności mogą poprzedzać sen.',
+            tips: ['Wprowadź rytuał przed snem.'],
+          ),
+        ],
+      ),
+    };
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          moduleContentsProvider.overrideWith((ref) async => modules),
+        ],
+        child: const MaterialApp(home: KnowledgeScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final searchField = find.byType(TextField).first;
+    await tester.enterText(searchField, 'spanko');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Rytuały przed snem'), findsOneWidget);
+  });
 }

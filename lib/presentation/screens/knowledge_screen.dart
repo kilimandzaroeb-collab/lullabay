@@ -13,6 +13,7 @@ import 'package:lullabay/data/models/content_library.dart';
 import 'package:lullabay/data/models/module_model.dart';
 import 'package:lullabay/data/models/user_profile.dart';
 import 'package:lullabay/data/sources/module_json_loader.dart';
+import 'package:lullabay/domain/use_cases/knowledge_search_service.dart';
 import 'package:lullabay/domain/use_cases/recommendation_service.dart';
 
 /// Filtry wyszukiwania aktualnie dostępnych materiałów w lokalnych modułach.
@@ -445,7 +446,17 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
   List<_KnowledgeArticle> _findArticles(
     Map<String, ModuleContent> modules,
   ) {
-    final query = _normalize(_query.trim());
+    final query = _query.trim();
+    final matchedReferenceIds = query.isEmpty
+        ? null
+        : KnowledgeSearchService.search(
+            query,
+            modules,
+            limit: modules.values.fold<int>(
+              0,
+              (count, module) => count + module.stages.length,
+            ),
+          ).map((result) => result.reference.id).toSet();
     final articles = <_KnowledgeArticle>[];
 
     for (final module in mvpModules) {
@@ -468,7 +479,6 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
         final article = _KnowledgeArticle(
           moduleId: content.moduleId,
           moduleTitle: content.title.isEmpty ? module.title : content.title,
-          moduleDescription: module.description,
           stageIndex: index,
           title: stage.title,
           scope: isPregnancy
@@ -476,10 +486,10 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
               : 'Dziecko • ${stage.ageRange ?? 'zakres wieku niepodany'}',
           content: stage.content,
           tips: stage.tips,
-          isPregnancy: isPregnancy,
         );
 
-        if (query.isNotEmpty && !_normalize(article.searchText).contains(query)) {
+        if (matchedReferenceIds != null &&
+            !matchedReferenceIds.contains(article.reference.id)) {
           continue;
         }
         if (_shortReadsOnly && article.estimatedReadMinutes >= 5) continue;
@@ -638,55 +648,29 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
     return 'materiałów';
   }
 
-  static String _normalize(String value) {
-    return value
-        .toLowerCase()
-        .replaceAll('ą', 'a')
-        .replaceAll('ć', 'c')
-        .replaceAll('ę', 'e')
-        .replaceAll('ł', 'l')
-        .replaceAll('ń', 'n')
-        .replaceAll('ó', 'o')
-        .replaceAll('ś', 's')
-        .replaceAll('ż', 'z')
-        .replaceAll('ź', 'z');
-  }
 }
 
 class _KnowledgeArticle {
   final String moduleId;
   final String moduleTitle;
-  final String moduleDescription;
   final int stageIndex;
   final String title;
   final String scope;
   final String content;
   final List<String> tips;
-  final bool isPregnancy;
 
   const _KnowledgeArticle({
     required this.moduleId,
     required this.moduleTitle,
-    required this.moduleDescription,
     required this.stageIndex,
     required this.title,
     required this.scope,
     required this.content,
     required this.tips,
-    required this.isPregnancy,
   });
 
   ArticleReference get reference =>
       ArticleReference(moduleId: moduleId, stageIndex: stageIndex);
-
-  String get searchText => [
-        moduleTitle,
-        moduleDescription,
-        title,
-        scope,
-        content,
-        tips.join(' '),
-      ].join(' ');
 
   int get estimatedReadMinutes {
     final text = [content, tips.join(' ')].join(' ').trim();
@@ -695,12 +679,6 @@ class _KnowledgeArticle {
         .where((word) => word.isNotEmpty)
         .length;
     return (words / 200).ceil().clamp(1, 99).toInt();
-  }
-
-  String get excerpt {
-    final text = content.trim();
-    if (text.length <= 180) return text;
-    return '${text.substring(0, 177).trimRight()}…';
   }
 }
 

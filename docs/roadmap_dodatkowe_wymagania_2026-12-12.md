@@ -40,7 +40,7 @@
 
 ## Zakres docelowy A/B/C — wdrażanie etapami
 
-**Status zakresu:** decyzja użytkownika z 2026-12-12: B15 pominięto; pozostałe 28 funkcji są docelowym zakresem aplikacji i mają być wdrażane etapami. Żadna nie jest jeszcze zaimplementowana jako opisana funkcja. Nie oznacza to wdrożenia wszystkiego w jednym wydaniu. Zachowano identyfikatory i luki w numeracji z listy użytkownika; brakujące numery nie są dopisywane ani interpretowane.
+**Status zakresu:** decyzja użytkownika z 2026-12-12: B15 pominięto; pozostałe 28 funkcji są docelowym zakresem aplikacji i mają być wdrażane etapami. Rozpoczęto B12: pierwszy lokalny słownik synonimów i integracja wyszukiwarki katalogu są w kodzie, ale testy pozostają nieuruchomione; pozostałe funkcje nie są zaimplementowane. Nie oznacza to wdrożenia wszystkiego w jednym wydaniu. Zachowano identyfikatory i luki w numeracji z listy użytkownika; brakujące numery nie są dopisywane ani interpretowane.
 
 ### A. Mechanizmy edukacyjne
 
@@ -63,7 +63,7 @@
 | B8 | Jedna oś czasu zdarzeń: badania, wizyty, objawy i leki, do pokazania lekarzowi. | Dane wprowadza/wybiera użytkownik; zachować datę, źródło i możliwość korekty. Eksport tylko po podglądzie i selekcji, bez automatycznej interpretacji, diagnozy, oceny pilności lub triage. Dane zdrowotne wymagają odrębnego projektu prywatności i bezpieczeństwa. |
 | B10 | Eksport wizyt i badań do kalendarza (ICS). | Użytkownik wybiera pozycje i ogląda podgląd przed eksportem; minimalizować wrażliwe szczegóły w tytule/opisie. Testować strefy czasowe, czas letni, import w różnych kalendarzach, aktualizacje oraz duplikaty. |
 | B11 | Tryb karmienia uruchamiany po 23:00: przygaszenie, duże przyciski, brak animacji. | Funkcja opcjonalna z lokalnym harmonogramem, jawnym wyłącznikiem i ręcznym nadpisaniem; uwzględnić strefę czasową i dostępność. Godzina nie może być używana do wnioskowania o stanie rodziny; nie uruchamiać nagrań ani powiadomień bez zgody. |
-| B12 | Wyszukiwarka odporna na język potoczny i słownik synonimów. | Kuratorowane, wersjonowane aliasy i synonimy, najlepiej działające lokalnie/offline; testy literówek, wieloznaczności i języka potocznego. Wyniki pozostają edukacyjne — dopasowanie zapytania o objaw nie może stać się diagnozą ani triage. |
+| B12 | Wyszukiwarka odporna na język potoczny i słownik synonimów. | Kuratorowane, wersjonowane aliasy i synonimy, najlepiej działające lokalnie/offline; testy literówek, wieloznaczności i języka potocznego. Wyniki pozostają edukacyjne — dopasowanie zapytania o objaw nie może stać się diagnozą ani triage. **Stan:** pierwszy słownik lokalny obsługuje wybrane potoczne określenia dziecka, karmienia, snu i zabawy; integracja działa w wyszukiwarce katalogu i jest używana także przez wyszukiwanie w „Zapytaj”. Testy dodano, ale nie uruchomiono (brak Flutter/Dart na PATH). |
 | B13 | Adaptacyjne przypomnienia uczące się, kiedy użytkownik odpowiada. | Wyłącznie opt-in, przejrzyste, możliwe do wyzerowania i wyłączenia; określić, jakie sygnały są używane i jak długo są przechowywane. Nie wnioskować o ciąży, stanie zdrowia ani ryzyku, nie zwiększać presji i nie karać za brak reakcji. |
 | B14 | Onboarding 60-sekundowy z presetami. | Szybka, opcjonalna ścieżka z możliwością pominięcia i późniejszej edycji. Zbierać minimum danych; preset nie może po cichu włączyć powiadomień, synchronizacji ani udostępniania. |
 

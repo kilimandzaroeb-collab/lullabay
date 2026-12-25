@@ -501,7 +501,7 @@ To docelowy zakres wskazany przez użytkownika, do wdrożenia etapami, nie wszys
 - **B1–B4:** widget ekranu blokady „ostatnie karmienie”, Live Activity/Dynamic Island dla karmienia/snu, jedno-tapowe logowanie z Apple Watch/Wear OS i wywoływane głosem skróty Siri/Asystenta. Wymagają osobnej oceny platform i prywatności; bez stałego nasłuchiwania.
 - **B5–B6:** synchronizacja rodziców/opiekunów na wspólnej bazie oraz 24-godzinny, ograniczony link z trzema zadaniami dla bliskiej osoby. To zmienia model lokalny; wymaga zgody, kontroli dostępu, ograniczonego zakresu i możliwości cofnięcia.
 - **B8, B10:** wspólna oś czasu wizyt/badań/objawów/leków i eksport wybranych wizyt/badań do ICS; bez interpretacji klinicznej, z podglądem eksportu i ochroną wrażliwych danych.
-- **B11–B14:** opcjonalny tryb nocny po 23:00, słownik potocznych synonimów w wyszukiwarce, adaptacyjne przypomnienia oraz onboarding 60-sekundowy z edytowalnymi presetami.
+- **B11–B14:** opcjonalny tryb nocny po 23:00, słownik potocznych synonimów w wyszukiwarce, adaptacyjne przypomnienia oraz onboarding 60-sekundowy z edytowalnymi presetami. Rozpoczęto B12: pierwszy lokalny słownik jest używany w katalogu Wiedza i usłudze wyszukiwania; testy oczekują na uruchomienie.
 - **B17:** gościnny „pokaz dla babci” — trzy ekrany, duży tekst, syntetyczne dane i bez logowania.
 
 **C. „Bajery z sensem”**

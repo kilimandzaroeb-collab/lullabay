@@ -54,6 +54,32 @@ class KnowledgeSearchService {
     'ze',
   };
 
+  /// Lokalny, jawnie kuratorowany słownik potocznych haseł. Klucze i wpisy
+  /// są normalizowane przed dopasowaniem; to mapowanie wyszukiwania, nie
+  /// interpretacja objawów ani porada zdrowotna.
+  static const _colloquialSynonyms = <String, List<String>>{
+    'bobo': ['dziecko', 'niemowle'],
+    'bobas': ['dziecko', 'niemowle'],
+    'brzdac': ['dziecko', 'niemowle'],
+    'dzidzius': ['dziecko', 'niemowle'],
+    'maluch': ['dziecko', 'niemowle'],
+    'maluszek': ['dziecko', 'niemowle'],
+    'cyc': ['piers', 'karmienie piersia', 'laktacja'],
+    'butla': ['butelka', 'karmienie', 'zywienie'],
+    'mieszanka': ['mleko modyfikowane', 'karmienie', 'zywienie'],
+    'mleko': ['karmienie', 'zywienie'],
+    'drzemka': ['sen', 'odpoczynek'],
+    'kimanie': ['sen', 'odpoczynek'],
+    'spac': ['sen', 'zasypianie'],
+    'spanko': ['sen', 'odpoczynek', 'rytual snu'],
+    'spanie': ['sen', 'odpoczynek'],
+    'spi': ['sen', 'zasypianie'],
+    'usypianie': ['sen', 'zasypianie', 'rytual snu'],
+    'zabawka': ['zabawa', 'rozwoj'],
+    'zabawki': ['zabawa', 'rozwoj'],
+    'klocuszki': ['zabawa', 'rozwoj'],
+  };
+
   static List<KnowledgeSearchResult> search(
     String query,
     Map<String, ModuleContent> modules, {
@@ -69,6 +95,17 @@ class KnowledgeSearchService {
         .where((term) => term.length > 1 && !_stopWords.contains(term))
         .toSet();
     if (queryTerms.isEmpty) return const [];
+
+    final expandedQueryTerms = <String>{...queryTerms};
+    for (final word in queryTerms) {
+      for (final synonym in _colloquialSynonyms[word] ?? const <String>[]) {
+        expandedQueryTerms.addAll(
+          _words(_normalize(synonym)).where(
+            (term) => term.length > 1 && !_stopWords.contains(term),
+          ),
+        );
+      }
+    }
 
     final results = <KnowledgeSearchResult>[];
     for (final entry in modules.entries) {
@@ -93,7 +130,7 @@ class KnowledgeSearchService {
         var relevance = 0;
         var matchedTerms = 0;
 
-        for (final term in queryTerms) {
+        for (final term in expandedQueryTerms) {
           var termScore = 0;
           if (_containsTerm(stageTitleWords, term)) termScore += 5;
           if (_containsTerm(moduleTitleWords, term)) termScore += 3;

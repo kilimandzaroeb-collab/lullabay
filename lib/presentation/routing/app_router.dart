@@ -6,6 +6,7 @@ import '../screens/ask_screen.dart';
 import '../screens/calendar_screen.dart';
 import '../screens/care_log_screen.dart';
 import '../screens/dashboard_screen.dart';
+import '../screens/guest_demo_screen.dart';
 import '../screens/knowledge_screen.dart';
 import '../screens/main_shell.dart';
 import '../screens/module_screen.dart';
@@ -23,7 +24,10 @@ class AppRouter {
       final repo = UserProfileRepository();
       final profile = await repo.getProfile();
       final isOnboarding = state.matchedLocation == '/onboarding';
-      if (profile == null && !isOnboarding) return '/onboarding';
+      final isGuestDemo = state.matchedLocation == '/pokaz';
+      if (profile == null && !isOnboarding && !isGuestDemo) {
+        return '/onboarding';
+      }
       if (profile != null && isOnboarding) return '/';
       return null;
     },
@@ -81,6 +85,13 @@ class AppRouter {
       GoRoute(
         path: '/onboarding',
         builder: (context, state) => const OnboardingScreen(),
+      ),
+      GoRoute(
+        path: '/pokaz',
+        builder: (context, state) => GuestDemoScreen(
+          fallbackLocation:
+              state.extra is String ? state.extra as String : '/onboarding',
+        ),
       ),
       GoRoute(
         path: '/profile',

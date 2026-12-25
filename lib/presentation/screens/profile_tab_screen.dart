@@ -172,6 +172,8 @@ class ProfileTabScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 24),
                 ],
+                const _GuestDemoLaunchSection(),
+                const SizedBox(height: 24),
                 const _ThemeModePreferencesSection(),
                 const SizedBox(height: 24),
                 _SuggestionPreferencesSection(
@@ -278,6 +280,57 @@ class _InfoRow extends StatelessWidget {
               style: LullabayTypography.bodyMedium.copyWith(
                 color: context.lullabayColors.charcoal,
                 fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _GuestDemoLaunchSection extends StatelessWidget {
+  const _GuestDemoLaunchSection();
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.lullabayColors;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: palette.cream,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: palette.sage.withOpacity(0.38)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Pokaż aplikację bliskiej osobie',
+            style: LullabayTypography.displayLarge.copyWith(
+              fontSize: 20,
+              color: palette.leaf,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Trzy krótkie ekrany z dużym tekstem i wyłącznie przykładowymi danymi. Pokaz niczego nie zapisuje.',
+            style: LullabayTypography.labelSmall.copyWith(
+              color: palette.mutedText,
+              height: 1.45,
+            ),
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: () => context.push('/pokaz', extra: '/profil'),
+              icon: const Icon(Icons.visibility_outlined),
+              label: const Text('Otwórz pokaz'),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(52),
+                foregroundColor: palette.leaf,
               ),
             ),
           ),

@@ -867,6 +867,18 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   : Text(label),
             ),
           ),
+          if (_step == 0)
+            TextButton.icon(
+              onPressed: _saving
+                  ? null
+                  : () => context.push('/pokaz', extra: '/onboarding'),
+              icon: const Icon(Icons.visibility_outlined),
+              label: const Text('Zobacz pokaz dla bliskiej osoby'),
+              style: TextButton.styleFrom(
+                foregroundColor: context.lullabayColors.leaf,
+                minimumSize: const Size.fromHeight(48),
+              ),
+            ),
           if (_step == 1)
             TextButton(
               onPressed: _saving ? null : _skipDetails,

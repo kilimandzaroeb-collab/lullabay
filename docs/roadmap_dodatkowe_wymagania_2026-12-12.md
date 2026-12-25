@@ -40,7 +40,7 @@
 
 ## Zakres docelowy A/B/C — wdrażanie etapami
 
-**Status zakresu:** decyzja użytkownika z 2026-12-12: B15 pominięto; pozostałe 28 funkcji są docelowym zakresem aplikacji i mają być wdrażane etapami. Rozpoczęto pierwsze wycinki B12 (lokalne aliasy w wyszukiwaniu) i C13 (opcjonalne potwierdzenie po zapisie wpisu); testy nie są jeszcze uruchomione. Pozostałe funkcje oraz pełne kryteria obu pozycji nie są zaimplementowane. Nie oznacza to wdrożenia wszystkiego w jednym wydaniu. Zachowano identyfikatory i luki w numeracji z listy użytkownika; brakujące numery nie są dopisywane ani interpretowane.
+**Status zakresu:** decyzja użytkownika z 2026-12-12: B15 pominięto; pozostałe 28 funkcji są docelowym zakresem aplikacji i mają być wdrażane etapami. B12 i C13 mają pierwsze wycinki w kodzie; B17 ma trzyekranowy pokaz syntetycznych danych, dostępny przed utworzeniem profilu. Testy dla tych zmian dodano, lecz nie uruchomiono. Pozostałe 25 pozycji nie są rozpoczęte; B12 i C13 nie spełniają jeszcze pełnych kryteriów. Nie oznacza to wdrożenia wszystkiego w jednym wydaniu. Zachowano identyfikatory i luki w numeracji z listy użytkownika; brakujące numery nie są dopisywane ani interpretowane.
 
 ### A. Mechanizmy edukacyjne
 
@@ -67,7 +67,7 @@
 | B13 | Adaptacyjne przypomnienia uczące się, kiedy użytkownik odpowiada. | Wyłącznie opt-in, przejrzyste, możliwe do wyzerowania i wyłączenia; określić, jakie sygnały są używane i jak długo są przechowywane. Nie wnioskować o ciąży, stanie zdrowia ani ryzyku, nie zwiększać presji i nie karać za brak reakcji. |
 | B14 | Onboarding 60-sekundowy z presetami. | Szybka, opcjonalna ścieżka z możliwością pominięcia i późniejszej edycji. Zbierać minimum danych; preset nie może po cichu włączyć powiadomień, synchronizacji ani udostępniania. |
 
-| B17 | Tryb gościa / „pokaz dla babci”: duży tekst, trzy ekrany, bez logowania. | Używać syntetycznych danych demonstracyjnych, nie ujawniać profilu ani historii użytkownika, zapewnić wyraźne wyjście i brak trwałego zapisu sesji gościa. Sprawdzić dostępność, skalowanie tekstu i prywatność przy wspólnym urządzeniu. |
+| B17 | Tryb gościa / „pokaz dla babci”: duży tekst, trzy ekrany, bez logowania. | Używać syntetycznych danych demonstracyjnych, nie ujawniać profilu ani historii użytkownika, zapewnić wyraźne wyjście i brak trwałego zapisu sesji gościa. Sprawdzić dostępność, skalowanie tekstu i prywatność przy wspólnym urządzeniu. **Stan:** trzyekranowy, tylko do odczytu pokaz jest dostępny z onboardingu i Profilu, a wejście do niego nie wymaga utworzonego profilu; dane są statyczne i sesja nie zapisuje zmian. Dodano test widgetowy, ale nie uruchomiono. |
 
 ### C. „Bajery z sensem”
 

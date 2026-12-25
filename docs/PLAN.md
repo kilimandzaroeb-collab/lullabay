@@ -502,7 +502,7 @@ To docelowy zakres wskazany przez użytkownika, do wdrożenia etapami, nie wszys
 - **B5–B6:** synchronizacja rodziców/opiekunów na wspólnej bazie oraz 24-godzinny, ograniczony link z trzema zadaniami dla bliskiej osoby. To zmienia model lokalny; wymaga zgody, kontroli dostępu, ograniczonego zakresu i możliwości cofnięcia.
 - **B8, B10:** wspólna oś czasu wizyt/badań/objawów/leków i eksport wybranych wizyt/badań do ICS; bez interpretacji klinicznej, z podglądem eksportu i ochroną wrażliwych danych.
 - **B11–B14:** opcjonalny tryb nocny po 23:00, słownik potocznych synonimów w wyszukiwarce, adaptacyjne przypomnienia oraz onboarding 60-sekundowy z edytowalnymi presetami. B12 — słownik lokalny w wersji 1 jest używany w katalogu Wiedza i usłudze wyszukiwania; pojedyncza literówka rozwija się tylko przy jednoznacznym aliasie. Testy oczekują na uruchomienie.
-- **B17:** gościnny „pokaz dla babci” — trzy ekrany, duży tekst, syntetyczne dane i bez logowania.
+- **B17:** gościnny „pokaz dla babci” — trzy ekrany, duży tekst, syntetyczne dane i bez logowania. Pierwszy wycinek jest dostępny z onboardingu i Profilu; pokaz nie czyta ani nie zapisuje danych użytkownika. Test widgetowy dodano, ale nie uruchomiono.
 
 **C. „Bajery z sensem”**
 - **C1:** edukacyjna wizualizacja AR rozmiaru 1:1, bez obietnicy dokładnego pomiaru.

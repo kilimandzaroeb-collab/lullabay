@@ -385,6 +385,8 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
     List<_KnowledgeArticle> articles,
     UserProfile? profile,
   ) {
+    if (profile?.status.pausesPregnancyContent == true) return const [];
+
     final interests = profile?.interests ?? const <String>[];
     final recommendations = <_KnowledgeArticle>[];
     final recommendedModuleIds = <String>{};

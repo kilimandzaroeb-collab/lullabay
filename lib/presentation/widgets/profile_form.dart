@@ -72,6 +72,11 @@ class _ProfileFormState extends State<ProfileForm> {
   void _selectStatus(ProfileStatus status) {
     setState(() {
       _status = status;
+      if (status == ProfileStatus.paused) {
+        // Zachowujemy lokalne dane etapu, aby można było wrócić do niego
+        // później; w tym trybie nie są pokazywane ani używane do rekomendacji.
+        return;
+      }
       if ((status == ProfileStatus.pregnancy ||
               status == ProfileStatus.planning) &&
           _role == ProfileRole.father) {
@@ -123,7 +128,7 @@ class _ProfileFormState extends State<ProfileForm> {
   }
 
   Future<void> _submit() async {
-    if (_status != ProfileStatus.knowledge) {
+    if (!_status.isGeneralMode) {
       if (_role == null || !availableRolesFor(_status).contains(_role)) {
         _showMessage('Wybierz rolę lub „Wolę nie określać”.');
         return;
@@ -138,14 +143,18 @@ class _ProfileFormState extends State<ProfileForm> {
       }
     }
 
-    final lengthError = ProfileMeasurementParser.validationError(
-      _lengthController.text,
-      label: 'Wzrost',
-    );
-    final weightError = ProfileMeasurementParser.validationError(
-      _weightController.text,
-      label: 'Waga',
-    );
+    final lengthError = _status == ProfileStatus.pregnancy
+        ? ProfileMeasurementParser.validationError(
+            _lengthController.text,
+            label: 'Wzrost',
+          )
+        : null;
+    final weightError = _status == ProfileStatus.pregnancy
+        ? ProfileMeasurementParser.validationError(
+            _weightController.text,
+            label: 'Waga',
+          )
+        : null;
     setState(() {
       _lengthError = lengthError;
       _weightError = weightError;
@@ -156,19 +165,38 @@ class _ProfileFormState extends State<ProfileForm> {
     }
 
     setState(() => _saving = true);
+    final pausedProfile = widget.initialProfile?.status == ProfileStatus.paused
+        ? widget.initialProfile
+        : null;
     final profile = UserProfile(
       status: _status,
       gender: _gender,
-      role: _status == ProfileStatus.knowledge ? null : _role,
-      dueDate: _status == ProfileStatus.pregnancy ? _dueDate : null,
-      birthDate: _status == ProfileStatus.baby ? _birthDate : null,
+      role: _status == ProfileStatus.knowledge
+          ? null
+          : _status == ProfileStatus.paused
+              ? pausedProfile?.role
+              : _role,
+      dueDate: _status == ProfileStatus.pregnancy
+          ? _dueDate
+          : _status == ProfileStatus.paused
+              ? pausedProfile?.dueDate
+              : null,
+      birthDate: _status == ProfileStatus.baby
+          ? _birthDate
+          : _status == ProfileStatus.paused
+              ? pausedProfile?.birthDate
+              : null,
       interests: _interests.toList(),
       babyLengthCm: _status == ProfileStatus.pregnancy
           ? ProfileMeasurementParser.parse(_lengthController.text)
-          : null,
+          : _status == ProfileStatus.paused
+              ? pausedProfile?.babyLengthCm
+              : null,
       babyWeightG: _status == ProfileStatus.pregnancy
           ? ProfileMeasurementParser.parse(_weightController.text)
-          : null,
+          : _status == ProfileStatus.paused
+              ? pausedProfile?.babyWeightG
+              : null,
       updatedAt: DateTime.now(),
     );
     try {
@@ -222,41 +250,60 @@ class _ProfileFormState extends State<ProfileForm> {
                     selected: _status == ProfileStatus.knowledge,
                     onTap: () => _selectStatus(ProfileStatus.knowledge),
                   ),
+                  if (widget.initialProfile?.status == ProfileStatus.paused ||
+                      _status == ProfileStatus.paused)
+                    _StatusCard(
+                      width: cardWidth,
+                      icon: Icons.pause_circle_outline,
+                      label: 'Treści wstrzymane',
+                      selected: _status == ProfileStatus.paused,
+                      onTap: () => _selectStatus(ProfileStatus.paused),
+                    ),
                 ],
               );
             },
           ),
         ),
-        const SizedBox(height: 14),
-        _FormSection(
-          title: 'Płeć / perspektywa treści (opcjonalnie)',
-          description:
-              'Opcjonalnie wybierz perspektywę kobiety lub mężczyzny — pomoże to '
-              'dobrać materiały m.in. o wsparciu partnerki i roli ojca. Nie określa '
-              'to, kto jest w ciąży ani Twojej roli. Możesz wybrać „Inna” lub '
-              '„Wolę nie podawać”, albo pominąć to pytanie.',
-          child: Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: ProfileGender.values.map((gender) {
-              final selected = _gender == gender;
-              return ChoiceChip(
-                label: Text(gender.label),
-                selected: selected,
-                onSelected: (value) =>
-                    setState(() => _gender = value ? gender : null),
-                selectedColor: context.lullabayColors.mint,
-                backgroundColor: context.lullabayColors.cream,
-                labelStyle: LullabayTypography.labelSmall.copyWith(
-                  color: selected
-                      ? context.lullabayColors.leaf
-                      : context.lullabayColors.charcoal,
-                ),
-              );
-            }).toList(),
+        if (_status == ProfileStatus.paused) ...[
+          const SizedBox(height: 12),
+          _FormSection(
+            title: 'Treści wstrzymane',
+            description:
+                'Nie musisz podawać przyczyny. Możesz przeglądać katalog i wrócić do ustawień etapu, kiedy zechcesz. Zapisane dane pozostają lokalnie; w trybie pauzy nie są wyświetlane ani używane do automatycznego dopasowania.',
+            child: const SizedBox.shrink(),
           ),
-        ),
-        if (_status != ProfileStatus.knowledge) ...[
+        ],
+        const SizedBox(height: 14),
+        if (_status != ProfileStatus.paused)
+          _FormSection(
+            title: 'Płeć / perspektywa treści (opcjonalnie)',
+            description:
+                'Opcjonalnie wybierz perspektywę kobiety lub mężczyzny — pomoże to '
+                'dobrać materiały m.in. o wsparciu partnerki i roli ojca. Nie określa '
+                'to, kto jest w ciąży ani Twojej roli. Możesz wybrać „Inna” lub '
+                '„Wolę nie podawać”, albo pominąć to pytanie.',
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: ProfileGender.values.map((gender) {
+                final selected = _gender == gender;
+                return ChoiceChip(
+                  label: Text(gender.label),
+                  selected: selected,
+                  onSelected: (value) =>
+                      setState(() => _gender = value ? gender : null),
+                  selectedColor: context.lullabayColors.mint,
+                  backgroundColor: context.lullabayColors.cream,
+                  labelStyle: LullabayTypography.labelSmall.copyWith(
+                    color: selected
+                        ? context.lullabayColors.leaf
+                        : context.lullabayColors.charcoal,
+                  ),
+                );
+              }).toList(),
+            ),
+          ),
+        if (!_status.isGeneralMode) ...[
           const SizedBox(height: 14),
           _FormSection(
             title: 'Kim jesteś na tym etapie?',
@@ -384,36 +431,38 @@ class _ProfileFormState extends State<ProfileForm> {
         ],
 
         // --- Zainteresowania ---
-        _FormSection(
-          title: 'Co Cię interesuje?',
-          description: 'Na tej podstawie dobierzemy materiały z literatury.',
-          child: Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: availableInterests.map((interest) {
-              final selected = _interests.contains(interest);
-              return ChoiceChip(
-                label: Text(interest),
-                selected: selected,
-                onSelected: (value) => setState(() {
-                  if (value) {
-                    _interests.add(interest);
-                  } else {
-                    _interests.remove(interest);
-                  }
-                }),
-                selectedColor: context.lullabayColors.mint,
-                backgroundColor: context.lullabayColors.cream,
-                labelStyle: LullabayTypography.labelSmall.copyWith(
-                  color: selected
-                      ? context.lullabayColors.leaf
-                      : context.lullabayColors.charcoal,
-                ),
-              );
-            }).toList(),
+        if (_status != ProfileStatus.paused) ...[
+          _FormSection(
+            title: 'Co Cię interesuje?',
+            description: 'Na tej podstawie dobierzemy materiały z literatury.',
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: availableInterests.map((interest) {
+                final selected = _interests.contains(interest);
+                return ChoiceChip(
+                  label: Text(interest),
+                  selected: selected,
+                  onSelected: (value) => setState(() {
+                    if (value) {
+                      _interests.add(interest);
+                    } else {
+                      _interests.remove(interest);
+                    }
+                  }),
+                  selectedColor: context.lullabayColors.mint,
+                  backgroundColor: context.lullabayColors.cream,
+                  labelStyle: LullabayTypography.labelSmall.copyWith(
+                    color: selected
+                        ? context.lullabayColors.leaf
+                        : context.lullabayColors.charcoal,
+                  ),
+                );
+              }).toList(),
+            ),
           ),
-        ),
-        const SizedBox(height: 18),
+          const SizedBox(height: 18),
+        ],
 
         // --- Zapis ---
         SizedBox(

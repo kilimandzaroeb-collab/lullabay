@@ -21,7 +21,7 @@ Zakładka **Wiedza** udostępnia katalog modułów do przeglądania. Nie jest to
 
 | Dane profilu | Zastosowanie w obecnym kodzie |
 |---|---|
-| Status: planowanie, ciąża, dziecko lub wiedza ogólna | wybór kontekstu i ścieżki aplikacji |
+| Status: planowanie, ciąża, dziecko, wiedza ogólna lub wstrzymanie treści | wybór kontekstu; `paused` wstrzymuje automatyczny feed i personalizację bez zapisywania powodu |
 | Rola i opcjonalna perspektywa | kontekst rekomendacji; nie są tym samym ustawieniem |
 | Termin porodu lub data urodzenia | obliczanie i prezentowanie etapu |
 | Zainteresowania | wpływają na dobór rekomendacji; nie sterują układem widgetów |
@@ -29,10 +29,19 @@ Zakładka **Wiedza** udostępnia katalog modułów do przeglądania. Nie jest to
 
 Profil działa lokalnie i można go edytować. Usunięcie profilu nie jest równoznaczne z usunięciem kalendarza, dziennika ani biblioteki.
 
+#### Tryb wstrzymania treści (RQ-01) — pierwszy wycinek
+
+- Użytkownik w ekranie edycji profilu może ręcznie wybrać „Wstrzymaj treści etapowe”; aplikacja nie pyta o powód i nie wnioskuje o zmianie statusu z braku aktywności.
+- Status `ProfileStatus.paused` nie używa zapisanego terminu, roli, perspektywy ani zainteresowań do automatycznego dopasowania. Dashboard wstrzymuje rekomendacje, codzienną kartę, tygodniowe podsumowanie i sekcję „Dla Ciebie”; katalog „Wiedza” nie pokazuje automatycznej sekcji rekomendacji. Pełna biblioteka pozostaje dostępna do świadomego przeglądania.
+- Powiadomienia o codziennej karcie są wyłączane, synchronizacja anuluje zaplanowane wpisy, a ponowne włączenie wymaga jawnego działania użytkownika po zmianie statusu. Własne przypomnienia kalendarza pozostają niezależne i mają neutralny tekst.
+- Zapisane daty, rola, perspektywa i zainteresowania pozostają lokalnie, aby umożliwić wznowienie; ich wartości są ukryte zarówno w podsumowaniu profilu, jak i formularzu, dopóki status jest wstrzymany. Po jawnym wyborze aktywnego etapu użytkownik może je zobaczyć i zmienić. Pełny katalog Wiedza pozostaje dostępny do świadomego przeglądania.
+- W aplikacji nie ma obecnie oddzielnego harmonogramu powiadomień „tydzień ciąży”. Tryb pauzy nie jest PIN-em, blokadą aplikacji ani gwarancją ukrycia jej na urządzeniu.
+- Dodano testy modelu, rekomendacji, codziennej karty, providera ustawień, formularza i katalogu Wiedza, ale nie wykonano ich: w środowisku nie ma poleceń Flutter/Dart. Wymagane są testy runtime i emulatora.
+
 ### 2. Dashboard „Dla mnie” i rekomendacje
 
 - Nawigacja ma pięć zakładek: **Dla mnie**, **Etap**, **Wiedza**, **Kalendarz** i **Profil**.
-- Dashboard pokazuje kontekstowy etap, kartę etapu, rekomendacje, lokalne podpowiedzi i skróty. Rekomendacje korzystają z etapu oraz zainteresowań i z lokalnych treści.
+- Dashboard pokazuje kontekstowy etap, kartę etapu, rekomendacje, lokalne podpowiedzi i skróty. Rekomendacje korzystają z etapu oraz zainteresowań i z lokalnych treści. Przy `ProfileStatus.paused` ekran nie pokazuje terminu/tygodnia ani automatycznego feedu; użytkownik może otworzyć pełny katalog wiedzy świadomie.
 - `RecommendationService` i `DailySuggestionService` wybierają materiały z JSON assets. Są testy jednostkowe, ale ich wykonania nie potwierdzono.
 - Zakładka **Wiedza** udostępnia sześć modułów, wyszukiwanie, ulubione i historię. Katalog służy do przeglądania treści, a nie do konfigurowania widgetów.
 - Szczegół modułu ma akcję eksportu całej treści do wielostronicowego PDF i systemowego udostępniania. Kod jest podłączony, ale eksportu nie sprawdzono na emulatorze/urządzeniu.
@@ -43,7 +52,7 @@ Profil działa lokalnie i można go edytować. Usunięcie profilu nie jest równ
 - Dla dziecka selektor pokazuje miesiące życia 1–12. Dostępne moduły to m.in. Rozwój, Sen, Żywienie, Rodzicielstwo i Zabawy, zależnie od dostępnych danych.
 - Po 12. miesiącu ekran wyświetla informację o braku dopasowanych treści. Można przeglądać wcześniejsze zakresy, ale aplikacja nie oznacza ostatniego jako bieżącego etapu starszego dziecka.
 - Sekcje „Zmiany w ciele i samopoczuciu”, „Ciekawostki” i „Wskazówki” są prezentowane tylko wtedy, gdy zawierają je dane modułu. Model `ModuleStageContent` obsługuje m.in. opcjonalne `bodyChanges`, `curiosities` i metadane `references`; starsze JSON-y bez tych pól nadal są obsługiwane.
-- `StageSummaryCard` w widokach Profil i Etap pokazuje tydzień/dzień, termin porodu i pasek postępu; kompaktowa karta dashboardu pokazuje kontekst etapu, ale nie termin i pasek postępu. W kodzie istnieją dane i komponent orientacyjnego porównania wielkości do obiektu, lecz żaden z obecnych ekranów go nie włącza. Wiek dziecka i data urodzenia są prezentowane osobno.
+- `StageSummaryCard` dla aktywnego statusu ciąży w widokach Profil i Etap pokazuje tydzień/dzień, termin porodu i pasek postępu; w trybie pauzy pokazuje wyłącznie stan „Treści wstrzymane”. Kompaktowa karta dashboardu pokazuje kontekst etapu, ale nie termin i pasek postępu. W kodzie istnieją dane i komponent orientacyjnego porównania wielkości do obiektu, lecz żaden z obecnych ekranów go nie włącza. Wiek dziecka i data urodzenia są prezentowane osobno.
 - Nazwy źródeł pozostają w metadanych redakcyjnych i nie są pokazywane jako weryfikacja medyczna. Obecne zakresy treści nie są indywidualnym opisem każdego tygodnia lub miesiąca.
 
 ### 4. Dane i treści — ograniczenia
@@ -78,9 +87,9 @@ To odrębna funkcja od obecnego katalogu modułów w zakładce Wiedza. Planowana
 
 | Obszar | Aktualny stan |
 |---|---|
-| Profil | `UserProfile`, `UserProfileRepository` (`shared_preferences`), onboarding i edycja — zaimplementowane; wykonanie testów niepotwierdzone |
+| Profil | `UserProfile`, `UserProfileRepository` (`shared_preferences`), onboarding i edycja — zaimplementowane; tryb `paused` wstrzymujący automatyczne treści etapowe dodany, testy wykonania niepotwierdzone |
 | Obliczanie etapu i wieku | `PregnancyCalculator` — zaimplementowany; testy istnieją, nieuruchomione |
-| Rekomendacje | `RecommendationService` / `DailySuggestionService` korzystają z profilu i JSON assets; testy nieuruchomione |
+| Rekomendacje | `RecommendationService` / `DailySuggestionService` korzystają z profilu i JSON assets; tryb pauzy nie zwraca automatycznych rekomendacji ani codziennej karty, a katalog „Wiedza” ukrywa sekcję rekomendacji; testy nieuruchomione |
 | Dane etapowe | `assets/data/module_*.json`; szerokie zakresy i sekcje opcjonalne, nie osobny materiał per tydzień/miesiąc |
 | Porównanie wielkości w ciąży | dane i komponent UI istnieją, ale obecne wywołania nie włączają tej sekcji; nie jest obecnie widoczna |
 | Wzrost/waga i centyle | opcjonalne pola profilu istnieją; tabele referencyjne i centylowe nie są wdrożone |
@@ -90,12 +99,14 @@ To odrębna funkcja od obecnego katalogu modułów w zakładce Wiedza. Planowana
 
 ## Proponowana kolejność dalszych prac
 
-Kolejność dotyczy **pozostałych** prac; pozycje już obecne w kodzie nie są przedstawiane jako przyszłe zadania. Priorytety produktowe wymagają potwierdzenia.
+Kolejność dotyczy **pozostałych** prac; pozycje już obecne w kodzie nie są przedstawiane jako przyszłe zadania. Dokument `docs/roadmap_dodatkowe_wymagania_2026-12-12.md` zawiera 10 głównych obszarów, 4 wcześniejsze pomysły backlogowe i 28 wymagań A/B/C zaakceptowanych jako docelowy zakres do wdrożenia etapami; B15 pominięto na życzenie użytkownika.
 
-1. Uruchomić `flutter pub get`, `flutter analyze`, `flutter test` i build debug; poprawić znalezione problemy przed dalszym rozszerzaniem funkcji.
-2. Ustalić źródła, zakres i sposób weryfikacji treści etapowych, jeśli mają powstać materiały per tydzień/miesiąc.
-3. Uzupełnić treści dla dzieci po 12. miesiącu oraz zdecydować, czy i z jakiego źródła wprowadzać pomiary/centyle.
-4. Zaprojektować i wdrożyć konfigurowalny katalog widgetów, jeśli pozostaje wymaganiem produktu.
-5. Sprawdzić funkcje na emulatorze/urządzeniu, w tym PDF, przypomnienia, dostępność i układ przy większym tekście.
+1. Gdy SDK będzie dostępne, uruchomić `flutter pub get`, `flutter analyze`, `flutter test` i build debug; poprawić znalezione problemy przed dalszym rozszerzaniem funkcji.
+2. Zweryfikować na emulatorze tryb `paused`: brak ujawniania zapisanych dat, roli, perspektywy i zainteresowań w widoku profilu; brak automatycznych rekomendacji/kart na dashboardzie i w katalogu; anulowanie codziennych powiadomień, zachowanie po restarcie oraz niezależność wydarzeń kalendarza. Obecne środowisko nie ma poleceń `flutter` ani `dart`.
+3. Utrzymać formalną bramkę MDR i recenzję kliniczną przed funkcjami obliczeniowymi lub treściami mogącymi wpływać na decyzje zdrowotne; status MDR pozostaje nierozstrzygnięty.
+4. Audytować równorzędność ścieżek karmienia butelką/mieszanką i uzupełniać treści wyłącznie po weryfikacji źródeł.
+5. Pozostałe pozycje wdrażać etapami: wiek korygowany dopiero po zatwierdzeniu reguły; „zmiany od ostatniego dziecka” z wersjonowaniem; formalności jako wersjonowane dane; PDF na wizytę i ściąga wspierającego po przeglądzie prywatności; RKO po osobnej recenzji i testach offline.
+6. Uzupełnić treści dla dzieci po 12. miesiącu oraz zdecydować, czy i z jakiego źródła wprowadzać pomiary/centyle.
+7. Zaprojektować konfigurowalny katalog widgetów, jeśli pozostaje wymaganiem produktu.
 
 *Status końcowy: dokumentacja rozróżnia funkcje zaimplementowane od planowanych. Nie potwierdza poprawności runtime ani gotowości aplikacji do publikacji.*

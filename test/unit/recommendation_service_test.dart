@@ -235,6 +235,22 @@ void main() {
       expect(recs.every((item) => !item.reason.contains('wieku')), isTrue);
     });
 
+    test('tryb wstrzymania nie podsuwa automatycznych rekomendacji', () {
+      final profile = UserProfile(
+        status: ProfileStatus.paused,
+        dueDate: DateTime.now().add(const Duration(days: 90)),
+        interests: const ['Przygotowanie do porodu', 'Sen dziecka'],
+        updatedAt: DateTime.now(),
+      );
+
+      final recs = RecommendationService.forProfile(profile, {
+        'pregnancy': _pregnancyContent(),
+        'sleep': _sleepContent(),
+      });
+
+      expect(recs, isEmpty);
+    });
+
     test('brak modułów → pusta lista (bez wywalania)', () {
       final profile = UserProfile(
         status: ProfileStatus.pregnancy,

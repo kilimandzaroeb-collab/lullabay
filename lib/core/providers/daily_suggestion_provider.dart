@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lullabay/core/providers/calendar_providers.dart';
+import 'package:lullabay/core/providers/profile_providers.dart';
 import 'package:lullabay/data/models/daily_suggestion_settings.dart';
+import 'package:lullabay/data/models/user_profile.dart';
 import 'package:lullabay/data/repositories/daily_suggestion_settings_repository.dart';
 
 final dailySuggestionSettingsRepositoryProvider =
@@ -22,7 +24,34 @@ class DailySuggestionSettingsNotifier
   Future<DailySuggestionSettings> build() async {
     final repository = ref.watch(dailySuggestionSettingsRepositoryProvider);
     final notificationService = ref.read(calendarNotificationServiceProvider);
-    final settings = await repository.load();
+
+    UserProfile? profile;
+    var profileLoaded = true;
+    try {
+      // Wait for the local profile before restoring scheduled notifications.
+      // If the profile cannot be read, fail closed and keep stage-based pushes off.
+      profile = await ref.watch(userProfileProvider.future);
+    } catch (_) {
+      profileLoaded = false;
+    }
+
+    final storedSettings = await repository.load();
+    final shouldDisableNotifications = !profileLoaded ||
+        profile == null ||
+        profile.status.pausesPregnancyContent;
+    final settings = shouldDisableNotifications
+        ? storedSettings.withNotificationsEnabled(false)
+        : storedSettings;
+
+    if (settings.notificationsEnabled != storedSettings.notificationsEnabled) {
+      try {
+        await repository.save(settings);
+      } catch (_) {
+        // Keep the in-memory state safe. The next startup retries cancellation
+        // because the persisted profile still carries the paused status.
+      }
+    }
+
     // Restore/cancel scheduled reminders from persisted preferences on startup.
     // Synchronization never asks for permission; only the explicit enable action does.
     try {
@@ -70,6 +99,14 @@ class DailySuggestionSettingsNotifier
         DailySuggestionFrequency.importantRemindersOnly) {
       return false;
     }
+    UserProfile? profile;
+    try {
+      profile = await ref.read(userProfileProvider.future);
+    } catch (_) {
+      return false;
+    }
+    if (profile == null || profile.status.pausesPregnancyContent) return false;
+
     final service = ref.read(calendarNotificationServiceProvider);
     if (!await service.requestPermission()) return false;
 

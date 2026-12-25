@@ -5,7 +5,8 @@
 /// Na podstawie profilu aplikacja dobiera adekwatne materiały z literatury.
 
 /// Główny kontekst użytkownika: etap rodziny albo ogólne przeglądanie wiedzy.
-enum ProfileStatus { pregnancy, baby, planning, knowledge }
+/// `paused` wstrzymuje automatyczne treści etapowe bez zapisywania powodu.
+enum ProfileStatus { pregnancy, baby, planning, knowledge, paused }
 
 /// Płeć/perspektywa wybrana dobrowolnie do personalizacji treści.
 enum ProfileGender { woman, man, other, preferNotToSay }
@@ -149,11 +150,19 @@ List<ProfileRole> availableRolesFor(ProfileStatus status) {
         ProfileRole.preferNotToSay,
       ];
     case ProfileStatus.knowledge:
+    case ProfileStatus.paused:
       return const [];
   }
 }
 
 extension ProfileStatusX on ProfileStatus {
+  /// W trybie wstrzymania zachowujemy katalog, ale nie dopasowujemy treści
+  /// automatycznie do ciąży ani do dat zapisanych wcześniej.
+  bool get isGeneralMode =>
+      this == ProfileStatus.knowledge || this == ProfileStatus.paused;
+
+  bool get pausesPregnancyContent => this == ProfileStatus.paused;
+
   /// Wartość zapisywana w JSON.
   String get value {
     switch (this) {
@@ -165,6 +174,8 @@ extension ProfileStatusX on ProfileStatus {
         return 'planning';
       case ProfileStatus.knowledge:
         return 'knowledge';
+      case ProfileStatus.paused:
+        return 'paused';
     }
   }
 
@@ -178,6 +189,8 @@ extension ProfileStatusX on ProfileStatus {
         return 'Planowanie';
       case ProfileStatus.knowledge:
         return 'Wiedza ogólna';
+      case ProfileStatus.paused:
+        return 'Treści wstrzymane';
     }
   }
 }
@@ -191,6 +204,8 @@ ProfileStatus profileStatusFromValue(String? value) {
       return ProfileStatus.planning;
     case 'knowledge':
       return ProfileStatus.knowledge;
+    case 'paused':
+      return ProfileStatus.paused;
     case 'pregnancy':
     default:
       return ProfileStatus.pregnancy;
@@ -256,7 +271,7 @@ class UserProfile {
   /// Highlight existing co-parenting and partner-support content only when a
   /// family stage is selected; gender does not imply a role in general-knowledge mode.
   bool get shouldHighlightCoParentingContent {
-    if (status == ProfileStatus.knowledge) return false;
+    if (status.isGeneralMode) return false;
     return (gender == ProfileGender.man && role != ProfileRole.pregnantPerson) ||
         role == ProfileRole.expectantFather ||
         role == ProfileRole.father;

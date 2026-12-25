@@ -56,11 +56,14 @@ class StageScreen extends ConsumerWidget {
               ProfileStatus.baby => LullabayIllustrations.caregiverBaby,
               ProfileStatus.planning => LullabayIllustrations.seedling,
               ProfileStatus.knowledge => LullabayIllustrations.openBook,
+              ProfileStatus.paused => LullabayIllustrations.openBook,
             };
-            final heroSubtitle = profile.status == ProfileStatus.knowledge
-                ? 'Nie wybrano konkretnego etapu. Cały katalog wiedzy '
-                    'jest dostępny bez personalizacji według dat.'
-                : missingStageDate
+            final heroSubtitle = profile.status == ProfileStatus.paused
+                ? 'Treści etapowe są wstrzymane. Katalog wiedzy pozostaje dostępny; ustawienia możesz zmienić w profilu.'
+                : profile.status == ProfileStatus.knowledge
+                    ? 'Nie wybrano konkretnego etapu. Cały katalog wiedzy '
+                        'jest dostępny bez personalizacji według dat.'
+                    : missingStageDate
                     ? 'Dodaj datę w profilu, jeśli chcesz dopasować '
                         'widok do tygodnia ciąży lub wieku dziecka. '
                         'Możesz też od razu przeglądać katalog.'
@@ -68,7 +71,7 @@ class StageScreen extends ConsumerWidget {
                         'harmonogramu. Możesz wracać do wcześniejszych okresów '
                         'i zaglądać do kolejnych.';
             final Widget stageContent;
-            if (profile.status == ProfileStatus.knowledge) {
+            if (profile.status.isGeneralMode) {
               stageContent = _GeneralKnowledgeOverview(
                 onOpenKnowledge: () => context.go('/wiedza'),
               );
@@ -112,12 +115,14 @@ class StageScreen extends ConsumerWidget {
                 children: [
                   LullabayAnimations.fadeSlideUp(
                     child: LullabayPageHeader(
-                      eyebrow: profile.status == ProfileStatus.knowledge
+                      eyebrow: profile.status.isGeneralMode
                           ? 'Twoja biblioteka'
                           : 'Twoja podróż',
-                      title: profile.status == ProfileStatus.knowledge
-                          ? 'Wiedza ogólna'
-                          : 'Etap',
+                      title: profile.status == ProfileStatus.paused
+                          ? 'Treści wstrzymane'
+                          : profile.status == ProfileStatus.knowledge
+                              ? 'Wiedza ogólna'
+                              : 'Etap',
                       subtitle: heroSubtitle,
                       illustration: heroIllustration,
                       fallbackIcon: Icons.timeline_rounded,

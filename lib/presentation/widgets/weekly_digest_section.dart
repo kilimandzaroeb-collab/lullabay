@@ -11,6 +11,7 @@ import 'package:lullabay/core/providers/daily_suggestion_provider.dart';
 import 'package:lullabay/core/providers/profile_providers.dart';
 import 'package:lullabay/data/models/calendar_event.dart';
 import 'package:lullabay/data/models/content_library.dart';
+import 'package:lullabay/data/models/user_profile.dart';
 import 'package:lullabay/data/sources/module_json_loader.dart';
 import 'package:lullabay/domain/use_cases/daily_suggestion_service.dart';
 
@@ -29,6 +30,7 @@ class WeeklyDigestSection extends ConsumerWidget {
     final now = DateTime.now();
 
     if (profile == null ||
+        profile.status.pausesPregnancyContent ||
         settings == null ||
         library == null ||
         modules == null ||
@@ -38,12 +40,17 @@ class WeeklyDigestSection extends ConsumerWidget {
 
     final weekStart = DateTime(now.year, now.month, now.day)
         .subtract(Duration(days: now.weekday - DateTime.monday));
+    final paused = profile.status.pausesPregnancyContent;
     final recent = library
         .recentArticles(limit: ContentLibraryState.maxRecentArticles)
         .where((entry) => !entry.lastOpenedAt.isBefore(weekStart))
+        .where((entry) => !paused || entry.article.moduleId != 'pregnancy')
         .take(2)
         .toList();
-    final favorites = library.favoriteArticles.take(2).toList();
+    final favorites = library.favoriteArticles
+        .where((article) => !paused || article.moduleId != 'pregnancy')
+        .take(2)
+        .toList();
     final upcomingEvents = events.where((event) {
       return event.status == CalendarEventStatus.scheduled &&
           !event.startsAt.isBefore(now) &&

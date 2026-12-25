@@ -455,3 +455,60 @@ Obserwujemy, czy użytkownik rozumie nazwy sekcji, czy potrafi znaleźć potrzeb
 ## 21. Podsumowanie doświadczenia
 
 Użytkownik otwiera aplikację i od razu widzi swój etap, najważniejsze materiały, nadchodzące wydarzenie i prosty sposób zadania pytania. Jeśli potrzebuje więcej, przechodzi do pełnego katalogu, czyta materiał, zapisuje artykuł albo dodaje własne przypomnienie. Interfejs pozostaje spokojny i czytelny, treść jest podawana bez presji, a użytkownik zachowuje kontrolę nad personalizacją, danymi i powiadomieniami.
+
+## 22. Dodatkowe wymagania produktu i roadmapa
+
+Poniższe punkty rozszerzają plan mobilnej aplikacji Flutter Lullabay w `/home/user`. Nie oznaczają, że całość ma trafić do pierwszego wydania. Szczegółowe kryteria, warunki realizacji i stan każdego punktu są w **[`docs/roadmap_dodatkowe_wymagania_2026-12-12.md`](roadmap_dodatkowe_wymagania_2026-12-12.md)**. `/home/user/rag_content_system` jest osobnym komponentem treści/RAG, a nie jedynym repozytorium aplikacji.
+
+### 22.1. Główne obszary do roadmapy
+
+| ID | Obszar | Kierunek |
+|---|---|---|
+| RQ-01 | Wstrzymanie treści ciążowych / tryb po stracie | P0; status zmienia tylko użytkownik, bez pytania o powód; pierwszy wycinek trybu pauzy jest w kodzie, ale wymaga testów i weryfikacji na urządzeniu. |
+| RQ-02 | Płodność mężczyzny/partnera | P2; edukacja bez obwiniania, po przeglądzie źródeł; bez diagnozy i interpretacji wyników. |
+| RQ-03 | Równorzędne karmienie butelką | P1; audyt języka, nawigacji i treści dla mieszanki, mleka odciągniętego i karmienia mieszanego. |
+| RQ-04 | Wiek korygowany wcześniaków | P1 po zatwierdzeniu reguły klinicznej; na razie bez obliczeń wieku korygowanego. |
+| RQ-05 | Tryb dyskretny i prywatność | P0; istnieją neutralne treści powiadomień, ale PIN/biometria i pełny threat model nie są wdrożone. |
+| RQ-06 | Dobrostan psychiczny rodziców i wypalenie | P2; ogólna edukacja i ścieżki pomocy po recenzji; bez przesiewu i diagnozy. |
+| RQ-07 | „Co zmieniło się od ostatniego dziecka” | P1; opcjonalne porównanie wersjonowanych treści, bez założenia wcześniejszego dziecka. |
+| RQ-08 | Antykoncepcja po porodzie i powrót płodności | P2, wyłącznie ogólna edukacja; żadnych indywidualnych wyliczeń ani rekomendacji. |
+| RQ-09 | Formalności w Polsce | P2; wersjonowane dane z oficjalnym źródłem i okresem obowiązywania, bez stałych kwot w kodzie. |
+| RQ-10 | Udokumentowana bramka MDR | P0; status nierozstrzygnięty, funkcje graniczne zablokowane do formalnego przeglądu. |
+
+### 22.2. Dodatkowe pomysły backlogu
+
+- **BQ-01:** selektywny PDF na wizytę, lokalny podgląd i świadomy wybór danych. Istnieją eksporty PDF modułu/dziennika, ale nie potwierdzają jeszcze konfiguratora eksportu na wizytę.
+- **BQ-02:** pierwsza pomoc/RKO niemowlęcia — tylko po osobnej recenzji pediatrycznej, wersjonowaniu i testach offline; nie generować przez RAG.
+- **BQ-03:** pełna obsługa offline — lokalne treści i zapisy już istnieją; aktualność pakietów, aktualizacje i zachowanie bez sieci wymagają weryfikacji.
+- **BQ-04:** dobrowolna, konfigurowalna ściąga porodowa dla osoby wspierającej, bez niezatwierdzonych wskazówek klinicznych.
+
+### 22.3. Zakres pierwszej implementacji RQ-01
+
+W profilu dodano ręcznie uruchamiany status `paused` / „Treści wstrzymane”. Nie zapisuje on powodu. Zapisane daty, rola, perspektywa i zainteresowania pozostają lokalnie do ewentualnego wznowienia, ale w trybie pauzy nie są pokazywane w podsumowaniu profilu ani formularzu i nie są używane do automatycznego dopasowania. Dashboard wstrzymuje rekomendacje, codzienną kartę, tygodniowe podsumowanie oraz sekcję „Dla Ciebie”; katalog „Wiedza” nie wyświetla automatycznych rekomendacji. Powiadomienia o codziennej karcie są wyłączane i anulowane. Pełna biblioteka pozostaje dostępna do świadomego przeglądania. Własne wydarzenia kalendarza nie są usuwane; ich przypomnienia są neutralne i niezależne. Aplikacja nie ma obecnie osobnego harmonogramu przypomnień „tydzień ciąży”.
+
+To jest **częściowa implementacja**, nie zweryfikowana funkcja wydania: testy Fluttera, analiza/build i testy na emulatorze/telefonie pozostają do wykonania. Tryb pauzy nie jest trybem ukrycia aplikacji i nie zastępuje analizy zagrożeń dla RQ-05. Płodność, antykoncepcja i objawy pozostają ogólną, niepersonalizowaną edukacją; bez udokumentowanego przeglądu MDR nie dodawać kalkulatorów, indywidualnych rekomendacji, diagnozy, interpretacji objawów ani triage.
+
+### 22.4. Nowe propozycje A/B/C do oceny
+
+To docelowy zakres wskazany przez użytkownika, do wdrożenia etapami, nie wszystko naraz w MVP. B15 pominięto na życzenie użytkownika. Szczegółowe wymagania, prywatność, wykonalność platformową i bramki kliniczne/MDR opisuje dokument roadmapy; zachowano pozostałe identyfikatory z listy źródłowej.
+
+**A. Mechanizmy edukacyjne**
+- **A2:** rozłożone powtórki tylko dla treści krytycznych (RKO niemowlęcia, zadławienie, gorączka poniżej 3 miesięcy) — po recenzji klinicznej, bez RAG i bez sugerowania certyfikacji.
+- **A4:** słowniczek ok. 60 terminów medycznych z krótkimi, prostymi objaśnieniami; nie interpretuje indywidualnych wyników.
+- **A10:** „Pokaż to tacie” — edytowalna karta w trzech slajdach do dobrowolnego udostępnienia; rozważyć też neutralną nazwę „osobie wspierającej”.
+
+**B. Ułatwienia — deklarowany największy zwrot**
+- **B1–B4:** widget ekranu blokady „ostatnie karmienie”, Live Activity/Dynamic Island dla karmienia/snu, jedno-tapowe logowanie z Apple Watch/Wear OS i wywoływane głosem skróty Siri/Asystenta. Wymagają osobnej oceny platform i prywatności; bez stałego nasłuchiwania.
+- **B5–B6:** synchronizacja rodziców/opiekunów na wspólnej bazie oraz 24-godzinny, ograniczony link z trzema zadaniami dla bliskiej osoby. To zmienia model lokalny; wymaga zgody, kontroli dostępu, ograniczonego zakresu i możliwości cofnięcia.
+- **B8, B10:** wspólna oś czasu wizyt/badań/objawów/leków i eksport wybranych wizyt/badań do ICS; bez interpretacji klinicznej, z podglądem eksportu i ochroną wrażliwych danych.
+- **B11–B14:** opcjonalny tryb nocny po 23:00, słownik potocznych synonimów w wyszukiwarce, adaptacyjne przypomnienia oraz onboarding 60-sekundowy z edytowalnymi presetami.
+- **B17:** gościnny „pokaz dla babci” — trzy ekrany, duży tekst, syntetyczne dane i bez logowania.
+
+**C. „Bajery z sensem”**
+- **C1:** edukacyjna wizualizacja AR rozmiaru 1:1, bez obietnicy dokładnego pomiaru.
+- **C3–C4:** kołysanka z imieniem oraz bajka z wcześniej nagranym głosem rodzica; z prawami do audio, zgodą i prywatnym przechowywaniem.
+- **C5–C6:** skrzynka listów do odczytu za rok/5/18 lat oraz album do druku z wybranych wpisów i zdjęć; wymagają kontroli podglądu, retencji i udostępnienia.
+- **C7–C10:** delikatne podsumowanie nocy bez ocen, film z opcjonalnych sekundowych klipów, biały szum/dźwięki stylizowane z timerem oraz porównanie wyłącznie z własnym wpisem sprzed miesiąca.
+- **C11–C13:** prywatna, opcjonalna mapa wspomnień; „nocna zmiana taty” z osobną zgodą drugiej osoby przed wyciszeniem jej powiadomień; mikro-celebracje bez punktów, serii i rankingów.
+
+Dla A2, B8 i wszelkich funkcji, które mogłyby interpretować objawy lub wpływać na decyzje zdrowotne, obowiązują bramki kliniczne/MDR. B15 pominięto na życzenie użytkownika. Funkcje ekranów blokady, synchronizacji, linków, głosu, zdjęć i lokalizacji wymagają osobnego przeglądu prywatności i bezpieczeństwa.

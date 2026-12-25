@@ -50,6 +50,8 @@ class RecommendationService {
     UserProfile profile,
     Map<String, ModuleContent> modules,
   ) {
+    if (profile.status.pausesPregnancyContent) return const [];
+
     final result = <Recommendation>[];
 
     // 1) Rekomendacje etapowe (najważniejsze).
@@ -102,8 +104,9 @@ class RecommendationService {
         }
         break;
       case ProfileStatus.knowledge:
-        // Bez wybranego etapu nie tworzymy rekomendacji etapowych; niżej
-        // uwzględniamy zainteresowania i ogólne materiały z katalogu.
+      case ProfileStatus.paused:
+        // Bez aktywnego etapu nie tworzymy rekomendacji etapowych. W trybie
+        // pauzy nie podsuwamy automatycznie materiałów z modułu ciąży.
         break;
     }
 
@@ -145,7 +148,10 @@ class RecommendationService {
     for (final interest in profile.interests) {
       if (result.length >= maxRecommendations) break;
       final moduleId = interestModuleMap[interest];
-      if (moduleId == null) continue;
+      if (moduleId == null ||
+          (profile.status.pausesPregnancyContent && moduleId == 'pregnancy')) {
+        continue;
+      }
       final content = modules[moduleId];
       if (content == null || content.stages.isEmpty) continue;
       final reason = 'na podstawie zainteresowania: $interest';
@@ -175,10 +181,13 @@ class RecommendationService {
     // A general-knowledge profile has no current stage. If the user has not
     // selected interests (or has room after those selections), keep the
     // dashboard useful with clearly unanchored picks from the full catalog.
-    if (profile.status == ProfileStatus.knowledge &&
-        result.length < maxRecommendations) {
+    if (profile.status.isGeneralMode && result.length < maxRecommendations) {
       for (final entry in modules.entries) {
         if (result.length >= maxRecommendations) break;
+        if (profile.status.pausesPregnancyContent &&
+            entry.key == 'pregnancy') {
+          continue;
+        }
         final recommendation = _firstRecommendationFromModule(
           entry.value,
           moduleId: entry.key,

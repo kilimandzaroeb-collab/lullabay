@@ -81,35 +81,41 @@ class ProfileTabScreen extends ConsumerWidget {
                             label: 'Status',
                             value: _statusLabel(profile.status),
                           ),
-                          _InfoRow(
-                            label: 'Perspektywa treści',
-                            value: profile.gender?.label ?? 'Nie określono',
-                          ),
-                          _InfoRow(
-                            label: 'Twoja rola',
-                            value: profile.role?.label ?? 'Nie określono',
-                          ),
-                          if (profile.dueDate != null)
+                          if (profile.status != ProfileStatus.paused)
+                            _InfoRow(
+                              label: 'Perspektywa treści',
+                              value: profile.gender?.label ?? 'Nie określono',
+                            ),
+                          if (profile.status != ProfileStatus.paused)
+                            _InfoRow(
+                              label: 'Twoja rola',
+                              value: profile.role?.label ?? 'Nie określono',
+                            ),
+                          if (profile.status != ProfileStatus.paused &&
+                              profile.dueDate != null)
                             _InfoRow(
                               label: 'Termin porodu',
                               value: StageSummaryCard.formatDate(
                                 profile.dueDate!,
                               ),
                             ),
-                          if (profile.birthDate != null)
+                          if (profile.status != ProfileStatus.paused &&
+                              profile.birthDate != null)
                             _InfoRow(
                               label: 'Data urodzenia',
                               value: StageSummaryCard.formatDate(
                                 profile.birthDate!,
                               ),
                             ),
-                          if (profile.babyLengthCm != null)
+                          if (profile.status != ProfileStatus.paused &&
+                              profile.babyLengthCm != null)
                             _InfoRow(
                               label: 'Wzrost dziecka',
                               value:
                                   '${profile.babyLengthCm!.toStringAsFixed(1)} cm',
                             ),
-                          if (profile.babyWeightG != null)
+                          if (profile.status != ProfileStatus.paused &&
+                              profile.babyWeightG != null)
                             _InfoRow(
                               label: 'Waga dziecka',
                               value:
@@ -123,9 +129,17 @@ class ProfileTabScreen extends ConsumerWidget {
                             ),
                           ),
                           const SizedBox(height: 8),
-                          if (profile.interests.isEmpty)
+                          if (profile.status.pausesPregnancyContent)
                             Text(
-                              profile.status == ProfileStatus.knowledge
+                              'Zainteresowania pozostają zapisane lokalnie i są ukryte w tym trybie.',
+                              style: LullabayTypography.labelSmall.copyWith(
+                                color: context.lullabayColors.mutedText,
+                                fontStyle: FontStyle.italic,
+                              ),
+                            )
+                          else if (profile.interests.isEmpty)
+                            Text(
+                              profile.status.isGeneralMode
                                   ? 'Nie wybrano — możesz przeglądać cały katalog wiedzy.'
                                   : 'Nie wybrano — dobieramy materiały tylko na podstawie etapu.',
                               style: LullabayTypography.labelSmall.copyWith(
@@ -159,7 +173,10 @@ class ProfileTabScreen extends ConsumerWidget {
                 ],
                 const _ThemeModePreferencesSection(),
                 const SizedBox(height: 24),
-                const _SuggestionPreferencesSection(),
+                _SuggestionPreferencesSection(
+                  pregnancyContentPaused:
+                      profile?.status.pausesPregnancyContent == true,
+                ),
                 const SizedBox(height: 24),
                 LullabayAnimations.fadeSlideUp(
                   duration: const Duration(milliseconds: 1100),
@@ -218,6 +235,8 @@ class _ProfileHeader extends StatelessWidget {
         'Twoje dane i preferencje do planowania, zapisane tylko na tym urządzeniu.',
       ProfileStatus.knowledge =>
         'Odkrywaj tematy na własnych zasadach. Dane pozostają na tym urządzeniu.',
+      ProfileStatus.paused =>
+        'Treści etapowe są wstrzymane. Nie musisz podawać przyczyny ani daty.',
       _ => 'Ustaw swój etap. Dane zapisujemy lokalnie i możesz zmienić je w każdej chwili.',
     };
 
@@ -368,7 +387,11 @@ class _ThemeModePreferencesSection extends ConsumerWidget {
 }
 
 class _SuggestionPreferencesSection extends ConsumerWidget {
-  const _SuggestionPreferencesSection();
+  final bool pregnancyContentPaused;
+
+  const _SuggestionPreferencesSection({
+    required this.pregnancyContentPaused,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -454,16 +477,19 @@ class _SuggestionPreferencesSection extends ConsumerWidget {
             SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
               value: settings.notificationsEnabled,
-              onChanged: settings.frequency ==
-                      DailySuggestionFrequency.importantRemindersOnly
+              onChanged: pregnancyContentPaused ||
+                      settings.frequency ==
+                          DailySuggestionFrequency.importantRemindersOnly
                   ? null
                   : (enabled) => _setNotifications(context, ref, enabled),
               title: const Text('Opcjonalne powiadomienie o nowej karcie'),
               subtitle: Text(
-                settings.frequency ==
-                        DailySuggestionFrequency.importantRemindersOnly
-                    ? 'Przy tej opcji karty są wyłączone; przypomnienia kalendarza działają niezależnie.'
-                    : 'Neutralna wiadomość o 10:00. Zgodę Androida pokażemy dopiero po włączeniu.',
+                pregnancyContentPaused
+                    ? 'Wyłączone w tym trybie. Wybór możesz zmienić, edytując profil.'
+                    : settings.frequency ==
+                            DailySuggestionFrequency.importantRemindersOnly
+                        ? 'Przy tej opcji karty są wyłączone; przypomnienia kalendarza działają niezależnie.'
+                        : 'Neutralna wiadomość o 10:00. Zgodę Androida pokażemy dopiero po włączeniu.',
                 style: LullabayTypography.labelSmall.copyWith(
                   color: context.lullabayColors.mutedText,
                 ),

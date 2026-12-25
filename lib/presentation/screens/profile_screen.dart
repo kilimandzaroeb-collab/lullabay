@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lullabay/core/design/colors.dart';
 import 'package:lullabay/core/design/illustrations.dart';
 import 'package:lullabay/core/design/typography.dart';
+import 'package:lullabay/core/providers/daily_suggestion_provider.dart';
 import 'package:lullabay/core/providers/profile_providers.dart';
 import 'package:lullabay/data/models/user_profile.dart';
 import 'package:lullabay/presentation/widgets/page_header.dart';
@@ -49,8 +50,63 @@ class ProfileScreen extends ConsumerWidget {
                 illustration: _illustrationFor(profile),
                 fallbackIcon: Icons.tune_rounded,
               ),
+              if (profile?.status == ProfileStatus.pregnancy) ...[
+                const SizedBox(height: 16),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: context.lullabayColors.cream,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: context.lullabayColors.dustyRose.withOpacity(0.7),
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Potrzebujesz przerwy od treści etapowych?',
+                        style: LullabayTypography.bodyMedium.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: context.lullabayColors.charcoal,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        'Nie musisz podawać przyczyny. Wstrzymamy automatyczne dopasowanie i powiadomienia o krótkich podpowiedziach. Zapisane dane pozostaną lokalnie, ale nie będą pokazywane w tym trybie.',
+                        style: LullabayTypography.labelSmall.copyWith(
+                          color: context.lullabayColors.mutedText,
+                          height: 1.45,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          onPressed: () =>
+                              _pausePregnancyContent(context, ref, profile!),
+                          icon: const Icon(Icons.pause_circle_outline),
+                          label: const Text('Wstrzymaj treści etapowe'),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: context.lullabayColors.primaryDark,
+                            side: BorderSide(
+                              color: context.lullabayColors.primaryDark,
+                            ),
+                            minimumSize: const Size.fromHeight(48),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
               const SizedBox(height: 18),
               ProfileForm(
+                key: ValueKey(profile?.status),
                 initialProfile: profile,
                 submitLabel: 'Zapisz zmiany',
                 onSave: (updated) async {
@@ -140,6 +196,49 @@ class ProfileScreen extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _pausePregnancyContent(
+    BuildContext context,
+    WidgetRef ref,
+    UserProfile profile,
+  ) async {
+    try {
+      await ref.read(userProfileProvider.notifier).save(
+            profile.copyWith(
+              status: ProfileStatus.paused,
+              updatedAt: DateTime.now(),
+            ),
+          );
+    } catch (_) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Nie udało się wstrzymać treści. Spróbuj ponownie.'),
+        ),
+      );
+      return;
+    }
+
+    var remindersCancelled = true;
+    try {
+      await ref.read(dailySuggestionSettingsProvider.notifier)
+          .disableNotifications();
+    } catch (_) {
+      remindersCancelled = false;
+    }
+
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          remindersCancelled
+              ? 'Treści etapowe zostały wstrzymane. Możesz zmienić ustawienia w profilu.'
+              : 'Treści zostały wstrzymane. Anulowanie podpowiedzi zostanie ponowione przy kolejnym uruchomieniu.',
+        ),
+      ),
+    );
+    context.go('/profil');
   }
 
   String _illustrationFor(UserProfile? profile) => switch (profile?.status) {

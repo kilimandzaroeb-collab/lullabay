@@ -47,6 +47,27 @@ void main() {
       expect(restored.shouldHighlightCoParentingContent, isFalse);
     });
 
+    test('wstrzymanie treści zachowuje lokalne dane, ale nie aktywuje roli', () {
+      final profile = UserProfile(
+        status: ProfileStatus.paused,
+        role: ProfileRole.pregnantPerson,
+        dueDate: DateTime(2027, 4, 2),
+        interests: const ['Przygotowanie do porodu'],
+        updatedAt: DateTime(2026, 12, 12),
+      );
+
+      final restored = UserProfile.fromJson(profile.toJson());
+
+      expect(restored.status, ProfileStatus.paused);
+      expect(restored.status.isGeneralMode, isTrue);
+      expect(restored.status.pausesPregnancyContent, isTrue);
+      expect(restored.dueDate, DateTime(2027, 4, 2));
+      expect(restored.role, ProfileRole.pregnantPerson);
+      expect(restored.shouldHighlightCoParentingContent, isFalse);
+      expect(availableRolesFor(ProfileStatus.paused), isEmpty);
+      expect(profileStatusFromValue('paused'), ProfileStatus.paused);
+    });
+
     test('nieznany status w JSON → pregnancy (domyślny)', () {
       final profile = UserProfile.fromJson({
         'status': 'coś-nieznanego',

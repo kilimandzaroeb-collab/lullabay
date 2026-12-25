@@ -34,9 +34,14 @@ class DailySuggestionService {
     required DateTime date,
     Set<String> mutedTopicIds = const <String>{},
   }) {
+    if (profile.status.pausesPregnancyContent) return null;
+
     final candidates = <DailySuggestion>[];
     for (final moduleId in _preferredModuleIds(profile, modules.keys)) {
-      if (mutedTopicIds.contains(moduleId)) continue;
+      if (mutedTopicIds.contains(moduleId) ||
+          (profile.status.pausesPregnancyContent && moduleId == 'pregnancy')) {
+        continue;
+      }
       final module = modules[moduleId];
       if (module == null) continue;
       final stageIndex = _stageIndex(
@@ -63,7 +68,7 @@ class DailySuggestionService {
                 (profile.status == ProfileStatus.pregnancy ||
                     profile.status == ProfileStatus.planning) &&
                 stage.ageRange != null,
-            generalExploration: profile.status == ProfileStatus.knowledge,
+            generalExploration: profile.status.isGeneralMode,
             unanchoredPregnancy: profile.status == ProfileStatus.pregnancy &&
                 profile.dueDate == null,
             unanchoredBaby: profile.status == ProfileStatus.baby &&
@@ -125,6 +130,11 @@ class DailySuggestionService {
           ...selectedModules,
           ...availableModuleIds,
         ]);
+      case ProfileStatus.paused:
+        return unique([
+          ...selectedModules,
+          ...availableModuleIds,
+        ]).where((moduleId) => moduleId != 'pregnancy').toList();
     }
   }
 
@@ -144,7 +154,7 @@ class DailySuggestionService {
         if (module.stages[i].ageRange != null) i,
     ];
 
-    if (profile.status == ProfileStatus.knowledge) {
+    if (profile.status.isGeneralMode) {
       final contentStageIndices = [
         for (var i = 0; i < module.stages.length; i++)
           if (module.stages[i].tips.any((tip) => tip.trim().isNotEmpty)) i,
@@ -240,7 +250,7 @@ class DailySuggestionService {
     }
     final roleContext = _roleContext(profile.role);
     if (matchedInterest != null) {
-      if (profile.status == ProfileStatus.knowledge) {
+      if (profile.status.isGeneralMode) {
         return 'Wybrano na podstawie zainteresowania „$matchedInterest”.';
       }
       if (profile.status != ProfileStatus.baby && moduleId != 'pregnancy') {
@@ -251,7 +261,7 @@ class DailySuggestionService {
     }
     if (moduleId == 'parenting' &&
         profile.shouldHighlightCoParentingContent &&
-        profile.status == ProfileStatus.knowledge) {
+        profile.status.isGeneralMode) {
       return 'Dopasowano do wybranej perspektywy.';
     }
     if (moduleId == 'parenting' &&
@@ -271,6 +281,8 @@ class DailySuggestionService {
       case ProfileStatus.planning:
         return 'Dopasowano do etapu przygotowań$roleContext.';
       case ProfileStatus.knowledge:
+        return 'Propozycja do swobodnego odkrywania w katalogu Wiedza.';
+      case ProfileStatus.paused:
         return 'Propozycja do swobodnego odkrywania w katalogu Wiedza.';
     }
   }

@@ -1,6 +1,6 @@
 # Plan działania — Roadmap i struktura projektu
 
-> **Uwaga:** nadrzędnym dokumentem produktowym jest **`docs/PLAN.md`** (plan aplikacji dla przyszłych rodziców i rodziców małych dzieci — 20 sekcji: nawigacja, dashboard, katalog, kalendarz, prywatność, MVP). Ten plik zawiera roadmapę techniczną i strukturę repozytorium; `docs/05_personalizacja.md` — notatki implementacyjne personalizacji.
+> **Uwaga:** nadrzędnym dokumentem produktowym jest **`docs/PLAN.md`** (plan aplikacji dla przyszłych rodziców i rodziców małych dzieci — 22 sekcje: nawigacja, dashboard, katalog, kalendarz, prywatność, MVP i nowe wymagania produktowe). Ten plik zawiera roadmapę techniczną i strukturę repozytorium; `docs/05_personalizacja.md` — notatki implementacyjne personalizacji.
 
 ## Aktualny postęp implementacji (12.12.2026)
 
@@ -11,10 +11,22 @@
 - Przypomnienia: Androidowe, lokalne powiadomienie jednorazowe; zgoda jest proszona przy włączeniu, a domyślna treść nie ujawnia szczegółów wydarzenia. Powtarzanie wydarzeń odłożono.
 - Wiedza: wyszukiwanie materiałów w treści JSON, filtry etapu i modułu, otwieranie szczegółu, lokalne ulubione oraz historia do 50 ostatnio otwieranych materiałów (`shared_preferences`; dostęp z katalogu i dashboardu).
 - Retencja bez presji: karta „Dziś dla Was” dobierana do etapu, roli i zainteresowań; pominięcie ukrywa ją na dziś, tematy można wyciszać, a częstotliwość zmienić w Profilu. Opcjonalny neutralny komunikat Androida ma zgodę wyłącznie po włączeniu. Dashboard zawiera też tygodniowe podsumowanie bez ocen i serii.
+- **RQ-01 — pierwszy wycinek trybu pauzy:** użytkownik może ręcznie wstrzymać automatyczne treści etapowe bez podawania powodu. Tryb ukrywa zapisane daty, rolę, perspektywę i zainteresowania w widoku podsumowania oraz edycji profilu, nie używa ich do automatycznego dopasowania, wstrzymuje automatyczny feed dashboardu (rekomendacje, codzienną kartę, tygodniowe podsumowanie i „Dla Ciebie”) oraz sekcję automatycznych rekomendacji w katalogu „Wiedza”. Wyłącza/anuluje też powiadomienia o codziennej karcie. Data pozostaje lokalnie do jawnego wznowienia; własne przypomnienia kalendarza pozostają neutralne i niezależne. Nie ma osobnego harmonogramu powiadomień „tydzień ciąży”. Kod i testy dodano, ale testy, analiza, build i emulator nie są zweryfikowane.
+- Roadmapa 10 głównych obszarów, 4 wcześniejszych pomysłów backlogowych i 28 pozostałych wymagań A/B/C znajduje się w `docs/roadmap_dodatkowe_wymagania_2026-12-12.md`; B15 pominięto zgodnie z decyzją użytkownika. 28 funkcji ma wejść do aplikacji etapami, nie jako jeden release. MDR pozostaje nierozstrzygnięty; płodność, antykoncepcja i objawy to wyłącznie ogólna edukacja bez personalizacji/diagnozy/triage.
 
 **Stan po poprawkach statycznych (12.12.2026):** repozytorium zawiera Android scaffold; manifest i `android/app/build.gradle.kts` mają konfigurację odbiorników powiadomień oraz desugaringu. Nie generuj ponownie platformy. `gradle-wrapper.properties` wskazuje Gradle 9.5.0, ale skrypty wrappera i `gradle-wrapper.jar` nie są obecnie dostępne; przed buildem trzeba zapewnić zgodny wrapper albo potwierdzić systemowy Gradle. Projekt używa AGP 9.3.1 i dlatego wymaga Fluttera 3.50+ oraz Darta 3.10+. Zmiany nie zostały jeszcze sprawdzone przez Flutter SDK, Gradle ani na urządzeniu. Po udostępnieniu SDK uruchom `flutter pub get`, zapisz kompletne `pubspec.lock`, następnie analyze/test/build i testy zgód, dostarczenia powiadomień oraz restartu. Release jest blokowany do czasu podania docelowego `applicationId` i klucza podpisującego. Bez ustawionego identyfikatora debug używa `com.example.lullabay`; ustawiony `LULLABAY_APPLICATION_ID` / `-Plullabay.applicationId` trafia do `defaultConfig`, więc działa także dla debug. Release nie używa klucza debugowego. Przypomnienia wydarzeń są jednorazowe i niedokładne; nie wymagają uprawnienia do dokładnych alarmów. Powtarzanie wydarzeń kalendarza odłożono; cykliczność dotyczy wyłącznie osobno włączanego komunikatu o nowej karcie. W kalendarzu nie ma generatora sugestii, a UI informuje teraz o niedostępności tej funkcji. W Wiedzy dostępne są filtry etapu oraz modułu, natomiast filtry czasu czytania wymagają metadanych, których obecne JSON-y jeszcze nie zawierają. Nie są też zapisane daty weryfikacji treści. Obecne JSON-y zawierają szerokie przedziały, a nie osobną treść dla każdego tygodnia lub miesiąca; ekran Etap nie oznacza już ostatniego zakresu jako bieżącego dla wieku ponad 12 miesięcy.
 
 **Pozycje poprawione po przeglądzie:** rzeczywiste testy par kontrastu i hit targetu zastąpiły puste asercje; tekst pomocniczy i CTA mają ciemniejsze kolory; zapis/usuwanie profilu propaguje błędy; EDD obsługuje przeszłą datę i bezpieczny zakres date pickera; pomiary są walidowane; kalendarz zachowuje poprawne rekordy i blokuje zapis do jawnej naprawy; błędy biblioteki/treści mają retry; eksport PDF modułu jest podłączony do udostępniania. Szczegóły i ograniczenia opisuje `docs/audyt_ux_ui_funkcjonalny_2026-12-12.md`.
+
+## Najbliższe kroki — wymagania dodatkowe produktu
+
+Szczegółowa roadmapa RQ-01–RQ-10 i BQ-01–BQ-04 jest w `docs/roadmap_dodatkowe_wymagania_2026-12-12.md`. Następna iteracja aplikacji powinna:
+
+1. Uruchomić `flutter pub get`, `flutter analyze` i `flutter test`, w tym nowe testy trybu pauzy; obecne środowisko nie ma dostępnych poleceń `flutter`/`dart`.
+2. Po uzyskaniu SDK sprawdzić na emulatorze, że po ręcznej pauzie nie wracają daty/tydzień w profilu ani automatyczne treści ciążowe, a codzienne powiadomienia są anulowane także po restarcie.
+3. Udokumentować, że przypomnienia utworzone przez użytkownika w kalendarzu pozostają neutralne i niezależne od pauzy.
+4. Rozpisać kolejność wdrażania 28 wymagań A/B/C według wartości, kosztu, platformy i ryzyka; przed wdrożeniem wskazać właściciela, kryterium sukcesu i wymagane zgody.
+5. Uzupełniać dalsze obszary tylko według bramek klinicznych/regulacyjnych z roadmapy; MDR pozostaje otwarty.
 
 ## Etapy (do zatwierdzenia przez użytkownika)
 

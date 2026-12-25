@@ -85,22 +85,26 @@ class _DashboardContent extends ConsumerWidget {
             child: _DashboardStageCard(
               profile: profile,
               onTap: () => context.go(
-                profile?.status == ProfileStatus.knowledge ? '/wiedza' : '/etap',
+                profile?.status.isGeneralMode == true ? '/wiedza' : '/etap',
               ),
             ),
           ),
           const SizedBox(height: 14),
-          const DailySuggestionSection(),
-          const SizedBox(height: 16),
-          _RecommendationsSection(),
-          const SizedBox(height: 16),
+          if (profile?.status.pausesPregnancyContent != true) ...[
+            const DailySuggestionSection(),
+            const SizedBox(height: 16),
+            _RecommendationsSection(),
+            const SizedBox(height: 16),
+          ],
           _ShortcutsSection(profile: profile),
           const SizedBox(height: 22),
           _NextEventSection(),
           const SizedBox(height: 22),
-          const WeeklyDigestSection(),
-          const SizedBox(height: 22),
-          _ForYouSection(profile: profile),
+          if (profile?.status.pausesPregnancyContent != true) ...[
+            const WeeklyDigestSection(),
+            const SizedBox(height: 22),
+            _ForYouSection(profile: profile),
+          ],
           const SizedBox(height: 20),
         ],
       ),
@@ -127,6 +131,8 @@ class _DashboardHeader extends StatelessWidget {
         return 'Planowanie';
       case ProfileStatus.knowledge:
         return 'Wiedza ogólna';
+      case ProfileStatus.paused:
+        return 'Treści wstrzymane';
     }
   }
 
@@ -139,6 +145,7 @@ class _DashboardHeader extends StatelessWidget {
       case ProfileStatus.planning:
         return Icons.eco_outlined;
       case ProfileStatus.knowledge:
+      case ProfileStatus.paused:
         return Icons.menu_book_outlined;
     }
   }
@@ -152,6 +159,7 @@ class _DashboardHeader extends StatelessWidget {
       case ProfileStatus.planning:
         return LullabayIllustrations.seedling;
       case ProfileStatus.knowledge:
+      case ProfileStatus.paused:
         return LullabayIllustrations.openBook;
     }
   }
@@ -246,7 +254,7 @@ class _DashboardStageCard extends StatelessWidget {
           : PregnancyCalculator.fromBirthDate(birthDate).label;
     } else if (currentProfile?.status == ProfileStatus.planning) {
       title = 'Planowanie';
-    } else if (currentProfile?.status == ProfileStatus.knowledge) {
+    } else if (currentProfile?.status.isGeneralMode == true) {
       topLabel = 'Twoja przestrzeń:';
       title = 'Odkrywaj w swoim tempie';
       actionLabel = 'Przeglądaj wiedzę';
@@ -833,11 +841,23 @@ class _ForYouSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final interests = profile?.interests ?? [];
+    final paused = profile?.status.pausesPregnancyContent == true;
+    final interests = paused
+        ? const <String>[]
+        : (profile?.interests ?? const <String>[]);
     final library = ref.watch(contentLibraryProvider).asData?.value;
     final modules = ref.watch(moduleContentsProvider).asData?.value;
-    final recent = library?.recentArticles(limit: 2) ?? [];
-    final favorites = library?.favoriteArticles.take(2).toList() ?? [];
+    final recent = (library?.recentArticles(
+              limit: ContentLibraryState.maxRecentArticles,
+            ) ??
+            const <RecentArticleEntry>[])
+        .where((entry) => !paused || entry.article.moduleId != 'pregnancy')
+        .take(2)
+        .toList();
+    final favorites = (library?.favoriteArticles ?? const <ArticleReference>[])
+        .where((article) => !paused || article.moduleId != 'pregnancy')
+        .take(2)
+        .toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

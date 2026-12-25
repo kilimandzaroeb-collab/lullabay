@@ -93,9 +93,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     final profile = UserProfile(
       status: selectedStatus,
       gender: _gender,
-      role: skipDetails || selectedStatus == ProfileStatus.knowledge
-          ? null
-          : _role,
+      role: skipDetails || selectedStatus.isGeneralMode ? null : _role,
       dueDate: !skipDetails && selectedStatus == ProfileStatus.pregnancy
           ? _dueDate
           : null,
@@ -142,7 +140,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       _showMessage('Wybierz etap albo „Tylko szukam wiedzy”.');
       return false;
     }
-    if (status == ProfileStatus.knowledge) return true;
+    if (status.isGeneralMode) return true;
 
     if (_role == null || !availableRolesFor(status).contains(_role)) {
       _showMessage('Wybierz rolę lub „Wolę nie określać”.');
@@ -524,7 +522,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         }).toList(),
       ),
       const SizedBox(height: 18),
-      if (status != ProfileStatus.knowledge) ...[
+      if (!status.isGeneralMode) ...[
         Text(
           'Kim jesteś na tym etapie?',
           style: LullabayTypography.bodyMedium.copyWith(
@@ -748,6 +746,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       ProfileStatus.planning => 'Etap przygotowań — daty nie są potrzebne.',
       ProfileStatus.knowledge =>
         'Bez dat i roli. Cały katalog Wiedza pozostaje dostępny.',
+      ProfileStatus.paused =>
+        'Treści etapowe są wstrzymane; ustawienia można zmienić później.',
     };
 
     return _page([
@@ -788,7 +788,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         title: status.label,
         description: detailSummary,
       ),
-      if (status != ProfileStatus.knowledge && _role != null) ...[
+      if (!status.isGeneralMode && _role != null) ...[
         const SizedBox(height: 10),
         _InfoPanel(
           icon: Icons.person_outline,
@@ -825,6 +825,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         return Icons.baby_changing_station;
       case ProfileStatus.knowledge:
         return Icons.menu_book_outlined;
+      case ProfileStatus.paused:
+        return Icons.pause_circle_outline;
     }
   }
 

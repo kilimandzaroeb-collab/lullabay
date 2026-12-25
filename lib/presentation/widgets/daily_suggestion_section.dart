@@ -8,6 +8,7 @@ import 'package:lullabay/core/providers/content_library_provider.dart';
 import 'package:lullabay/core/providers/content_providers.dart';
 import 'package:lullabay/core/providers/daily_suggestion_provider.dart';
 import 'package:lullabay/core/providers/profile_providers.dart';
+import 'package:lullabay/data/models/user_profile.dart';
 import 'package:lullabay/domain/use_cases/daily_suggestion_service.dart';
 
 /// Karta „Mały krok na dziś” — jedna spokojna, dopasowana podpowiedź bez serii.
@@ -27,6 +28,7 @@ class DailySuggestionSection extends ConsumerWidget {
       );
     }
     if (profile == null ||
+        profile.status.pausesPregnancyContent ||
         settings == null ||
         !settings.shouldShowCardOn(today)) {
       return const SizedBox.shrink();

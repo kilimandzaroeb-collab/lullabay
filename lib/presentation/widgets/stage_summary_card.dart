@@ -75,6 +75,10 @@ class StageSummaryCard extends StatelessWidget {
       big = 'Wiedza ogólna';
       sub = 'Odkrywaj tematy w swoim tempie';
       progress = null;
+    } else if (profile?.status == ProfileStatus.paused) {
+      big = 'Treści wstrzymane';
+      sub = 'Możesz zmienić ustawienia etapu w profilu.';
+      progress = null;
     } else {
       big = 'Uzupełnij profil';
       sub = 'Wybierz etap lub przeglądaj wiedzę ogólną.';
@@ -99,7 +103,7 @@ class StageSummaryCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            profile?.status == ProfileStatus.knowledge
+            profile?.status.isGeneralMode == true
                 ? 'Twoja przestrzeń'
                 : 'Twój etap',
             style: LullabayTypography.labelSmall.copyWith(
@@ -144,7 +148,7 @@ class StageSummaryCard extends StatelessWidget {
             Row(
               children: [
                 Text(
-                  profile?.status == ProfileStatus.knowledge
+                  profile?.status.isGeneralMode == true
                       ? 'Otwórz katalog wiedzy'
                       : 'Zobacz pełny widok etapu',
                   style: LullabayTypography.labelSmall.copyWith(

@@ -2,9 +2,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lullabay/core/providers/content_providers.dart';
+import 'package:lullabay/core/providers/profile_providers.dart';
+import 'package:lullabay/data/models/module_model.dart';
+import 'package:lullabay/data/models/user_profile.dart';
+import 'package:lullabay/data/repositories/user_profile_repository.dart';
 import 'package:lullabay/data/sources/module_json_loader.dart';
 import 'package:lullabay/presentation/screens/knowledge_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+class _MemoryProfileRepository extends UserProfileRepository {
+  final UserProfile profile;
+
+  _MemoryProfileRepository(this.profile);
+
+  @override
+  Future<UserProfile?> getProfile() async => profile;
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -72,5 +85,52 @@ void main() {
 
     expect(find.text('Długi materiał'), findsOneWidget);
     expect(find.text('Krótki materiał'), findsWidgets);
+  });
+
+  testWidgets('pauza ukrywa rekomendacje, ale zostawia katalog do przeglądania', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final profile = UserProfile(
+      status: ProfileStatus.paused,
+      role: ProfileRole.pregnantPerson,
+      dueDate: DateTime(2027, 4, 2),
+      interests: const ['Sen dziecka'],
+      updatedAt: DateTime(2026, 12, 12),
+    );
+    final modules = {
+      'sleep': ModuleContent(
+        moduleId: 'sleep',
+        title: 'Sen',
+        description: 'Treści o śnie dziecka.',
+        referenceBooks: const [],
+        stages: const [
+          ModuleStageContent(
+            ageRange: '0-3 miesiące',
+            title: 'Materiał snu',
+            content: 'Opis do świadomego przeglądania.',
+            tips: ['Wybieraj spokojne rytuały.'],
+          ),
+        ],
+      ),
+    };
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          moduleContentsProvider.overrideWith((ref) async => modules),
+          userProfileRepositoryProvider.overrideWith(
+            (ref) => _MemoryProfileRepository(profile),
+          ),
+        ],
+        child: const MaterialApp(home: KnowledgeScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Polecane dla Ciebie'), findsNothing);
+    expect(find.text('Materiały do odkrycia'), findsNothing);
+    expect(find.text('Wszystkie materiały'), findsOneWidget);
+    expect(find.text('Materiał snu'), findsOneWidget);
   });
 }

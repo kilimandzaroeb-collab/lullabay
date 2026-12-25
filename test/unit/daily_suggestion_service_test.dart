@@ -136,6 +136,26 @@ void main() {
       expect(suggestion.scope, isNot(contains('miesięcy')));
     });
 
+    test('tryb wstrzymania nie dobiera automatycznej karty', () {
+      final profile = UserProfile(
+        status: ProfileStatus.paused,
+        dueDate: asOf.add(const Duration(days: 90)),
+        interests: const ['Przygotowanie do porodu', 'Sen dziecka'],
+        updatedAt: asOf,
+      );
+
+      final suggestion = DailySuggestionService.forProfile(
+        profile: profile,
+        modules: {
+          'pregnancy': _pregnancyModule(),
+          'sleep': _sleepModule(),
+        },
+        date: asOf,
+      );
+
+      expect(suggestion, isNull);
+    });
+
     test('mężczyzna w ciąży może poznać treść rodzicielską z wyprzedzeniem', () {
       final profile = UserProfile(
         status: ProfileStatus.pregnancy,

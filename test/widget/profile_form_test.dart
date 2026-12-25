@@ -36,6 +36,96 @@ void main() {
     expect(savedProfile!.birthDate, isNull);
   });
 
+  testWidgets('tryb wstrzymania nie pokazuje daty i zachowuje ją lokalnie', (
+    tester,
+  ) async {
+    UserProfile? savedProfile;
+    final dueDate = DateTime(2027, 4, 2);
+    final initialProfile = UserProfile(
+      status: ProfileStatus.paused,
+      gender: ProfileGender.woman,
+      role: ProfileRole.pregnantPerson,
+      dueDate: dueDate,
+      interests: const ['Sen dziecka'],
+      updatedAt: DateTime(2026, 12, 12),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: ProfileForm(
+              initialProfile: initialProfile,
+              submitLabel: 'Zapisz profil',
+              onSave: (profile) async {
+                savedProfile = profile;
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Termin porodu'), findsNothing);
+    expect(find.text('Kim jesteś na tym etapie?'), findsNothing);
+    expect(find.text('Płeć / perspektywa treści (opcjonalnie)'), findsNothing);
+    expect(find.text('Kobieta'), findsNothing);
+    expect(find.text('Co Cię interesuje?'), findsNothing);
+    expect(find.text('Sen dziecka'), findsNothing);
+    await tester.ensureVisible(find.text('Zapisz profil'));
+    await tester.tap(find.text('Zapisz profil'));
+    await tester.pumpAndSettle();
+
+    expect(savedProfile, isNotNull);
+    expect(savedProfile!.status, ProfileStatus.paused);
+    expect(savedProfile!.dueDate, dueDate);
+    expect(savedProfile!.role, ProfileRole.pregnantPerson);
+    expect(savedProfile!.gender, ProfileGender.woman);
+    expect(savedProfile!.interests, ['Sen dziecka']);
+  });
+
+  testWidgets('powrót z pauzy wymaga jawnego wyboru etapu', (tester) async {
+    UserProfile? savedProfile;
+    final dueDate = DateTime(2027, 4, 2);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: ProfileForm(
+              initialProfile: UserProfile(
+                status: ProfileStatus.paused,
+                gender: ProfileGender.woman,
+                role: ProfileRole.pregnantPerson,
+                dueDate: dueDate,
+                interests: const ['Sen dziecka'],
+                updatedAt: DateTime(2026, 12, 12),
+              ),
+              submitLabel: 'Zapisz profil',
+              onSave: (profile) async {
+                savedProfile = profile;
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.ensureVisible(find.text('Jestem w ciąży'));
+    await tester.tap(find.text('Jestem w ciąży').first);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Zapisz profil'));
+    await tester.tap(find.text('Zapisz profil'));
+    await tester.pumpAndSettle();
+
+    expect(savedProfile, isNotNull);
+    expect(savedProfile!.status, ProfileStatus.pregnancy);
+    expect(savedProfile!.dueDate, dueDate);
+    expect(savedProfile!.role, ProfileRole.pregnantPerson);
+    expect(savedProfile!.gender, ProfileGender.woman);
+    expect(savedProfile!.interests, ['Sen dziecka']);
+  });
+
   testWidgets('planowanie wymaga roli, ale nie wymaga daty', (tester) async {
     UserProfile? savedProfile;
 

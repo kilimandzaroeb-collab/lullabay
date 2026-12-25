@@ -494,7 +494,7 @@ To docelowy zakres 28 funkcji A/B/C do wdrożenia etapami, nie wszystko naraz w 
 
 **A. Mechanizmy edukacyjne**
 - **A2:** rozłożone powtórki tylko dla treści krytycznych (RKO niemowlęcia, zadławienie, gorączka poniżej 3 miesięcy) — po recenzji klinicznej, bez RAG i bez sugerowania certyfikacji. **Stan:** dodano wyłącznie niekliniczny szkielet metadanych wersji, bramkę źródeł oraz osobnych akceptacji klinicznej/bezpieczeństwa i czysty scheduler z konfigurowalnymi odstępami. Katalog jest pusty; nie ma kart, treści, UI, trwałego zapisu ani powiadomień. Funkcja pozostaje nieaktywna do dostarczenia aktualnych zatwierdzonych wytycznych i rzeczywistych recenzji; produkcyjna częstotliwość powtórek nie została wybrana.
-- **A4:** słowniczek ok. 60 terminów medycznych z krótkimi, prostymi objaśnieniami; nie interpretuje indywidualnych wyników.
+- **A4:** słowniczek ok. 60 terminów medycznych z krótkimi, prostymi objaśnieniami; nie interpretuje indywidualnych wyników. **Stan:** dodano wyłącznie pusty katalog metadanych i wyszukiwanie in-memory nad lokalnymi wpisami; brak haseł, UI, trwałego zapisu i żądań sieciowych. Treści nie są aktywne do czasu dodania zweryfikowanych, zatwierdzonych haseł.
 - **A10:** „Pokaż to tacie” — edytowalna karta w trzech slajdach do dobrowolnego udostępnienia; rozważyć też neutralną nazwę „osobie wspierającej”. W kodzie są trzy ogólne tematy wsparcia, podgląd i korekta treści oraz eksport PDF przez systemowy arkusz udostępniania; bez profilu i danych Dziennika. Ukierunkowane testy eksportu PDF i ekranu edycji/podglądu przeszły.
 
 **B. Ułatwienia — deklarowany największy zwrot**

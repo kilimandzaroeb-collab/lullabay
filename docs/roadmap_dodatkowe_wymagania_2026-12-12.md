@@ -40,7 +40,7 @@
 
 ## Zakres docelowy A/B/C — wdrażanie etapami
 
-**Status zakresu:** decyzja użytkownika z 2026-12-12: B15 pominięto; pozostałe 28 funkcji są docelowym zakresem aplikacji i mają być wdrażane etapami. Rozpoczęto B12: pierwszy lokalny słownik synonimów i integracja wyszukiwarki katalogu są w kodzie, ale testy pozostają nieuruchomione; pozostałe funkcje nie są zaimplementowane. Nie oznacza to wdrożenia wszystkiego w jednym wydaniu. Zachowano identyfikatory i luki w numeracji z listy użytkownika; brakujące numery nie są dopisywane ani interpretowane.
+**Status zakresu:** decyzja użytkownika z 2026-12-12: B15 pominięto; pozostałe 28 funkcji są docelowym zakresem aplikacji i mają być wdrażane etapami. Rozpoczęto pierwsze wycinki B12 (lokalne aliasy w wyszukiwaniu) i C13 (opcjonalne potwierdzenie po zapisie wpisu); testy nie są jeszcze uruchomione. Pozostałe funkcje oraz pełne kryteria obu pozycji nie są zaimplementowane. Nie oznacza to wdrożenia wszystkiego w jednym wydaniu. Zachowano identyfikatory i luki w numeracji z listy użytkownika; brakujące numery nie są dopisywane ani interpretowane.
 
 ### A. Mechanizmy edukacyjne
 
@@ -84,7 +84,7 @@
 | C10 | Porównanie z samym sobą sprzed miesiąca, nigdy z innymi. | Użytkownik wybiera porównywaną metrykę; porównywać tylko zgodne wpisy i pokazywać brak danych. Bez rankingu, norm rozwojowych, prognozy lub wniosków klinicznych; metryki zdrowotne wymagają osobnego przeglądu. |
 | C11 | Prywatna, opcjonalna mapa wspomnień: pierwsze miejsce, krok, wizyta. | Dodawanie ręczne jako domyślne; bez śledzenia lokalizacji w tle. Przed udostępnieniem ukrywać lub zgrubniać adresy, pokazać podgląd i zapewnić usuwanie/eksport; dane prywatne pozostają lokalne, o ile użytkownik nie zdecyduje inaczej. |
 | C12 | „Nocna zmiana taty” — tryb dyżuru partnera i wyciszanie powiadomień mamy. | Roboczą nazwę można uzupełnić neutralną „osoba na dyżurze”. Wyciszenie na urządzeniu innej osoby tylko po jej osobnej, jawnej zgodzie; nie wyłączać po cichu ważnych przypomnień ani nie zmieniać ustawień drugiej osoby automatycznie. Wymaga wspólnego modelu użytkowników, kontroli dostępu, jasnego wskazania osoby dyżurującej i łatwego cofnięcia. |
-| C13 | Mikro-celebracje bez punktów i rankingów. | Delikatne, opcjonalne potwierdzenia działań; bez punktów, serii, porównywania, presji lub tonu oceniającego. Można je wyłączyć; brak działania nie wywołuje negatywnego komunikatu. |
+| C13 | Mikro-celebracje bez punktów i rankingów. | Delikatne, opcjonalne potwierdzenia działań; bez punktów, serii, porównywania, presji lub tonu oceniającego. Można je wyłączyć; brak działania nie wywołuje negatywnego komunikatu. **Stan:** pierwszy wycinek to lokalny przełącznik (domyślnie wyłączony) i neutralne, krótkie potwierdzenie po zapisie wpisu w Dzienniku; testy dodano, ale nie uruchomiono. |
 
 ### Bramki przekrojowe dla nowych propozycji
 

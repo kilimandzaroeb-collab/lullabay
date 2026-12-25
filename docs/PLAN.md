@@ -509,6 +509,6 @@ To docelowy zakres wskazany przez użytkownika, do wdrożenia etapami, nie wszys
 - **C3–C4:** kołysanka z imieniem oraz bajka z wcześniej nagranym głosem rodzica; z prawami do audio, zgodą i prywatnym przechowywaniem.
 - **C5–C6:** skrzynka listów do odczytu za rok/5/18 lat oraz album do druku z wybranych wpisów i zdjęć; wymagają kontroli podglądu, retencji i udostępnienia.
 - **C7–C10:** delikatne podsumowanie nocy bez ocen, film z opcjonalnych sekundowych klipów, biały szum/dźwięki stylizowane z timerem oraz porównanie wyłącznie z własnym wpisem sprzed miesiąca.
-- **C11–C13:** prywatna, opcjonalna mapa wspomnień; „nocna zmiana taty” z osobną zgodą drugiej osoby przed wyciszeniem jej powiadomień; mikro-celebracje bez punktów, serii i rankingów.
+- **C11–C13:** prywatna, opcjonalna mapa wspomnień; „nocna zmiana taty” z osobną zgodą drugiej osoby przed wyciszeniem jej powiadomień; mikro-celebracje bez punktów, serii i rankingów. C13 — pierwszy wycinek: opcjonalny lokalny komunikat po zapisaniu wpisu w Dzienniku, domyślnie wyłączony; testy dodano, lecz nie uruchomiono.
 
 Dla A2, B8 i wszelkich funkcji, które mogłyby interpretować objawy lub wpływać na decyzje zdrowotne, obowiązują bramki kliniczne/MDR. B15 pominięto na życzenie użytkownika. Funkcje ekranów blokady, synchronizacji, linków, głosu, zdjęć i lokalizacji wymagają osobnego przeglądu prywatności i bezpieczeństwa.

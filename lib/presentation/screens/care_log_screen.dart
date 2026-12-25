@@ -8,7 +8,9 @@ import 'package:lullabay/core/design/colors.dart';
 import 'package:lullabay/core/design/illustrations.dart';
 import 'package:lullabay/core/design/typography.dart';
 import 'package:lullabay/core/providers/care_entry_provider.dart';
+import 'package:lullabay/core/providers/gentle_feedback_provider.dart';
 import 'package:lullabay/core/providers/profile_providers.dart';
+import 'package:lullabay/core/settings/gentle_feedback_preference.dart';
 import 'package:lullabay/core/utils/care_entry_pdf_export.dart';
 import 'package:lullabay/data/models/care_entry.dart';
 import 'package:lullabay/domain/use_cases/pregnancy_calculator.dart';
@@ -306,8 +308,15 @@ class _CareLogScreenState extends ConsumerState<CareLogScreen> {
     try {
       await ref.read(careEntriesProvider.notifier).upsert(result);
       if (!mounted) return;
+      var feedback = const GentleFeedbackPreference();
+      try {
+        feedback = await ref.read(gentleFeedbackPreferenceProvider.future);
+      } catch (_) {
+        // Preference storage must not obscure a successfully saved log entry.
+      }
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Wpis zapisano na tym urządzeniu.')),
+        SnackBar(content: Text(feedback.careLogConfirmation)),
       );
     } catch (_) {
       if (!mounted) return;

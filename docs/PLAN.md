@@ -495,7 +495,7 @@ To docelowy zakres 28 funkcji A/B/C do wdrożenia etapami, nie wszystko naraz w 
 **A. Mechanizmy edukacyjne**
 - **A2:** rozłożone powtórki tylko dla treści krytycznych (RKO niemowlęcia, zadławienie, gorączka poniżej 3 miesięcy) — po recenzji klinicznej, bez RAG i bez sugerowania certyfikacji.
 - **A4:** słowniczek ok. 60 terminów medycznych z krótkimi, prostymi objaśnieniami; nie interpretuje indywidualnych wyników.
-- **A10:** „Pokaż to tacie” — edytowalna karta w trzech slajdach do dobrowolnego udostępnienia; rozważyć też neutralną nazwę „osobie wspierającej”. W kodzie są trzy ogólne tematy wsparcia, podgląd i korekta treści oraz eksport PDF przez systemowy arkusz udostępniania; bez profilu i danych Dziennika. Test eksportu PDF przeszedł; test widgetowy wymaga doprecyzowania findera tekstu, który obecnie znajduje i nagłówek, i pole edycji.
+- **A10:** „Pokaż to tacie” — edytowalna karta w trzech slajdach do dobrowolnego udostępnienia; rozważyć też neutralną nazwę „osobie wspierającej”. W kodzie są trzy ogólne tematy wsparcia, podgląd i korekta treści oraz eksport PDF przez systemowy arkusz udostępniania; bez profilu i danych Dziennika. Ukierunkowane testy eksportu PDF i ekranu edycji/podglądu przeszły.
 
 **B. Ułatwienia — deklarowany największy zwrot**
 - **B1–B4:** widget ekranu blokady „ostatnie karmienie”, Live Activity/Dynamic Island dla karmienia/snu, jedno-tapowe logowanie z Apple Watch/Wear OS i wywoływane głosem skróty Siri/Asystenta. Wymagają osobnej oceny platform i prywatności; bez stałego nasłuchiwania.

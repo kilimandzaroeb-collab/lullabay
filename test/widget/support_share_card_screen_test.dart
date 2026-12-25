@@ -34,14 +34,34 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Podział codziennych zadań'), findsOneWidget);
-    expect(find.text('Najpierw zapytaj'), findsOneWidget);
+    final titleField = find.byType(TextField).first;
+    expect(
+      tester.widget<TextField>(titleField).controller?.text,
+      'Najpierw zapytaj',
+    );
+    expect(
+      find.descendant(
+        of: find.byType(PageView),
+        matching: find.text('Najpierw zapytaj'),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Udostępnij 3 slajdy'), findsOneWidget);
 
-    final titleField = find.byType(TextField).first;
     await tester.ensureVisible(titleField);
     await tester.enterText(titleField, 'Tytuł poprawiony');
     await tester.pump();
-    expect(find.text('Tytuł poprawiony'), findsOneWidget);
+    expect(
+      tester.widget<TextField>(titleField).controller?.text,
+      'Tytuł poprawiony',
+    );
+    expect(
+      find.descendant(
+        of: find.byType(PageView),
+        matching: find.text('Tytuł poprawiony'),
+      ),
+      findsOneWidget,
+    );
 
     tester.testTextInput.hide();
     await tester.pump();
@@ -51,6 +71,16 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Slajd 2 z 3'), findsOneWidget);
-    expect(find.text('Wybierz konkretną rzecz'), findsOneWidget);
+    expect(
+      tester.widget<TextField>(find.byType(TextField).first).controller?.text,
+      'Wybierz konkretną rzecz',
+    );
+    expect(
+      find.descendant(
+        of: find.byType(PageView),
+        matching: find.text('Wybierz konkretną rzecz'),
+      ),
+      findsOneWidget,
+    );
   });
 }

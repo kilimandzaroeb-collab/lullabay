@@ -2,7 +2,7 @@
 
 ## Status
 
-**Zatrzymane przed implementacją funkcji.** Nie dodano liczb, modelu wzrostu, kamery ani AR. Brakuje zatwierdzonego źródła danych, zdefiniowanej miary i docelowego zakresu wieku/tygodni.
+**Zatrzymane przed implementacją danych i AR.** Użytkownik wybrał zakres tygodni ciąży oraz ARCore na obsługiwanych urządzeniach z widokiem statycznym jako fallbackiem. Zatwierdzone źródło, definicja miary i zakresy tygodni nie zostały jeszcze przekazane. Nie dodano liczb, modelu wzrostu, kamery ani AR.
 
 ## Stan repozytorium
 
@@ -21,9 +21,9 @@
 
 ## Bramka przed implementacją
 
-1. Określić, czy C1 dotyczy tygodni ciąży, wieku po urodzeniu, czy obu zakresów.
-2. Wskazać używaną miarę i zatwierdzone źródło z wersją/datą, zakresem danych oraz prawami do wykorzystania; zakres i sposób opisu powinien przejść właściwą merytoryczną weryfikację.
-3. Wybrać doświadczenie: kamera/ARCore uruchamiane na żądanie czy model 3D/ilustracja 2D bez kamery. Dla trybu AR określić obsługiwane urządzenia i fallback.
+1. Zakres tygodni ciąży został wybrany; dokładny przedział tygodni i miara pozostają do określenia na podstawie zatwierdzonego źródła.
+2. Użytkownik przekaże źródło z wersją/datą, definicją miary, zakresami danych i prawami do wykorzystania; wymagany jest też status merytorycznej weryfikacji.
+3. Wybrano ARCore uruchamiane na żądanie dla obsługiwanych urządzeń oraz statyczny fallback. Przed implementacją trzeba określić minimalne wsparcie urządzeń, opisy uprawnienia i zachowanie przy odmowie; klatki kamery nie będą zapisywane ani wysyłane.
 4. Zatwierdzić tekst widocznych ograniczeń — zwłaszcza że rozmiar jest typowym przybliżeniem, a nie pomiarem konkretnego dziecka.
 
 ## Kolejność po przejściu bramki

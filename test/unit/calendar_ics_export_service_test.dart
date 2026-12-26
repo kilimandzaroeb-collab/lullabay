@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter_test/flutter_test.dart';
+import 'package:test/test.dart';
 import 'package:lullabay/data/models/calendar_event.dart';
 import 'package:lullabay/data/services/calendar_ics_export_service.dart';
 

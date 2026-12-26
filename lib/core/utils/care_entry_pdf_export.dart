@@ -4,20 +4,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
-import 'package:printing/printing.dart';
 
 import '../../data/models/care_entry.dart';
 
-/// Creates and shares a PDF only after the user explicitly chooses to export.
-/// The journal itself remains stored locally on the device.
-Future<void> exportCareEntriesToPdf(List<CareEntry> entries) async {
-  await Printing.sharePdf(
-    bytes: await buildCareEntriesPdfBytes(entries),
-    filename: 'lullabay-dziennik-opieki.pdf',
-  );
-}
-
-/// Separates PDF generation from the platform share sheet for smoke testing.
+/// PDF generation for existing journal tests. The B8 UI shares only its
+/// explicitly selected entries after a complete on-device PDF preview.
 @visibleForTesting
 Future<Uint8List> buildCareEntriesPdfBytes(List<CareEntry> entries) async {
   final regular = pw.Font.ttf(
@@ -132,41 +123,43 @@ String _summary(CareEntry entry) {
     parts.add('Czas zapisu: ${_duration(entry.durationSeconds!)}');
   }
   if (entry.endedAt != null) parts.add('Koniec: ${_dateTime(entry.endedAt!)}');
-  if (entry.source != null) parts.add('Wprowadził/a lub miejsce: ${entry.source}');
+  if (entry.source != null)
+    parts.add('Wprowadził/a lub miejsce: ${entry.source}');
   return parts.join(' • ');
 }
 
 String _feedingLabel(String value) => switch (value) {
-      'breastfeeding' => 'Karmienie piersią',
-      'expressed_milk' => 'Mleko odciągnięte',
-      'formula' => 'Mieszanka',
-      'other' => 'Inny rodzaj',
-      _ => value,
-    };
+  'breastfeeding' => 'Karmienie piersią',
+  'expressed_milk' => 'Mleko odciągnięte',
+  'formula' => 'Mieszanka',
+  'other' => 'Inny rodzaj',
+  _ => value,
+};
 
 String _sideLabel(String value) => switch (value) {
-      'left' => 'lewa',
-      'right' => 'prawa',
-      'both' => 'obie',
-      _ => value,
-    };
+  'left' => 'lewa',
+  'right' => 'prawa',
+  'both' => 'obie',
+  _ => value,
+};
 
 String _categoryLabel(String value) => switch (value) {
-      'nap' => 'Drzemka',
-      'night' => 'Sen nocny',
-      'wet' => 'Mocz',
-      'stool' => 'Stolec',
-      'both' => 'Mocz i stolec',
-      'weight' => 'Waga',
-      'length' => 'Długość',
-      'head' => 'Obwód głowy',
-      'temperature' => 'Temperatura',
-      'other' => 'Inne',
-      _ => value,
-    };
+  'nap' => 'Drzemka',
+  'night' => 'Sen nocny',
+  'wet' => 'Mocz',
+  'stool' => 'Stolec',
+  'both' => 'Mocz i stolec',
+  'weight' => 'Waga',
+  'length' => 'Długość',
+  'head' => 'Obwód głowy',
+  'temperature' => 'Temperatura',
+  'other' => 'Inne',
+  _ => value,
+};
 
-String _number(double value) =>
-    value == value.roundToDouble() ? value.toStringAsFixed(0) : value.toString();
+String _number(double value) => value == value.roundToDouble()
+    ? value.toStringAsFixed(0)
+    : value.toString();
 
 String _duration(int seconds) {
   final minutes = seconds ~/ 60;

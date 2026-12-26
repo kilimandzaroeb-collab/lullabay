@@ -9,6 +9,7 @@ import '../screens/calendar_screen.dart';
 import '../screens/care_log_screen.dart';
 import '../screens/dashboard_screen.dart';
 import '../screens/guest_demo_screen.dart';
+import '../screens/health_timeline_screen.dart';
 import '../screens/knowledge_screen.dart';
 import '../screens/main_shell.dart';
 import '../screens/module_screen.dart';
@@ -97,15 +98,15 @@ class AppRouter {
       GoRoute(
         path: '/pokaz',
         builder: (context, state) => GuestDemoScreen(
-          fallbackLocation:
-              state.extra is String ? state.extra as String : '/onboarding',
+          fallbackLocation: state.extra is String
+              ? state.extra as String
+              : '/onboarding',
         ),
       ),
       GoRoute(
         path: '/b6/guest',
-        builder: (context, state) => B6GuestTaskScreen(
-          inviteToken: state.uri.queryParameters['token'],
-        ),
+        builder: (context, state) =>
+            B6GuestTaskScreen(inviteToken: state.uri.queryParameters['token']),
       ),
       GoRoute(
         path: '/b6/share',
@@ -144,12 +145,20 @@ class AppRouter {
         ),
       ),
       GoRoute(
+        path: '/opieka/os-czasu',
+        builder: (context, state) => const RouteBackScope(
+          fallbackLocation: '/opieka',
+          child: HealthTimelineScreen(),
+        ),
+      ),
+      GoRoute(
         path: '/module/:id',
         builder: (context, state) {
           final id = state.pathParameters['id'] ?? 'pregnancy';
           final title = _moduleTitle(id);
-          final selectedStageIndex =
-              int.tryParse(state.uri.queryParameters['stage'] ?? '');
+          final selectedStageIndex = int.tryParse(
+            state.uri.queryParameters['stage'] ?? '',
+          );
           return RouteBackScope(
             fallbackLocation: '/wiedza',
             child: ModuleScreen(

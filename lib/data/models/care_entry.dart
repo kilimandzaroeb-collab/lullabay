@@ -8,6 +8,9 @@ enum CareEntryType {
   diaper,
   observation,
   healthVisit,
+  exam,
+  symptom,
+  medication,
   measurement,
   soothing,
   solidFood,
@@ -15,17 +18,20 @@ enum CareEntryType {
 
 extension CareEntryTypeX on CareEntryType {
   String get label => switch (this) {
-        CareEntryType.feeding => 'Karmienie',
-        CareEntryType.pumping => 'Odciąganie',
-        CareEntryType.milkStorage => 'Przechowywanie pokarmu',
-        CareEntryType.sleep => 'Sen',
-        CareEntryType.diaper => 'Pielucha',
-        CareEntryType.observation => 'Obserwacja',
-        CareEntryType.healthVisit => 'Zdrowie i wizyta',
-        CareEntryType.measurement => 'Pomiar',
-        CareEntryType.soothing => 'Ukojenie i rytuały',
-        CareEntryType.solidFood => 'Pokarm uzupełniający',
-      };
+    CareEntryType.feeding => 'Karmienie',
+    CareEntryType.pumping => 'Odciąganie',
+    CareEntryType.milkStorage => 'Przechowywanie pokarmu',
+    CareEntryType.sleep => 'Sen',
+    CareEntryType.diaper => 'Pielucha',
+    CareEntryType.observation => 'Obserwacja',
+    CareEntryType.healthVisit => 'Wizyta',
+    CareEntryType.exam => 'Badanie',
+    CareEntryType.symptom => 'Objaw',
+    CareEntryType.medication => 'Lek',
+    CareEntryType.measurement => 'Pomiar',
+    CareEntryType.soothing => 'Ukojenie i rytuały',
+    CareEntryType.solidFood => 'Pokarm uzupełniający',
+  };
 }
 
 CareEntryType careEntryTypeFromName(String? value) {
@@ -102,20 +108,20 @@ class CareEntry {
   }
 
   Map<String, Object?> toJson() => {
-        'id': id,
-        'type': type.name,
-        'startedAt': startedAt.toIso8601String(),
-        'endedAt': endedAt?.toIso8601String(),
-        'durationSeconds': durationSeconds,
-        'feedingMethods': feedingMethods,
-        'breastSides': breastSides,
-        'category': category,
-        'title': title,
-        'amount': amount,
-        'unit': unit,
-        'source': source,
-        'note': note,
-      };
+    'id': id,
+    'type': type.name,
+    'startedAt': startedAt.toIso8601String(),
+    'endedAt': endedAt?.toIso8601String(),
+    'durationSeconds': durationSeconds,
+    'feedingMethods': feedingMethods,
+    'breastSides': breastSides,
+    'category': category,
+    'title': title,
+    'amount': amount,
+    'unit': unit,
+    'source': source,
+    'note': note,
+  };
 }
 
 int? _integerValue(Object? value) {

@@ -44,14 +44,43 @@ void main() {
     expect(restored.amount, isNull);
   });
 
-  test('unknown entry type safely falls back to feeding for old/corrupt data', () {
-    final entry = CareEntry.fromJson({
-      'id': 'legacy',
-      'type': 'unknown',
-      'startedAt': '2026-12-12T10:00:00.000',
-    });
+  test(
+    'unknown entry type safely falls back to feeding for old/corrupt data',
+    () {
+      final entry = CareEntry.fromJson({
+        'id': 'legacy',
+        'type': 'unknown',
+        'startedAt': '2026-12-12T10:00:00.000',
+      });
 
-    expect(entry.type, CareEntryType.feeding);
+      expect(entry.type, CareEntryType.feeding);
+    },
+  );
+
+  test('B8 health categories survive a local JSON round-trip', () {
+    for (final type in [
+      CareEntryType.healthVisit,
+      CareEntryType.exam,
+      CareEntryType.symptom,
+      CareEntryType.medication,
+    ]) {
+      final original = CareEntry(
+        id: 'b8-${type.name}',
+        type: type,
+        startedAt: DateTime(2026, 12, 12, 10, 30),
+        title: 'Wpis użytkownika',
+        source: 'Źródło użytkownika',
+        note: 'Notatka użytkownika',
+      );
+
+      final restored = CareEntry.fromJson(original.toJson());
+
+      expect(restored.type, type);
+      expect(restored.title, original.title);
+      expect(restored.source, original.source);
+      expect(restored.note, original.note);
+      expect(restored.amount, isNull);
+    }
   });
 
   test('invalid numeric values are ignored instead of breaking the record', () {

@@ -37,6 +37,28 @@ void main() {
     expect(entries.first.durationSeconds, isNull);
   });
 
+  test('B8 entries use the existing local repository', () async {
+    final repository = CareEntryRepository();
+    final entry = CareEntry(
+      id: 'b8-medication-1',
+      type: CareEntryType.medication,
+      startedAt: DateTime(2026, 12, 12, 9, 15),
+      title: 'Lek wpisany przez użytkownika',
+      source: 'Etykieta opakowania',
+      note: 'Krótka notatka lokalna.',
+    );
+
+    await repository.saveEntries([entry]);
+    final restored = await repository.getEntries();
+
+    expect(restored, hasLength(1));
+    expect(restored.single.type, CareEntryType.medication);
+    expect(restored.single.title, entry.title);
+    expect(restored.single.source, entry.source);
+    expect(restored.single.note, entry.note);
+    expect(restored.single.amount, isNull);
+  });
+
   test('malformed items do not hide otherwise valid local entries', () async {
     final repository = CareEntryRepository();
     final valid = CareEntry(

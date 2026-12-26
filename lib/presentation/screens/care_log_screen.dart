@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:lullabay/core/design/colors.dart';
 import 'package:lullabay/core/design/illustrations.dart';
@@ -14,7 +15,6 @@ import 'package:lullabay/core/providers/gentle_feedback_provider.dart';
 import 'package:lullabay/core/providers/profile_providers.dart';
 import 'package:lullabay/core/services/android_speech_recognition_service.dart';
 import 'package:lullabay/core/settings/gentle_feedback_preference.dart';
-import 'package:lullabay/core/utils/care_entry_pdf_export.dart';
 import 'package:lullabay/core/utils/feeding_voice_command_parser.dart';
 import 'package:lullabay/data/models/care_entry.dart';
 import 'package:lullabay/domain/use_cases/pregnancy_calculator.dart';
@@ -71,8 +71,8 @@ class _CareLogScreenState extends ConsumerState<CareLogScreen> {
         ),
         actions: [
           IconButton(
-            tooltip: 'Eksportuj wpisy do PDF',
-            onPressed: entries.isEmpty ? null : () => _export(entries),
+            tooltip: 'Wybierz wpisy do PDF',
+            onPressed: () => context.push('/opieka/os-czasu'),
             icon: const Icon(Icons.ios_share_outlined),
           ),
           PopupMenuButton<String>(
@@ -135,8 +135,51 @@ class _CareLogScreenState extends ConsumerState<CareLogScreen> {
           title: 'Twoje wpisy, Twoja decyzja',
           message:
               'Zapisy są dobrowolne i przechowywane na tym urządzeniu. '
-              'Możesz je edytować, usunąć lub wyeksportować. Dziennik nie '
-              'diagnozuje ani nie ocenia dziecka.',
+              'Możesz je edytować i usuwać; do PDF wybierasz tylko wpisy '
+              'zdrowotne w osobnej osi czasu. Dziennik nie diagnozuje ani nie '
+              'ocenia dziecka.',
+        ),
+        const SizedBox(height: 10),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: context.lullabayColors.cream,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: context.lullabayColors.border),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Oś czasu dla lekarza',
+                style: LullabayTypography.bodyMedium.copyWith(
+                  color: context.lullabayColors.charcoal,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Wybierz własne wpisy o badaniach, wizytach, objawach i lekach. Przed udostępnieniem zobaczysz pełny PDF.',
+                style: LullabayTypography.labelSmall.copyWith(
+                  color: context.lullabayColors.mutedText,
+                  height: 1.4,
+                ),
+              ),
+              const SizedBox(height: 10),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: () => context.push('/opieka/os-czasu'),
+                  icon: const Icon(Icons.timeline_rounded),
+                  label: const Text('Otwórz oś czasu'),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
         if (_supportsAndroidVoiceInput) ...[
           const SizedBox(height: 10),
@@ -583,41 +626,6 @@ class _CareLogScreenState extends ConsumerState<CareLogScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Nie udało się wyczyścić dziennika.')),
-      );
-    }
-  }
-
-  Future<void> _export(List<CareEntry> entries) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      animationStyle: NightFeedingTheme.activeOf(context)
-          ? AnimationStyle.noAnimation
-          : null,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Eksportować dziennik?'),
-        content: const Text(
-          'PDF może zawierać prywatne informacje. Zostanie otwarte systemowe '
-          'menu udostępniania lub zapisu — wybierz samodzielnie, co z nim zrobić.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Anuluj'),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Utwórz PDF'),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !mounted) return;
-    try {
-      await exportCareEntriesToPdf(entries);
-    } catch (_) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Nie udało się utworzyć pliku PDF.')),
       );
     }
   }
@@ -1162,6 +1170,37 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
                   height: 1.4,
                 ),
               ),
+              if (_isB8HealthEntry) ...[
+                const SizedBox(height: 10),
+                Container(
+                  padding: const EdgeInsets.all(11),
+                  decoration: BoxDecoration(
+                    color: context.lullabayColors.butter.withOpacity(0.55),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: context.lullabayColors.border),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(
+                        Icons.info_outline_rounded,
+                        size: 18,
+                        color: context.lullabayColors.charcoal,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Wpis trafia do obecnego lokalnego Dziennika; nie jest synchronizowany z chmurą ani osobno szyfrowany w spoczynku. Zapisz tylko informacje, które chcesz zachować.',
+                          style: LullabayTypography.labelSmall.copyWith(
+                            color: context.lullabayColors.charcoal,
+                            height: 1.4,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
               const SizedBox(height: 14),
               _buildDateControls(),
               const SizedBox(height: 14),
@@ -1187,7 +1226,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
                 textCapitalization: TextCapitalization.sentences,
                 minLines: 2,
                 maxLines: 5,
-                maxLength: 500,
+                maxLength: _isB8HealthEntry ? 300 : 500,
                 decoration: InputDecoration(
                   labelText: _noteLabel,
                   alignLabelWithHint: true,
@@ -1639,9 +1678,20 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
         '${seconds.toString().padLeft(2, '0')}';
   }
 
+  bool get _isB8HealthEntry => const {
+    CareEntryType.healthVisit,
+    CareEntryType.exam,
+    CareEntryType.symptom,
+    CareEntryType.medication,
+  }.contains(widget.type);
+
   String get _noteLabel => switch (widget.type) {
     CareEntryType.healthVisit =>
       'Pytania lub prywatna notatka po wizycie (opcjonalnie)',
+    CareEntryType.exam => 'Własna notatka o badaniu (opcjonalnie)',
+    CareEntryType.symptom => 'Własna notatka o objawie (opcjonalnie)',
+    CareEntryType.medication =>
+      'Własna notatka do leku (opcjonalnie; bez zaleceń aplikacji)',
     CareEntryType.measurement => 'Notatka (opcjonalnie)',
     CareEntryType.solidFood => 'Własne obserwacje (opcjonalnie)',
     CareEntryType.soothing => 'Notatka dla siebie (opcjonalnie)',
@@ -1655,6 +1705,9 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
 
   String? get _sourceLabel => switch (widget.type) {
     CareEntryType.healthVisit => 'Specjalista lub placówka (opcjonalnie)',
+    CareEntryType.exam => 'Źródło, np. laboratorium (opcjonalnie)',
+    CareEntryType.symptom => 'Kontekst lub źródło (opcjonalnie)',
+    CareEntryType.medication => 'Źródło informacji o leku (opcjonalnie)',
     CareEntryType.measurement =>
       'Kto lub skąd wprowadzono wartość (opcjonalnie)',
     _ => null,
@@ -1676,6 +1729,12 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
         return _observationFields();
       case CareEntryType.healthVisit:
         return _healthVisitFields();
+      case CareEntryType.exam:
+        return _examFields();
+      case CareEntryType.symptom:
+        return _symptomFields();
+      case CareEntryType.medication:
+        return _medicationFields();
       case CareEntryType.measurement:
         return _measurementFields();
       case CareEntryType.soothing:
@@ -1884,12 +1943,48 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
   ];
 
   List<Widget> _healthVisitFields() => [
-    _titleField('Wizyta, badanie lub temat'),
+    _titleField('Wizyta lub własna etykieta'),
     const SizedBox(height: 6),
     Text(
       'Terminy i przypomnienia możesz też prowadzić w Kalendarzu.',
       style: LullabayTypography.labelSmall.copyWith(
         color: context.lullabayColors.mutedText,
+      ),
+    ),
+  ];
+
+  List<Widget> _examFields() => [
+    _titleField('Nazwa badania lub własna etykieta'),
+    const SizedBox(height: 6),
+    Text(
+      'Zapisujesz własny opis. Ten wycinek nie przechowuje załączników ani liczbowych wyników i niczego nie interpretuje.',
+      style: LullabayTypography.labelSmall.copyWith(
+        color: context.lullabayColors.mutedText,
+        height: 1.4,
+      ),
+    ),
+  ];
+
+  List<Widget> _symptomFields() => [
+    _titleField('Objaw — własne określenie'),
+    const SizedBox(height: 6),
+    Text(
+      'Prywatny zapis bez oceny pilności, diagnozy ani podpowiedzi medycznej.',
+      style: LullabayTypography.labelSmall.copyWith(
+        color: context.lullabayColors.mutedText,
+        height: 1.4,
+      ),
+    ),
+  ];
+
+  List<Widget> _medicationFields() => [
+    _titleField('Nazwa leku — wpisana przez Ciebie'),
+    const SizedBox(height: 6),
+    Text(
+      'Aplikacja nie dobiera ani nie weryfikuje dawkowania, interakcji lub bezpieczeństwa leku.',
+      style: LullabayTypography.labelSmall.copyWith(
+        color: context.lullabayColors.mutedText,
+        height: 1.4,
       ),
     ),
   ];
@@ -1956,14 +2051,6 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
 
   List<Widget> _solidFoodFields() => [
     _titleField('Wprowadzony pokarm'),
-    const SizedBox(height: 6),
-    Text(
-      'Zapisuj własne notatki. Dziennik nie rozpoznaje alergii ani nie ocenia bezpieczeństwa na podstawie wpisu.',
-      style: LullabayTypography.labelSmall.copyWith(
-        color: context.lullabayColors.mutedText,
-        height: 1.4,
-      ),
-    ),
     const _SafetyGuidanceCard(
       title: 'Alergeny i bezpieczne podawanie',
       summary: 'Ogólne wskazówki — dostosuj je do dziecka i jego gotowości.',
@@ -2340,6 +2427,9 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
     final requiresTitle =
         type == CareEntryType.observation ||
         type == CareEntryType.healthVisit ||
+        type == CareEntryType.exam ||
+        type == CareEntryType.symptom ||
+        type == CareEntryType.medication ||
         type == CareEntryType.solidFood ||
         type == CareEntryType.soothing ||
         (type == CareEntryType.feeding && _feedingMethods.contains('other')) ||
@@ -2377,7 +2467,8 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
     final hasBottleMethod =
         type == CareEntryType.feeding &&
         _feedingMethods.any((method) => method != 'breastfeeding');
-    final amountIsApplicable = type != CareEntryType.feeding || hasBottleMethod;
+    final amountIsApplicable =
+        !_isB8HealthEntry && (type != CareEntryType.feeding || hasBottleMethod);
     final rawAmount = amountIsApplicable
         ? _amountController.text.trim().replaceAll(',', '.')
         : '';
@@ -2497,45 +2588,53 @@ class _SafetyGuidanceCard extends StatelessWidget {
           color: context.lullabayColors.sage.withOpacity(0.65),
         ),
       ),
-      child: Theme(
-        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-        child: ExpansionTile(
-          leading: Icon(
-            Icons.health_and_safety_outlined,
-            color: context.lullabayColors.leaf,
-          ),
-          title: Text(
-            title,
-            style: LullabayTypography.bodyMedium.copyWith(
-              color: context.lullabayColors.charcoal,
-              fontWeight: FontWeight.w600,
+      child: Material(
+        type: MaterialType.transparency,
+        borderRadius: BorderRadius.circular(14),
+        clipBehavior: Clip.antiAlias,
+        child: Theme(
+          data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+          child: ExpansionTile(
+            leading: Icon(
+              Icons.health_and_safety_outlined,
+              color: context.lullabayColors.leaf,
             ),
-          ),
-          subtitle: Text(summary, style: textStyle),
-          tilePadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-          childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-          expandedCrossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (final point in points)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.only(top: 6),
-                      child: Icon(
-                        Icons.circle,
-                        size: 5,
-                        color: context.lullabayColors.leaf.withOpacity(0.85),
-                      ),
-                    ),
-                    const SizedBox(width: 9),
-                    Expanded(child: Text(point, style: textStyle)),
-                  ],
-                ),
+            title: Text(
+              title,
+              style: LullabayTypography.bodyMedium.copyWith(
+                color: context.lullabayColors.charcoal,
+                fontWeight: FontWeight.w600,
               ),
-          ],
+            ),
+            subtitle: Text(summary, style: textStyle),
+            tilePadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 4,
+            ),
+            childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            expandedCrossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final point in points)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Icon(
+                          Icons.circle,
+                          size: 5,
+                          color: context.lullabayColors.leaf.withOpacity(0.85),
+                        ),
+                      ),
+                      const SizedBox(width: 9),
+                      Expanded(child: Text(point, style: textStyle)),
+                    ],
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -2550,6 +2649,9 @@ IconData _iconForType(CareEntryType type) => switch (type) {
   CareEntryType.diaper => Icons.child_friendly_outlined,
   CareEntryType.observation => Icons.visibility_outlined,
   CareEntryType.healthVisit => Icons.medical_information_outlined,
+  CareEntryType.exam => Icons.science_outlined,
+  CareEntryType.symptom => Icons.healing_outlined,
+  CareEntryType.medication => Icons.local_pharmacy_outlined,
   CareEntryType.measurement => Icons.monitor_weight_outlined,
   CareEntryType.soothing => Icons.favorite_border,
   CareEntryType.solidFood => Icons.lunch_dining_outlined,

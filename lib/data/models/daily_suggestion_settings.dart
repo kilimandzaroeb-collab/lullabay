@@ -1,9 +1,5 @@
 /// Częstotliwość wyświetlania karty „Dziś dla Was”.
-enum DailySuggestionFrequency {
-  daily,
-  fewTimesPerWeek,
-  importantRemindersOnly,
-}
+enum DailySuggestionFrequency { daily, fewTimesPerWeek, importantRemindersOnly }
 
 extension DailySuggestionFrequencyX on DailySuggestionFrequency {
   String get value {
@@ -58,15 +54,24 @@ class DailySuggestionSettings {
   final Set<String> mutedTopicIds;
   final String? dismissedOnDate;
   final bool notificationsEnabled;
+  final bool adaptiveTimeEnabled;
   final String? dismissedDigestWeek;
 
   DailySuggestionSettings({
     this.frequency = DailySuggestionFrequency.daily,
     Iterable<String> mutedTopicIds = const <String>[],
     this.dismissedOnDate,
-    this.notificationsEnabled = false,
+    bool notificationsEnabled = false,
+    bool adaptiveTimeEnabled = false,
     this.dismissedDigestWeek,
-  }) : mutedTopicIds = Set<String>.unmodifiable(mutedTopicIds);
+  }) : mutedTopicIds = Set<String>.unmodifiable(mutedTopicIds),
+       notificationsEnabled =
+           notificationsEnabled &&
+           frequency != DailySuggestionFrequency.importantRemindersOnly,
+       adaptiveTimeEnabled =
+           adaptiveTimeEnabled &&
+           notificationsEnabled &&
+           frequency != DailySuggestionFrequency.importantRemindersOnly;
 
   static final defaults = DailySuggestionSettings();
 
@@ -92,10 +97,15 @@ class DailySuggestionSettings {
       frequency: value,
       mutedTopicIds: mutedTopicIds,
       dismissedOnDate: dismissedOnDate,
-      notificationsEnabled: value ==
-              DailySuggestionFrequency.importantRemindersOnly
+      notificationsEnabled:
+          value == DailySuggestionFrequency.importantRemindersOnly
           ? false
           : notificationsEnabled,
+      adaptiveTimeEnabled:
+          value != DailySuggestionFrequency.importantRemindersOnly &&
+              notificationsEnabled
+          ? adaptiveTimeEnabled
+          : false,
       dismissedDigestWeek: dismissedDigestWeek,
     );
   }
@@ -105,7 +115,23 @@ class DailySuggestionSettings {
       frequency: frequency,
       mutedTopicIds: mutedTopicIds,
       dismissedOnDate: dismissedOnDate,
-      notificationsEnabled: value,
+      notificationsEnabled:
+          value && frequency != DailySuggestionFrequency.importantRemindersOnly,
+      adaptiveTimeEnabled: value && adaptiveTimeEnabled,
+      dismissedDigestWeek: dismissedDigestWeek,
+    );
+  }
+
+  DailySuggestionSettings withAdaptiveTimeEnabled(bool value) {
+    return DailySuggestionSettings(
+      frequency: frequency,
+      mutedTopicIds: mutedTopicIds,
+      dismissedOnDate: dismissedOnDate,
+      notificationsEnabled: notificationsEnabled,
+      adaptiveTimeEnabled:
+          value &&
+          notificationsEnabled &&
+          frequency != DailySuggestionFrequency.importantRemindersOnly,
       dismissedDigestWeek: dismissedDigestWeek,
     );
   }
@@ -118,6 +144,7 @@ class DailySuggestionSettings {
       mutedTopicIds: muted,
       dismissedOnDate: dismissedOnDate,
       notificationsEnabled: notificationsEnabled,
+      adaptiveTimeEnabled: adaptiveTimeEnabled,
       dismissedDigestWeek: dismissedDigestWeek,
     );
   }
@@ -128,6 +155,7 @@ class DailySuggestionSettings {
       mutedTopicIds: mutedTopicIds,
       dismissedOnDate: dateKey(date),
       notificationsEnabled: notificationsEnabled,
+      adaptiveTimeEnabled: adaptiveTimeEnabled,
       dismissedDigestWeek: dismissedDigestWeek,
     );
   }
@@ -138,6 +166,7 @@ class DailySuggestionSettings {
       mutedTopicIds: mutedTopicIds,
       dismissedOnDate: dismissedOnDate,
       notificationsEnabled: notificationsEnabled,
+      adaptiveTimeEnabled: adaptiveTimeEnabled,
       dismissedDigestWeek: weekKey(date),
     );
   }
@@ -163,15 +192,21 @@ class DailySuggestionSettings {
         if (topic is String && topic.isNotEmpty) mutedTopics.add(topic);
       }
     }
+    final frequency = dailySuggestionFrequencyFromValue(
+      json['frequency'] is String ? json['frequency'] as String : null,
+    );
+    final notificationsEnabled =
+        json['notificationsEnabled'] == true &&
+        frequency != DailySuggestionFrequency.importantRemindersOnly;
     return DailySuggestionSettings(
-      frequency: dailySuggestionFrequencyFromValue(
-        json['frequency'] is String ? json['frequency'] as String : null,
-      ),
+      frequency: frequency,
       mutedTopicIds: mutedTopics,
       dismissedOnDate: json['dismissedOnDate'] is String
           ? json['dismissedOnDate'] as String
           : null,
-      notificationsEnabled: json['notificationsEnabled'] == true,
+      notificationsEnabled: notificationsEnabled,
+      adaptiveTimeEnabled:
+          notificationsEnabled && json['adaptiveTimeEnabled'] == true,
       dismissedDigestWeek: json['dismissedDigestWeek'] is String
           ? json['dismissedDigestWeek'] as String
           : null,
@@ -179,10 +214,11 @@ class DailySuggestionSettings {
   }
 
   Map<String, Object?> toJson() => {
-        'frequency': frequency.value,
-        'mutedTopicIds': mutedTopicIds.toList()..sort(),
-        'dismissedOnDate': dismissedOnDate,
-        'notificationsEnabled': notificationsEnabled,
-        'dismissedDigestWeek': dismissedDigestWeek,
-      };
+    'frequency': frequency.value,
+    'mutedTopicIds': mutedTopicIds.toList()..sort(),
+    'dismissedOnDate': dismissedOnDate,
+    'notificationsEnabled': notificationsEnabled,
+    'adaptiveTimeEnabled': adaptiveTimeEnabled,
+    'dismissedDigestWeek': dismissedDigestWeek,
+  };
 }

@@ -4,26 +4,68 @@ import 'package:lullabay/core/providers/calendar_providers.dart';
 import 'package:lullabay/core/providers/profile_providers.dart';
 import 'package:lullabay/data/models/daily_suggestion_settings.dart';
 import 'package:lullabay/data/models/user_profile.dart';
+import 'package:lullabay/data/repositories/daily_suggestion_notification_open_repository.dart';
 import 'package:lullabay/data/repositories/daily_suggestion_settings_repository.dart';
+import 'package:lullabay/domain/use_cases/daily_suggestion_open_time_adapter.dart';
+
+final dailySuggestionNotificationOpenRepositoryProvider =
+    Provider<DailySuggestionNotificationOpenRepository>(
+      (ref) => DailySuggestionNotificationOpenRepository(),
+    );
+
+final dailySuggestionRecentOpenCountProvider = FutureProvider<int>((ref) async {
+  final timestamps = await ref
+      .watch(dailySuggestionNotificationOpenRepositoryProvider)
+      .loadRecentOpenTimestamps();
+  return timestamps.length;
+});
+
+final dailySuggestionEffectiveTimeMinutesProvider = FutureProvider<int>((
+  ref,
+) async {
+  final settings = await ref.watch(dailySuggestionSettingsProvider.future);
+  if (!settings.notificationsEnabled || !settings.adaptiveTimeEnabled) {
+    return DailySuggestionOpenTimeAdapter.defaultTimeMinutes;
+  }
+  try {
+    final timestamps = await ref
+        .watch(dailySuggestionNotificationOpenRepositoryProvider)
+        .loadRecentOpenTimestamps();
+    return DailySuggestionOpenTimeAdapter.typicalTimeMinutes(
+          timestamps,
+          now: DateTime.now(),
+        ) ??
+        DailySuggestionOpenTimeAdapter.defaultTimeMinutes;
+  } catch (_) {
+    return DailySuggestionOpenTimeAdapter.defaultTimeMinutes;
+  }
+});
 
 final dailySuggestionSettingsRepositoryProvider =
     Provider<DailySuggestionSettingsRepository>(
-  (ref) => DailySuggestionSettingsRepository(),
-);
+      (ref) => DailySuggestionSettingsRepository(),
+    );
 
 final dailySuggestionSettingsProvider =
-    AsyncNotifierProvider<DailySuggestionSettingsNotifier, DailySuggestionSettings>(
-  DailySuggestionSettingsNotifier.new,
-);
+    AsyncNotifierProvider<
+      DailySuggestionSettingsNotifier,
+      DailySuggestionSettings
+    >(DailySuggestionSettingsNotifier.new);
 
 class DailySuggestionSettingsNotifier
     extends AsyncNotifier<DailySuggestionSettings> {
   Future<void> _mutationQueue = Future<void>.value();
+  bool _pendingNotificationOpen = false;
 
   @override
   Future<DailySuggestionSettings> build() async {
     final repository = ref.watch(dailySuggestionSettingsRepositoryProvider);
     final notificationService = ref.read(calendarNotificationServiceProvider);
+    notificationService.setDailySuggestionNotificationOpenedHandler(() async {
+      await ref
+          .read(dailySuggestionSettingsProvider.notifier)
+          .handleDailySuggestionNotificationOpened();
+    });
 
     UserProfile? profile;
     var profileLoaded = true;
@@ -36,14 +78,16 @@ class DailySuggestionSettingsNotifier
     }
 
     final storedSettings = await repository.load();
-    final shouldDisableNotifications = !profileLoaded ||
+    final shouldDisableNotifications =
+        !profileLoaded ||
         profile == null ||
         profile.status.pausesPregnancyContent;
-    final settings = shouldDisableNotifications
+    var settings = shouldDisableNotifications
         ? storedSettings.withNotificationsEnabled(false)
         : storedSettings;
 
-    if (settings.notificationsEnabled != storedSettings.notificationsEnabled) {
+    if (settings.notificationsEnabled != storedSettings.notificationsEnabled ||
+        settings.adaptiveTimeEnabled != storedSettings.adaptiveTimeEnabled) {
       try {
         await repository.save(settings);
       } catch (_) {
@@ -52,15 +96,33 @@ class DailySuggestionSettingsNotifier
       }
     }
 
+    var launchedFromSuggestion = false;
+    try {
+      launchedFromSuggestion = await notificationService
+          .consumeDailySuggestionNotificationLaunch();
+    } catch (_) {
+      // Notification launch details are optional; the dashboard still opens.
+    }
+    final openedWhileBuilding = _pendingNotificationOpen;
+    _pendingNotificationOpen = false;
+    if ((launchedFromSuggestion || openedWhileBuilding) &&
+        settings.notificationsEnabled &&
+        settings.adaptiveTimeEnabled) {
+      try {
+        await ref
+            .read(dailySuggestionNotificationOpenRepositoryProvider)
+            .recordOpen();
+        ref.invalidate(dailySuggestionRecentOpenCountProvider);
+        ref.invalidate(dailySuggestionEffectiveTimeMinutesProvider);
+      } catch (_) {
+        // A failed local write must not block the app or its offline card.
+      }
+    }
+
     // Restore/cancel scheduled reminders from persisted preferences on startup.
     // Synchronization never asks for permission; only the explicit enable action does.
     try {
-      await notificationService.synchronizeDailySuggestionNotifications(
-            frequency: settings.frequency,
-            enabled: settings.notificationsEnabled,
-            skipToday: settings.dismissedOnDate ==
-                DailySuggestionSettings.dateKey(DateTime.now()),
-          );
+      await _synchronize(settings);
     } catch (_) {
       // Settings and the offline card remain available if platform APIs fail.
     }
@@ -88,15 +150,12 @@ class DailySuggestionSettingsNotifier
 
   Future<void> dismissWeeklyDigest({DateTime? date}) {
     final dismissedAt = date ?? DateTime.now();
-    return _queueUpdate(
-      (current) => current.dismissWeeklyDigest(dismissedAt),
-    );
+    return _queueUpdate((current) => current.dismissWeeklyDigest(dismissedAt));
   }
 
   Future<bool> enableNotifications() async {
     final current = state.asData?.value ?? await future;
-    if (current.frequency ==
-        DailySuggestionFrequency.importantRemindersOnly) {
+    if (current.frequency == DailySuggestionFrequency.importantRemindersOnly) {
       return false;
     }
     UserProfile? profile;
@@ -117,7 +176,9 @@ class DailySuggestionSettingsNotifier
       await _synchronize(updated);
       return true;
     } catch (_) {
-      await _queueUpdate((settings) => settings.withNotificationsEnabled(false));
+      await _queueUpdate(
+        (settings) => settings.withNotificationsEnabled(false),
+      );
       return false;
     }
   }
@@ -128,18 +189,110 @@ class DailySuggestionSettingsNotifier
     if (updated != null) await _synchronize(updated);
   }
 
+  /// Enables local time adaptation only while optional card notifications are on.
+  Future<bool> setAdaptiveTimeEnabled(bool enabled) async {
+    final current = state.asData?.value ?? await future;
+    if (enabled &&
+        (!current.notificationsEnabled ||
+            current.frequency ==
+                DailySuggestionFrequency.importantRemindersOnly)) {
+      return false;
+    }
+
+    await _queueUpdate((settings) => settings.withAdaptiveTimeEnabled(enabled));
+    final updated = state.asData?.value;
+    if (updated == null) return false;
+
+    try {
+      await _synchronize(updated);
+      return true;
+    } catch (_) {
+      if (!enabled) rethrow;
+      try {
+        await _queueUpdate(
+          (settings) => settings.withAdaptiveTimeEnabled(false),
+        );
+        final reverted = state.asData?.value;
+        if (reverted != null) await _synchronize(reverted);
+      } catch (_) {
+        // The preference remains fail-closed if restoring the default schedule fails.
+      }
+      return false;
+    }
+  }
+
+  /// Deletes only B13's local timestamps. The next schedule falls back to 10:00.
+  Future<void> resetAdaptiveTimeHistory() async {
+    await ref.read(dailySuggestionNotificationOpenRepositoryProvider).clear();
+    ref.invalidate(dailySuggestionRecentOpenCountProvider);
+    ref.invalidate(dailySuggestionEffectiveTimeMinutesProvider);
+    final settings = state.asData?.value ?? await future;
+    await _synchronize(settings);
+  }
+
+  /// Called only by the notification service after an explicit tap response.
+  Future<void> handleDailySuggestionNotificationOpened({
+    DateTime? openedAt,
+  }) async {
+    final current = state.asData?.value;
+    if (current == null) {
+      // The app may still be restoring providers after a cold notification launch.
+      _pendingNotificationOpen = true;
+      return;
+    }
+    if (!current.notificationsEnabled || !current.adaptiveTimeEnabled) return;
+
+    try {
+      await ref
+          .read(dailySuggestionNotificationOpenRepositoryProvider)
+          .recordOpen(openedAt: openedAt);
+    } catch (_) {
+      return;
+    }
+    ref.invalidate(dailySuggestionRecentOpenCountProvider);
+    ref.invalidate(dailySuggestionEffectiveTimeMinutesProvider);
+
+    final latest = state.asData?.value;
+    if (latest == null) return;
+    try {
+      await _synchronize(latest);
+    } catch (_) {
+      // A scheduling error must not interrupt navigation from the notification.
+    }
+  }
+
   Future<void> _synchronize(
     DailySuggestionSettings settings, {
     bool skipToday = false,
-  }) {
-    return ref
+  }) async {
+    final now = DateTime.now();
+    var notificationTimeMinutes =
+        DailySuggestionOpenTimeAdapter.defaultTimeMinutes;
+    try {
+      final timestamps = await ref
+          .read(dailySuggestionNotificationOpenRepositoryProvider)
+          .loadRecentOpenTimestamps(now: now);
+      if (settings.notificationsEnabled && settings.adaptiveTimeEnabled) {
+        notificationTimeMinutes =
+            DailySuggestionOpenTimeAdapter.typicalTimeMinutes(
+              timestamps,
+              now: now,
+            ) ??
+            DailySuggestionOpenTimeAdapter.defaultTimeMinutes;
+      }
+    } catch (_) {
+      // Fail closed to the fixed local 10:00 time if history cannot be read.
+    }
+
+    await ref
         .read(calendarNotificationServiceProvider)
         .synchronizeDailySuggestionNotifications(
           frequency: settings.frequency,
           enabled: settings.notificationsEnabled,
-          skipToday: skipToday ||
-              settings.dismissedOnDate ==
-                  DailySuggestionSettings.dateKey(DateTime.now()),
+          notificationTimeMinutes: notificationTimeMinutes,
+          skipToday:
+              skipToday ||
+              settings.dismissedOnDate == DailySuggestionSettings.dateKey(now),
         );
   }
 

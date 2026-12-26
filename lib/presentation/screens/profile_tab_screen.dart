@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -61,7 +62,9 @@ class ProfileTabScreen extends ConsumerWidget {
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: context.lullabayColors.charcoal.withOpacity(0.035),
+                            color: context.lullabayColors.charcoal.withOpacity(
+                              0.035,
+                            ),
                             blurRadius: 16,
                             offset: const Offset(0, 5),
                           ),
@@ -123,7 +126,10 @@ class ProfileTabScreen extends ConsumerWidget {
                               value:
                                   '${profile.babyWeightG!.toStringAsFixed(0)} g',
                             ),
-                          Divider(height: 22, color: context.lullabayColors.border),
+                          Divider(
+                            height: 22,
+                            color: context.lullabayColors.border,
+                          ),
                           Text(
                             'Zainteresowania',
                             style: LullabayTypography.labelSmall.copyWith(
@@ -154,17 +160,20 @@ class ProfileTabScreen extends ConsumerWidget {
                               spacing: 8,
                               runSpacing: 8,
                               children: profile.interests
-                                  .map((interest) => Chip(
-                                        label: Text(interest),
-                                        backgroundColor:
-                                            context.lullabayColors.sage.withOpacity(0.3),
-                                        side: BorderSide.none,
-                                        labelStyle:
-                                            LullabayTypography.labelSmall
-                                                .copyWith(
-                                          color: context.lullabayColors.leaf,
-                                        ),
-                                      ))
+                                  .map(
+                                    (interest) => Chip(
+                                      label: Text(interest),
+                                      backgroundColor: context
+                                          .lullabayColors
+                                          .sage
+                                          .withOpacity(0.3),
+                                      side: BorderSide.none,
+                                      labelStyle: LullabayTypography.labelSmall
+                                          .copyWith(
+                                            color: context.lullabayColors.leaf,
+                                          ),
+                                    ),
+                                  )
                                   .toList(),
                             ),
                         ],
@@ -247,7 +256,8 @@ class _ProfileHeader extends StatelessWidget {
         'Odkrywaj tematy na własnych zasadach. Dane pozostają na tym urządzeniu.',
       ProfileStatus.paused =>
         'Treści etapowe są wstrzymane. Nie musisz podawać przyczyny ani daty.',
-      _ => 'Ustaw swój etap. Dane zapisujemy lokalnie i możesz zmienić je w każdej chwili.',
+      _ =>
+        'Ustaw swój etap. Dane zapisujemy lokalnie i możesz zmienić je w każdej chwili.',
     };
 
     return LullabayPageHeader(
@@ -591,21 +601,31 @@ class _ThemeModePreferencesSection extends ConsumerWidget {
 class _SuggestionPreferencesSection extends ConsumerWidget {
   final bool pregnancyContentPaused;
 
-  const _SuggestionPreferencesSection({
-    required this.pregnancyContentPaused,
-  });
+  const _SuggestionPreferencesSection({required this.pregnancyContentPaused});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final settingsAsync = ref.watch(dailySuggestionSettingsProvider);
     final settings = settingsAsync.asData?.value;
+    final recentOpenCount = ref
+        .watch(dailySuggestionRecentOpenCountProvider)
+        .asData
+        ?.value;
+    final effectiveTime = ref
+        .watch(dailySuggestionEffectiveTimeMinutesProvider)
+        .asData
+        ?.value;
+    final supportsAndroidNotifications =
+        !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: context.lullabayColors.cream,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: context.lullabayColors.sage.withOpacity(0.38)),
+        border: Border.all(
+          color: context.lullabayColors.sage.withOpacity(0.38),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -638,7 +658,8 @@ class _SuggestionPreferencesSection extends ConsumerWidget {
                 ),
                 const SizedBox(height: 8),
                 OutlinedButton(
-                  onPressed: () => ref.invalidate(dailySuggestionSettingsProvider),
+                  onPressed: () =>
+                      ref.invalidate(dailySuggestionSettingsProvider),
                   child: const Text('Spróbuj ponownie'),
                 ),
               ],
@@ -657,10 +678,12 @@ class _SuggestionPreferencesSection extends ConsumerWidget {
                 ),
               ),
               items: DailySuggestionFrequency.values
-                  .map((frequency) => DropdownMenuItem(
-                        value: frequency,
-                        child: Text(frequency.label),
-                      ))
+                  .map(
+                    (frequency) => DropdownMenuItem(
+                      value: frequency,
+                      child: Text(frequency.label),
+                    ),
+                  )
                   .toList(),
               onChanged: (frequency) {
                 if (frequency != null) {
@@ -679,7 +702,8 @@ class _SuggestionPreferencesSection extends ConsumerWidget {
             SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
               value: settings.notificationsEnabled,
-              onChanged: pregnancyContentPaused ||
+              onChanged:
+                  pregnancyContentPaused ||
                       settings.frequency ==
                           DailySuggestionFrequency.importantRemindersOnly
                   ? null
@@ -689,14 +713,83 @@ class _SuggestionPreferencesSection extends ConsumerWidget {
                 pregnancyContentPaused
                     ? 'Wyłączone w tym trybie. Wybór możesz zmienić, edytując profil.'
                     : settings.frequency ==
-                            DailySuggestionFrequency.importantRemindersOnly
-                        ? 'Przy tej opcji karty są wyłączone; przypomnienia kalendarza działają niezależnie.'
-                        : 'Neutralna wiadomość o 10:00. Zgodę Androida pokażemy dopiero po włączeniu.',
+                          DailySuggestionFrequency.importantRemindersOnly
+                    ? 'Przy tej opcji karty są wyłączone; przypomnienia kalendarza działają niezależnie.'
+                    : !supportsAndroidNotifications
+                    ? 'Powiadomienia o kartach są obecnie dostępne tylko na Androidzie.'
+                    : 'Neutralna wiadomość. Zgodę Androida pokażemy dopiero po włączeniu.',
                 style: LullabayTypography.labelSmall.copyWith(
                   color: context.lullabayColors.mutedText,
                 ),
               ),
               activeColor: context.lullabayColors.leaf,
+            ),
+            const SizedBox(height: 4),
+            SwitchListTile.adaptive(
+              contentPadding: EdgeInsets.zero,
+              value: settings.adaptiveTimeEnabled,
+              onChanged:
+                  !supportsAndroidNotifications ||
+                      pregnancyContentPaused ||
+                      !settings.notificationsEnabled ||
+                      settings.frequency ==
+                          DailySuggestionFrequency.importantRemindersOnly
+                  ? null
+                  : (enabled) => _setAdaptiveTimeEnabled(context, ref, enabled),
+              title: const Text('Dopasuj porę powiadomień'),
+              subtitle: Text(
+                !supportsAndroidNotifications
+                    ? 'Dostępne obecnie tylko na Androidzie.'
+                    : pregnancyContentPaused
+                    ? 'Wyłączone w tym trybie.'
+                    : settings.frequency ==
+                          DailySuggestionFrequency.importantRemindersOnly
+                    ? 'Karty są wyłączone; przypomnienia kalendarza pozostają niezależne.'
+                    : !settings.notificationsEnabled
+                    ? 'Najpierw włącz opcjonalne powiadomienie o karcie.'
+                    : settings.adaptiveTimeEnabled
+                    ? 'Po 3 jawnych otwarciach z 30 dni pora dopasuje się do mediany ich lokalnych godzin.'
+                    : 'Wyłączone. Nie zapisujemy nowych znaczników czasu otwarć.',
+                style: LullabayTypography.labelSmall.copyWith(
+                  color: context.lullabayColors.mutedText,
+                ),
+              ),
+              activeColor: context.lullabayColors.leaf,
+            ),
+            Padding(
+              padding: const EdgeInsets.only(left: 12, right: 8, bottom: 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Otwarcia w ostatnich 30 dniach: ${recentOpenCount ?? '…'}',
+                    style: LullabayTypography.labelSmall.copyWith(
+                      color: context.lullabayColors.mutedText,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    'Używana pora: ${_formatNotificationTime(effectiveTime ?? 10 * 60)}',
+                    style: LullabayTypography.labelSmall.copyWith(
+                      color: context.lullabayColors.mutedText,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    'Zapisujemy wyłącznie lokalne znaczniki czasu jawnych otwarć. Nie liczymy dostarczeń, braku reakcji ani przypomnień kalendarza. Pory używamy tylko do harmonogramu — nie wnioskujemy z niej o zdrowiu ani sytuacji rodziny. Po wyłączeniu historia pozostaje do resetu lub wygaśnięcia po 30 dniach.',
+                    style: LullabayTypography.labelSmall.copyWith(
+                      color: context.lullabayColors.mutedText,
+                      height: 1.4,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    onPressed: () => _confirmResetAdaptiveHistory(context, ref),
+                    icon: const Icon(Icons.restart_alt_rounded),
+                    label: const Text('Wyzeruj historię otwarć'),
+                  ),
+                ],
+              ),
             ),
             if (settings.mutedTopicIds.isNotEmpty) ...[
               const SizedBox(height: 8),
@@ -715,7 +808,8 @@ class _SuggestionPreferencesSection extends ConsumerWidget {
                   return FilterChip(
                     label: Text('${_moduleTitle(moduleId)}  ×'),
                     selected: true,
-                    onSelected: (_) => _toggleMutedTopic(context, ref, moduleId),
+                    onSelected: (_) =>
+                        _toggleMutedTopic(context, ref, moduleId),
                     selectedColor: context.lullabayColors.sage.withOpacity(0.5),
                     backgroundColor: context.lullabayColors.sand,
                   );
@@ -747,7 +841,9 @@ class _SuggestionPreferencesSection extends ConsumerWidget {
     } catch (_) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Nie udało się zapisać częstotliwości.')),
+          const SnackBar(
+            content: Text('Nie udało się zapisać częstotliwości.'),
+          ),
         );
       }
     }
@@ -781,6 +877,87 @@ class _SuggestionPreferencesSection extends ConsumerWidget {
         );
       }
     }
+  }
+
+  Future<void> _setAdaptiveTimeEnabled(
+    BuildContext context,
+    WidgetRef ref,
+    bool enabled,
+  ) async {
+    try {
+      final updated = await ref
+          .read(dailySuggestionSettingsProvider.notifier)
+          .setAdaptiveTimeEnabled(enabled);
+      if (!updated && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Najpierw włącz opcjonalne powiadomienia o kartach na Androidzie.',
+            ),
+          ),
+        );
+      }
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Nie udało się zmienić dopasowania pory.'),
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _confirmResetAdaptiveHistory(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Wyzerować historię otwarć?'),
+        content: const Text(
+          'Usuniemy wyłącznie lokalne znaczniki czasu używane do dopasowania pory. Historia zostanie skasowana, a pora wróci do 10:00.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Anuluj'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Wyzeruj'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+
+    try {
+      await ref
+          .read(dailySuggestionSettingsProvider.notifier)
+          .resetAdaptiveTimeHistory();
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Historia otwarć została wyzerowana.')),
+        );
+      }
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Nie udało się wyzerować historii otwarć.'),
+          ),
+        );
+      }
+    }
+  }
+
+  static String _formatNotificationTime(int minutes) {
+    final safeMinutes = minutes.clamp(0, 24 * 60 - 1).toInt();
+    final hour = (safeMinutes ~/ 60).toString().padLeft(2, '0');
+    final minute = (safeMinutes % 60).toString().padLeft(2, '0');
+    return '$hour:$minute';
   }
 
   Future<void> _toggleMutedTopic(

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
@@ -15,7 +17,7 @@ import '../models/daily_suggestion_settings.dart';
 /// proszona wyłącznie po świadomym włączeniu powiadomień w ustawieniach.
 class CalendarNotificationService {
   CalendarNotificationService({FlutterLocalNotificationsPlugin? plugin})
-      : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
+    : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
 
   static const _payloadPrefix = 'lullabay-calendar:';
   static const _channelId = 'calendar_reminders';
@@ -26,11 +28,8 @@ class CalendarNotificationService {
   static const _suggestionChannelName = 'Krótkie podpowiedzi';
   static const _suggestionChannelDescription =
       'Dobrowolne, neutralne powiadomienia o nowej podpowiedzi.';
-  static const _suggestionNotificationIds = [
-    0x6C1001,
-    0x6C1002,
-    0x6C1003,
-  ];
+  static const dailySuggestionPayload = 'lullabay-daily-suggestion';
+  static const _suggestionNotificationIds = [0x6C1001, 0x6C1002, 0x6C1003];
 
   static const _suggestionNotificationDetails = NotificationDetails(
     android: AndroidNotificationDetails(
@@ -60,9 +59,40 @@ class CalendarNotificationService {
 
   final FlutterLocalNotificationsPlugin _plugin;
   Future<void>? _initialization;
+  NotificationAppLaunchDetails? _launchDetails;
+  bool _launchDetailsConsumed = false;
+  Future<void> Function()? _onDailySuggestionNotificationOpened;
 
   bool get _isAndroid =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+
+  /// The provider installs this before plugin initialization. The callback
+  /// accepts only an explicit tap on the daily-suggestion notification.
+  void setDailySuggestionNotificationOpenedHandler(
+    Future<void> Function()? handler,
+  ) {
+    _onDailySuggestionNotificationOpened = handler;
+  }
+
+  /// Returns true once when Android started the app from the suggestion push.
+  /// Calendar reminders and notification actions are deliberately excluded.
+  Future<bool> consumeDailySuggestionNotificationLaunch() async {
+    if (!_isAndroid) return false;
+    await _ensureInitialized();
+    if (_launchDetailsConsumed) return false;
+    _launchDetailsConsumed = true;
+
+    final details = _launchDetails;
+    return details?.didNotificationLaunchApp == true &&
+        isExplicitDailySuggestionOpen(details?.notificationResponse);
+  }
+
+  @visibleForTesting
+  static bool isExplicitDailySuggestionOpen(NotificationResponse? response) =>
+      response != null &&
+      response.notificationResponseType ==
+          NotificationResponseType.selectedNotification &&
+      response.payload == dailySuggestionPayload;
 
   Future<bool> notificationsEnabled() async {
     if (!_isAndroid) return false;
@@ -89,6 +119,7 @@ class CalendarNotificationService {
   Future<void> synchronizeDailySuggestionNotifications({
     required DailySuggestionFrequency frequency,
     required bool enabled,
+    int notificationTimeMinutes = 10 * 60,
     bool skipToday = false,
   }) async {
     if (!_isAndroid) return;
@@ -108,6 +139,7 @@ class CalendarNotificationService {
       await _scheduleRecurringSuggestionNotification(
         id: _suggestionNotificationIds.first,
         match: DateTimeComponents.time,
+        notificationTimeMinutes: notificationTimeMinutes,
         skipToday: skipToday,
       );
       return;
@@ -119,6 +151,7 @@ class CalendarNotificationService {
         id: _suggestionNotificationIds[index],
         weekday: weekdays[index],
         match: DateTimeComponents.dayOfWeekAndTime,
+        notificationTimeMinutes: notificationTimeMinutes,
         skipToday: skipToday,
       );
     }
@@ -127,6 +160,7 @@ class CalendarNotificationService {
   Future<void> _scheduleRecurringSuggestionNotification({
     required int id,
     required DateTimeComponents match,
+    required int notificationTimeMinutes,
     int? weekday,
     bool skipToday = false,
   }) async {
@@ -136,16 +170,18 @@ class CalendarNotificationService {
       body: 'Pojawiła się nowa krótka podpowiedź dla Twojego etapu.',
       scheduledDate: _nextSuggestionTime(
         weekday: weekday,
+        notificationTimeMinutes: notificationTimeMinutes,
         skipToday: skipToday,
       ),
       notificationDetails: _suggestionNotificationDetails,
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       matchDateTimeComponents: match,
-      payload: 'lullabay-daily-suggestion',
+      payload: dailySuggestionPayload,
     );
   }
 
   timezone.TZDateTime _nextSuggestionTime({
+    required int notificationTimeMinutes,
     int? weekday,
     bool skipToday = false,
   }) {
@@ -153,38 +189,45 @@ class CalendarNotificationService {
     return nextSuggestionTimeAt(
       location: location,
       now: timezone.TZDateTime.now(location),
+      notificationTimeMinutes: notificationTimeMinutes,
       weekday: weekday,
       skipToday: skipToday,
     );
   }
 
-  /// Calculates the first 10:00 local occurrence without adding fixed 24-hour
-  /// durations. Calendar-date construction preserves wall-clock time over DST.
+  /// Calculates the next local wall-clock occurrence without adding fixed
+  /// 24-hour durations. Calendar-date construction preserves the chosen time
+  /// over DST transitions.
   @visibleForTesting
   static timezone.TZDateTime nextSuggestionTimeAt({
     required timezone.Location location,
     required timezone.TZDateTime now,
+    int notificationTimeMinutes = 10 * 60,
     int? weekday,
     bool skipToday = false,
   }) {
-    timezone.TZDateTime atLocalTen(int dayOffset) => timezone.TZDateTime(
-          location,
-          now.year,
-          now.month,
-          now.day + dayOffset,
-          10,
-        );
+    final safeTime = notificationTimeMinutes.clamp(0, 24 * 60 - 1).toInt();
+    final hour = safeTime ~/ 60;
+    final minute = safeTime % 60;
+    timezone.TZDateTime atLocalTime(int dayOffset) => timezone.TZDateTime(
+      location,
+      now.year,
+      now.month,
+      now.day + dayOffset,
+      hour,
+      minute,
+    );
 
     if (weekday == null) {
-      final todayAtTen = atLocalTen(0);
-      if (!skipToday && todayAtTen.isAfter(now)) return todayAtTen;
-      return atLocalTen(1);
+      final todayAtTime = atLocalTime(0);
+      if (!skipToday && todayAtTime.isAfter(now)) return todayAtTime;
+      return atLocalTime(1);
     }
 
     final dayOffset = (weekday - now.weekday + 7) % 7;
-    final scheduled = atLocalTen(dayOffset);
+    final scheduled = atLocalTime(dayOffset);
     if ((skipToday && dayOffset == 0) || !scheduled.isAfter(now)) {
-      return atLocalTen(dayOffset + 7);
+      return atLocalTime(dayOffset + 7);
     }
     return scheduled;
   }
@@ -248,9 +291,10 @@ class CalendarNotificationService {
     await _plugin.cancel(id: notificationIdForEventId(eventId));
   }
 
-  AndroidFlutterLocalNotificationsPlugin? get _androidPlugin =>
-      _plugin.resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin>();
+  AndroidFlutterLocalNotificationsPlugin? get _androidPlugin => _plugin
+      .resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin
+      >();
 
   Future<void> _ensureInitialized() {
     return _initialization ??= _initialize().catchError((Object error) {
@@ -272,7 +316,31 @@ class CalendarNotificationService {
       settings: const InitializationSettings(
         android: AndroidInitializationSettings('@mipmap/ic_launcher'),
       ),
+      onDidReceiveNotificationResponse: _handleNotificationResponse,
     );
+    try {
+      _launchDetails = await _plugin.getNotificationAppLaunchDetails();
+    } catch (_) {
+      // A launch-details query must not block cards or calendar reminders.
+      _launchDetails = null;
+    }
+  }
+
+  void _handleNotificationResponse(NotificationResponse response) {
+    if (!_isAndroid || !isExplicitDailySuggestionOpen(response)) return;
+    final handler = _onDailySuggestionNotificationOpened;
+    if (handler == null) return;
+    unawaited(_notifyDailySuggestionOpened(handler));
+  }
+
+  Future<void> _notifyDailySuggestionOpened(
+    Future<void> Function() handler,
+  ) async {
+    try {
+      await handler();
+    } catch (_) {
+      // An engagement signal must never interrupt opening the app.
+    }
   }
 
   static bool _hasFutureReminder(CalendarEvent event, DateTime now) {
@@ -281,7 +349,9 @@ class CalendarNotificationService {
         reminderMinutes == null) {
       return false;
     }
-    final reminderAt = event.startsAt.subtract(Duration(minutes: reminderMinutes));
+    final reminderAt = event.startsAt.subtract(
+      Duration(minutes: reminderMinutes),
+    );
     return reminderAt.isAfter(now);
   }
 

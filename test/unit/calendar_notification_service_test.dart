@@ -1,3 +1,4 @@
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lullabay/data/services/calendar_notification_service.dart';
 import 'package:timezone/data/latest.dart' as timezone_data;
@@ -11,19 +12,82 @@ void main() {
   });
 
   test('identyfikator powiadomienia jest stabilny i dodatni', () {
-    final first =
-        CalendarNotificationService.notificationIdForEventId('event-123');
-    final second =
-        CalendarNotificationService.notificationIdForEventId('event-123');
-    final other =
-        CalendarNotificationService.notificationIdForEventId('event-124');
+    final first = CalendarNotificationService.notificationIdForEventId(
+      'event-123',
+    );
+    final second = CalendarNotificationService.notificationIdForEventId(
+      'event-123',
+    );
+    final other = CalendarNotificationService.notificationIdForEventId(
+      'event-124',
+    );
 
     expect(first, second);
     expect(first, inInclusiveRange(0, 0x7fffffff));
     expect(other, isNot(first));
   });
 
+  test('uczenie liczy tylko jawne otwarcie powiadomienia karty', () {
+    NotificationResponse response(
+      NotificationResponseType type, {
+      String? payload,
+    }) =>
+        NotificationResponse(notificationResponseType: type, payload: payload);
+
+    expect(
+      CalendarNotificationService.isExplicitDailySuggestionOpen(
+        response(
+          NotificationResponseType.selectedNotification,
+          payload: CalendarNotificationService.dailySuggestionPayload,
+        ),
+      ),
+      isTrue,
+    );
+    expect(
+      CalendarNotificationService.isExplicitDailySuggestionOpen(
+        response(
+          NotificationResponseType.notificationDismissed,
+          payload: CalendarNotificationService.dailySuggestionPayload,
+        ),
+      ),
+      isFalse,
+    );
+    expect(
+      CalendarNotificationService.isExplicitDailySuggestionOpen(
+        response(
+          NotificationResponseType.selectedNotificationAction,
+          payload: CalendarNotificationService.dailySuggestionPayload,
+        ),
+      ),
+      isFalse,
+    );
+    expect(
+      CalendarNotificationService.isExplicitDailySuggestionOpen(
+        response(
+          NotificationResponseType.selectedNotification,
+          payload: 'lullabay-calendar:event-1',
+        ),
+      ),
+      isFalse,
+    );
+  });
+
   group('lokalny czas krótkich podpowiedzi', () {
+    test('dopasowany termin zachowuje lokalną godzinę po zmianie DST', () {
+      final now = timezone.TZDateTime(warsaw, 2026, 3, 28, 23);
+      final next = CalendarNotificationService.nextSuggestionTimeAt(
+        location: warsaw,
+        now: now,
+        notificationTimeMinutes: 7 * 60 + 35,
+      );
+
+      expect(
+        (next.year, next.month, next.day, next.hour, next.minute),
+        (2026, 3, 29, 7, 35),
+      );
+      expect(next.timeZoneOffset, const Duration(hours: 2));
+    });
+
     test('codzienny termin zachowuje 10:00 po zmianie czasu na letni', () {
       final now = timezone.TZDateTime(warsaw, 2026, 3, 28, 11);
       final next = CalendarNotificationService.nextSuggestionTimeAt(
@@ -61,17 +125,20 @@ void main() {
       expect(next.timeZoneOffset, const Duration(hours: 2));
     });
 
-    test('skipToday pomija dzisiejszą godzinę, ale nie zmienia lokalnego czasu', () {
-      final now = timezone.TZDateTime(warsaw, 2026, 3, 29, 9);
-      final next = CalendarNotificationService.nextSuggestionTimeAt(
-        location: warsaw,
-        now: now,
-        skipToday: true,
-      );
+    test(
+      'skipToday pomija dzisiejszą godzinę, ale nie zmienia lokalnego czasu',
+      () {
+        final now = timezone.TZDateTime(warsaw, 2026, 3, 29, 9);
+        final next = CalendarNotificationService.nextSuggestionTimeAt(
+          location: warsaw,
+          now: now,
+          skipToday: true,
+        );
 
-      expect((next.year, next.month, next.day, next.hour), (2026, 3, 30, 10));
-      expect(next.timeZoneOffset, const Duration(hours: 2));
-    });
+        expect((next.year, next.month, next.day, next.hour), (2026, 3, 30, 10));
+        expect(next.timeZoneOffset, const Duration(hours: 2));
+      },
+    );
 
     test('dla dnia tygodnia po bieżącym terminie wybiera następny tydzień', () {
       final now = timezone.TZDateTime(warsaw, 2026, 3, 30, 11);

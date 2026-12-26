@@ -183,6 +183,8 @@ class ProfileTabScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 24),
                 ],
+                const _ParentVoiceStoriesLaunchSection(),
+                const SizedBox(height: 24),
                 const _GuestDemoLaunchSection(),
                 const SizedBox(height: 24),
                 const _ShareCardLaunchSection(),
@@ -301,6 +303,60 @@ class _InfoRow extends StatelessWidget {
                 color: context.lullabayColors.charcoal,
                 fontWeight: FontWeight.w600,
               ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ParentVoiceStoriesLaunchSection extends StatelessWidget {
+  const _ParentVoiceStoriesLaunchSection();
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.lullabayColors;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: palette.cream,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: palette.sage.withOpacity(0.38)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.record_voice_over_rounded, color: palette.primaryDark),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Bajka głosem rodzica',
+                  style: LullabayTypography.displayLarge.copyWith(
+                    fontSize: 20,
+                    color: palette.leaf,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Nagraj własną narrację. Odsłuchuj i usuwaj ją lokalnie; eksport uruchamiasz osobno.',
+            style: LullabayTypography.bodyMedium.copyWith(
+              color: palette.mutedText,
+            ),
+          ),
+          const SizedBox(height: 14),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: () => context.push('/bajki-glos-rodzica'),
+              icon: const Icon(Icons.mic_none_rounded),
+              label: const Text('Otwórz nagrania'),
             ),
           ),
         ],

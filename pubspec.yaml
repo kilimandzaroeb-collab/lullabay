@@ -34,6 +34,9 @@ dependencies:
   crypto: ^3.0.8
   cupertino_icons: ^2.0.0
   share_plus: ^13.3.1
+  record: ^7.2.0
+  just_audio: ^0.10.6
+  path_provider: ^2.1.6
 
 dev_dependencies:
   flutter_test:

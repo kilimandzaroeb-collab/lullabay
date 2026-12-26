@@ -14,6 +14,7 @@ import '../screens/knowledge_screen.dart';
 import '../screens/main_shell.dart';
 import '../screens/module_screen.dart';
 import '../screens/onboarding_screen.dart';
+import '../screens/parent_voice_stories_screen.dart';
 import '../screens/profile_screen.dart';
 import '../screens/profile_tab_screen.dart';
 import '../screens/stage_screen.dart';
@@ -118,6 +119,13 @@ class AppRouter {
       GoRoute(
         path: '/karta-wsparcia',
         builder: (context, state) => const SupportShareCardScreen(),
+      ),
+      GoRoute(
+        path: '/bajki-glos-rodzica',
+        builder: (context, state) => const RouteBackScope(
+          fallbackLocation: '/profil',
+          child: ParentVoiceStoriesScreen(),
+        ),
       ),
       GoRoute(
         path: '/profile',

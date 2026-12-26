@@ -63,6 +63,10 @@ void main() {
       find.textContaining('własne domyślne przypomnienie'),
       findsOneWidget,
     );
+    expect(
+      find.textContaining('czasem import wymaga komputera'),
+      findsOneWidget,
+    );
 
     await tester.tap(find.text('Wróć'));
     await tester.pumpAndSettle();

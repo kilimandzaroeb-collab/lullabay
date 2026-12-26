@@ -151,8 +151,10 @@ class _CalendarIcsExportDialogState extends State<CalendarIcsExportDialog> {
         ),
         const SizedBox(height: 8),
         const Text(
-          'Dopiero następny krok otworzy systemowe udostępnianie. Sam wybierzesz '
-          'aplikację lub miejsce zapisu; eksport nie dodaje wydarzeń po cichu.',
+          'Następny krok otworzy systemowe udostępnianie. Sam wybierzesz '
+          'aplikację lub miejsce zapisu; nie każda aplikacja przyjmuje ICS '
+          'bezpośrednio, a czasem import wymaga komputera. Eksport nie dodaje '
+          'wydarzeń po cichu.',
         ),
       ],
     );

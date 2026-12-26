@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lullabay/core/providers/care_widget_provider.dart';
 import 'package:lullabay/data/models/care_entry.dart';
 import 'package:lullabay/data/repositories/care_entry_repository.dart';
 
@@ -10,8 +11,8 @@ final careEntryRepositoryProvider = Provider<CareEntryRepository>(
 /// Local, offline-first care log. Entries are never uploaded or shared.
 final careEntriesProvider =
     AsyncNotifierProvider<CareEntriesNotifier, List<CareEntry>>(
-  CareEntriesNotifier.new,
-);
+      CareEntriesNotifier.new,
+    );
 
 class CareEntriesNotifier extends AsyncNotifier<List<CareEntry>> {
   @override
@@ -22,12 +23,11 @@ class CareEntriesNotifier extends AsyncNotifier<List<CareEntry>> {
   Future<void> upsert(CareEntry entry) async {
     final repository = ref.read(careEntryRepositoryProvider);
     final current = state.asData?.value ?? await repository.getEntries();
-    final updated = [
-      ...current.where((item) => item.id != entry.id),
-      entry,
-    ]..sort((a, b) => b.startedAt.compareTo(a.startedAt));
+    final updated = [...current.where((item) => item.id != entry.id), entry]
+      ..sort((a, b) => b.startedAt.compareTo(a.startedAt));
     await repository.saveEntries(updated);
     state = AsyncData(updated);
+    await ref.read(careWidgetPlatformBridgeProvider).refreshWidget();
   }
 
   Future<void> delete(String id) async {
@@ -37,10 +37,12 @@ class CareEntriesNotifier extends AsyncNotifier<List<CareEntry>> {
       ..sort((a, b) => b.startedAt.compareTo(a.startedAt));
     await repository.saveEntries(updated);
     state = AsyncData(updated);
+    await ref.read(careWidgetPlatformBridgeProvider).refreshWidget();
   }
 
   Future<void> deleteAll() async {
     await ref.read(careEntryRepositoryProvider).deleteAll();
     state = const AsyncData<List<CareEntry>>([]);
+    await ref.read(careWidgetPlatformBridgeProvider).refreshWidget();
   }
 }

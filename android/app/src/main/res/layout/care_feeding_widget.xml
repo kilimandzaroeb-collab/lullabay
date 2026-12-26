@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/care_feeding_widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/care_feeding_widget_background"
+    android:gravity="center_vertical"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/care_feeding_widget_brand"
+        android:textColor="@color/care_feeding_widget_leaf"
+        android:textSize="13sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:text="@string/care_feeding_widget_header"
+        android:textColor="@color/care_feeding_widget_text"
+        android:textSize="14sp" />
+
+    <Chronometer
+        android:id="@+id/care_feeding_widget_elapsed"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:format="@string/care_feeding_widget_chronometer_format"
+        android:text="—"
+        android:textColor="@color/care_feeding_widget_leaf"
+        android:textSize="26sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/care_feeding_widget_status"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="@string/care_feeding_widget_no_entry"
+        android:textColor="@color/care_feeding_widget_muted"
+        android:textSize="16sp"
+        android:visibility="gone" />
+
+</LinearLayout>

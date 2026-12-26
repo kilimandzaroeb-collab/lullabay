@@ -9,7 +9,10 @@ void main() {
   ) async {
     await _openEditor(tester, CareEntryType.milkStorage);
 
-    expect(find.text('Bezpieczne przechowywanie mleka kobiecego'), findsOneWidget);
+    expect(
+      find.text('Bezpieczne przechowywanie mleka kobiecego'),
+      findsOneWidget,
+    );
     await tester.ensureVisible(
       find.text('Bezpieczne przechowywanie mleka kobiecego'),
     );
@@ -21,7 +24,9 @@ void main() {
     expect(find.textContaining('nie wylicza terminu'), findsOneWidget);
   });
 
-  testWidgets('solid-food safety notes avoid allergy diagnosis', (tester) async {
+  testWidgets('solid-food safety notes avoid allergy diagnosis', (
+    tester,
+  ) async {
     await _openEditor(tester, CareEntryType.solidFood);
 
     expect(find.text('Alergeny i bezpieczne podawanie'), findsOneWidget);
@@ -30,7 +35,10 @@ void main() {
     await tester.tap(find.text('Alergeny i bezpieczne podawanie'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('nie trzeba celowo opóźniać alergenów'), findsOneWidget);
+    expect(
+      find.textContaining('nie trzeba celowo opóźniać alergenów'),
+      findsOneWidget,
+    );
     expect(find.textContaining('całych orzechów ani popcornu'), findsOneWidget);
   });
 
@@ -69,9 +77,8 @@ void main() {
               onPressed: () async {
                 savedEntry = await showDialog<CareEntry>(
                   context: context,
-                  builder: (_) => const CareEntryEditorDialog(
-                    type: CareEntryType.feeding,
-                  ),
+                  builder: (_) =>
+                      const CareEntryEditorDialog(type: CareEntryType.feeding),
                 );
               },
               child: const Text('Otwórz formularz'),
@@ -102,6 +109,80 @@ void main() {
     expect(savedEntry!.breastSides, isEmpty);
     expect(savedEntry!.amount, isNull);
   });
+
+  testWidgets(
+    'voice draft stays editable and does not bypass feeding validation',
+    (tester) async {
+      CareEntry? savedEntry;
+      final draft = CareEntry(
+        id: 'voice-draft-1',
+        type: CareEntryType.feeding,
+        startedAt: DateTime(2026, 12, 12, 12),
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: ElevatedButton(
+                onPressed: () async {
+                  savedEntry = await showDialog<CareEntry>(
+                    context: context,
+                    builder: (_) => CareEntryEditorDialog(
+                      type: CareEntryType.feeding,
+                      initialEntry: draft,
+                      voiceTranscript: 'Zapisz karmienie piersią, 15 minut',
+                    ),
+                  );
+                },
+                child: const Text('Otwórz szkic'),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Otwórz szkic'));
+      await tester.pumpAndSettle();
+      expect(find.text('Sprawdź szkic karmienia'), findsOneWidget);
+      expect(find.text('Sprawdź rozpoznany tekst'), findsOneWidget);
+      expect(
+        tester
+            .widget<TextField>(find.byKey(const ValueKey('voice-transcript')))
+            .controller!
+            .text,
+        'Zapisz karmienie piersią, 15 minut',
+      );
+
+      await tester.ensureVisible(find.text('Zapisz karmienie'));
+      await tester.tap(find.text('Zapisz karmienie'));
+      await tester.pumpAndSettle();
+      expect(savedEntry, isNull);
+      expect(find.text('Wybierz rodzaj karmienia.'), findsOneWidget);
+
+      await tester.tap(find.text('Dołącz tekst jako notatkę'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('voice-transcript')),
+        'Karmienie piersią, około 15 minut',
+      );
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Pierś'));
+      await tester.tap(find.text('Pierś'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Zapisz karmienie'));
+      await tester.tap(find.text('Zapisz karmienie'));
+      await tester.pumpAndSettle();
+
+      expect(savedEntry, isNotNull);
+      expect(savedEntry!.feedingMethods, contains('breastfeeding'));
+      expect(
+        savedEntry!.note,
+        'Rozpoznany tekst: Karmienie piersią, około 15 minut',
+      );
+    },
+  );
 }
 
 Future<void> _openEditor(WidgetTester tester, CareEntryType type) async {

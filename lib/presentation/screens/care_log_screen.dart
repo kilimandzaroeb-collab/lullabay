@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -11,8 +12,10 @@ import 'package:lullabay/core/design/typography.dart';
 import 'package:lullabay/core/providers/care_entry_provider.dart';
 import 'package:lullabay/core/providers/gentle_feedback_provider.dart';
 import 'package:lullabay/core/providers/profile_providers.dart';
+import 'package:lullabay/core/services/android_speech_recognition_service.dart';
 import 'package:lullabay/core/settings/gentle_feedback_preference.dart';
 import 'package:lullabay/core/utils/care_entry_pdf_export.dart';
+import 'package:lullabay/core/utils/feeding_voice_command_parser.dart';
 import 'package:lullabay/data/models/care_entry.dart';
 import 'package:lullabay/domain/use_cases/pregnancy_calculator.dart';
 import 'package:lullabay/presentation/widgets/route_back_button.dart';
@@ -30,6 +33,11 @@ class CareLogScreen extends ConsumerStatefulWidget {
 
 class _CareLogScreenState extends ConsumerState<CareLogScreen> {
   CareEntryType? _filter;
+  bool _voiceEntryInProgress = false;
+  bool _voicePrivacyNoticeShown = false;
+
+  bool get _supportsAndroidVoiceInput =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
   @override
   void initState() {
@@ -130,6 +138,36 @@ class _CareLogScreenState extends ConsumerState<CareLogScreen> {
               'Możesz je edytować, usunąć lub wyeksportować. Dziennik nie '
               'diagnozuje ani nie ocenia dziecka.',
         ),
+        if (_supportsAndroidVoiceInput) ...[
+          const SizedBox(height: 10),
+          const _InfoCard(
+            icon: Icons.mic_none_outlined,
+            title: 'Głosowe dodanie wpisu',
+            message:
+                'Mikrofon uruchamia się wyłącznie po Twoim dotknięciu; Lullabay nie nasłuchuje w tle. '
+                'Systemowa usługa Androida może przetwarzać dźwięk według własnych zasad. '
+                'Tekst pojawi się jako edytowalny szkic. Wpis zapisze się dopiero po Twoim '
+                'potwierdzeniu; rozpoznany tekst dołączysz jako notatkę tylko po zaznaczeniu tej opcji.',
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: _voiceEntryInProgress ? null : _startVoiceFeedingEntry,
+              icon: _voiceEntryInProgress
+                  ? const SizedBox.square(
+                      dimension: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.mic_none_outlined),
+              label: Text(
+                _voiceEntryInProgress
+                    ? 'Otwieram rozpoznawanie mowy…'
+                    : 'Powiedz „zapisz karmienie”',
+              ),
+            ),
+          ),
+        ],
         if (_filter == CareEntryType.milkStorage) ...[
           const SizedBox(height: 10),
           const _InfoCard(
@@ -229,17 +267,21 @@ class _CareLogScreenState extends ConsumerState<CareLogScreen> {
   }
 
   List<CareEntry> _measurementSeries(List<CareEntry> entries) {
-    final measurements = entries
-        .where((entry) =>
-            entry.type == CareEntryType.measurement && entry.amount != null)
-        .toList()
-      ..sort((a, b) => a.startedAt.compareTo(b.startedAt));
+    final measurements =
+        entries
+            .where(
+              (entry) =>
+                  entry.type == CareEntryType.measurement &&
+                  entry.amount != null,
+            )
+            .toList()
+          ..sort((a, b) => a.startedAt.compareTo(b.startedAt));
     if (measurements.isEmpty) return const [];
 
     final newest = measurements.last;
     final sameSeries = measurements.where((entry) {
-      final sameCustomName = newest.category != 'other' ||
-          entry.title == newest.title;
+      final sameCustomName =
+          newest.category != 'other' || entry.title == newest.title;
       return entry.category == newest.category &&
           entry.unit == newest.unit &&
           sameCustomName;
@@ -273,7 +315,10 @@ class _CareLogScreenState extends ConsumerState<CareLogScreen> {
             ),
             for (final type in CareEntryType.values)
               ListTile(
-                leading: Icon(_iconForType(type), color: context.lullabayColors.clay),
+                leading: Icon(
+                  _iconForType(type),
+                  color: context.lullabayColors.clay,
+                ),
                 title: Text(type.label),
                 onTap: () => Navigator.of(sheetContext).pop(type),
               ),
@@ -286,17 +331,128 @@ class _CareLogScreenState extends ConsumerState<CareLogScreen> {
     }
   }
 
-  Future<void> _editEntry({CareEntry? entry, CareEntryType? type}) async {
+  Future<void> _startVoiceFeedingEntry() async {
+    if (!_supportsAndroidVoiceInput || _voiceEntryInProgress) return;
+    setState(() => _voiceEntryInProgress = true);
+
+    try {
+      if (!_voicePrivacyNoticeShown) {
+        final proceed = await showDialog<bool>(
+          context: context,
+          animationStyle: NightFeedingTheme.activeOf(context)
+              ? AnimationStyle.noAnimation
+              : null,
+          builder: (dialogContext) => AlertDialog(
+            title: const Text('Rozpoznawanie mowy Androida'),
+            content: const Text(
+              'Po wybraniu „Dalej” otworzy się systemowy ekran rozpoznawania mowy; '
+              'jego dostawca może przetwarzać dźwięk według własnych zasad. '
+              'Lullabay nie przechowuje nagrania. Rozpoznany tekst pokaże się w edytowalnym '
+              'szkicu, a jako notatka zapisze się tylko wtedy, gdy zaznaczysz tę opcję '
+              'i potwierdzisz wpis.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(false),
+                child: const Text('Anuluj'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.of(dialogContext).pop(true),
+                child: const Text('Dalej'),
+              ),
+            ],
+          ),
+        );
+        if (!mounted || proceed != true) return;
+        _voicePrivacyNoticeShown = true;
+      }
+
+      final alternatives = await const AndroidSpeechRecognitionService()
+          .recognizeOnce();
+      if (!mounted) return;
+      if (alternatives == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Anulowano rozpoznawanie mowy. Nic nie zapisano.'),
+          ),
+        );
+        return;
+      }
+
+      final transcript = alternatives.firstWhere(
+        (alternative) => alternative.trim().isNotEmpty,
+        orElse: () => '',
+      );
+      if (transcript.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Nie rozpoznano tekstu. Nic nie zapisano.'),
+          ),
+        );
+        return;
+      }
+
+      // The allowlist is only a hint in the draft. Even unmatched speech is
+      // shown verbatim so the user can review it and fill the feeding form.
+      final matchedCommand = FeedingVoiceCommandParser.match([transcript]);
+      final timestamp = DateTime.now();
+      final draft = CareEntry(
+        id: 'voice-${timestamp.microsecondsSinceEpoch}',
+        type: CareEntryType.feeding,
+        startedAt: timestamp,
+      );
+      await _editEntry(
+        entry: draft,
+        voiceTranscript: transcript,
+        recognizedVoiceCommand: matchedCommand,
+      );
+    } on AndroidSpeechRecognitionException catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(error.userMessage)));
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Wystąpił błąd. Nic nie zapisano.')),
+      );
+    } finally {
+      if (mounted) setState(() => _voiceEntryInProgress = false);
+    }
+  }
+
+  Future<void> _undoVoiceFeedingEntry(String id) async {
+    try {
+      await ref.read(careEntriesProvider.notifier).delete(id);
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Wpis głosowy cofnięto.')));
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Nie udało się cofnąć wpisu.')),
+      );
+    }
+  }
+
+  Future<bool> _editEntry({
+    CareEntry? entry,
+    CareEntryType? type,
+    String? voiceTranscript,
+    String? recognizedVoiceCommand,
+  }) async {
     final selectedType = entry?.type ?? type;
-    if (selectedType == null) return;
+    if (selectedType == null) return false;
     try {
       await ref.read(careEntriesProvider.future);
     } catch (_) {
       // The editor can still be used; the save operation will retry storage.
     }
-    if (!mounted) return;
+    if (!mounted) return false;
     final birthDate = ref.read(userProfileProvider).asData?.value?.birthDate;
-    final contextLabel = selectedType == CareEntryType.feeding && birthDate != null
+    final contextLabel =
+        selectedType == CareEntryType.feeding && birthDate != null
         ? PregnancyCalculator.fromBirthDate(birthDate).label
         : null;
     final result = await showDialog<CareEntry>(
@@ -308,28 +464,45 @@ class _CareLogScreenState extends ConsumerState<CareLogScreen> {
         type: selectedType,
         initialEntry: entry,
         contextLabel: contextLabel,
+        voiceTranscript: voiceTranscript,
+        recognizedVoiceCommand: recognizedVoiceCommand,
       ),
     );
-    if (result == null || !mounted) return;
+    if (result == null || !mounted) return false;
 
     try {
       await ref.read(careEntriesProvider.notifier).upsert(result);
-      if (!mounted) return;
+      if (!mounted) return false;
+      if (voiceTranscript != null) setState(() => _filter = null);
       var feedback = const GentleFeedbackPreference();
       try {
         feedback = await ref.read(gentleFeedbackPreferenceProvider.future);
       } catch (_) {
         // Preference storage must not obscure a successfully saved log entry.
       }
-      if (!mounted) return;
+      if (!mounted) return false;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(feedback.careLogConfirmation)),
+        SnackBar(
+          content: Text(
+            voiceTranscript == null
+                ? feedback.careLogConfirmation
+                : 'Zapisano wpis karmienia.',
+          ),
+          action: voiceTranscript == null
+              ? null
+              : SnackBarAction(
+                  label: 'Cofnij',
+                  onPressed: () => unawaited(_undoVoiceFeedingEntry(result.id)),
+                ),
+        ),
       );
+      return true;
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted) return false;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Nie udało się zapisać wpisu.')),
       );
+      return false;
     }
   }
 
@@ -351,7 +524,9 @@ class _CareLogScreenState extends ConsumerState<CareLogScreen> {
             onPressed: () => Navigator.of(dialogContext).pop(true),
             child: Text(
               'Usuń',
-              style: TextStyle(color: Theme.of(dialogContext).colorScheme.error),
+              style: TextStyle(
+                color: Theme.of(dialogContext).colorScheme.error,
+              ),
             ),
           ),
         ],
@@ -388,7 +563,9 @@ class _CareLogScreenState extends ConsumerState<CareLogScreen> {
             onPressed: () => Navigator.of(dialogContext).pop(true),
             child: Text(
               'Usuń wszystko',
-              style: TextStyle(color: Theme.of(dialogContext).colorScheme.error),
+              style: TextStyle(
+                color: Theme.of(dialogContext).colorScheme.error,
+              ),
             ),
           ),
         ],
@@ -607,7 +784,8 @@ class _MeasurementTrendCard extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(bottom: 3),
               child: Text(
-                '${_formatDateTime(entry.startedAt)} • ${_number(entry.amount!)} ${entry.unit ?? ''}'.trim(),
+                '${_formatDateTime(entry.startedAt)} • ${_number(entry.amount!)} ${entry.unit ?? ''}'
+                    .trim(),
                 style: LullabayTypography.labelSmall.copyWith(
                   color: context.lullabayColors.mutedText,
                 ),
@@ -674,7 +852,9 @@ class _MeasurementTrendPainter extends CustomPainter {
       final x = values.length == 1
           ? left + chartWidth / 2
           : left + chartWidth * index / (values.length - 1);
-      final normalized = rawRange == 0 ? 0.5 : (values[index] - minimum) / range;
+      final normalized = rawRange == 0
+          ? 0.5
+          : (values[index] - minimum) / range;
       final y = top + chartHeight - normalized * chartHeight;
       points.add(Offset(x, y));
     }
@@ -717,7 +897,11 @@ class _EmptyCareLog extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Icon(Icons.edit_note_outlined, size: 38, color: context.lullabayColors.clay),
+          Icon(
+            Icons.edit_note_outlined,
+            size: 38,
+            color: context.lullabayColors.clay,
+          ),
           const SizedBox(height: 10),
           Text(
             isFiltered ? 'Brak wpisów tego rodzaju' : 'Nie ma jeszcze wpisów',
@@ -768,14 +952,20 @@ class _CareEntryCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: context.lullabayColors.cream,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: context.lullabayColors.sage.withOpacity(0.36)),
+        border: Border.all(
+          color: context.lullabayColors.sage.withOpacity(0.36),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(_iconForType(entry.type), color: context.lullabayColors.clay, size: 21),
+              Icon(
+                _iconForType(entry.type),
+                color: context.lullabayColors.clay,
+                size: 21,
+              ),
               const SizedBox(width: 9),
               Expanded(
                 child: Column(
@@ -846,12 +1036,16 @@ class CareEntryEditorDialog extends StatefulWidget {
   final CareEntryType type;
   final CareEntry? initialEntry;
   final String? contextLabel;
+  final String? voiceTranscript;
+  final String? recognizedVoiceCommand;
 
   const CareEntryEditorDialog({
     super.key,
     required this.type,
     this.initialEntry,
     this.contextLabel,
+    this.voiceTranscript,
+    this.recognizedVoiceCommand,
   });
 
   @override
@@ -866,6 +1060,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
   late final TextEditingController _noteController;
   late final TextEditingController _storagePlaceController;
   late final TextEditingController _durationController;
+  late final TextEditingController _voiceTranscriptController;
   late DateTime _startedAt;
   DateTime? _endedAt;
   late Set<String> _feedingMethods;
@@ -878,6 +1073,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
   bool _timerFinished = false;
   bool _durationEdited = false;
   bool _showManualDuration = false;
+  bool _includeVoiceTranscriptAsNote = false;
   String? _validationMessage;
 
   @override
@@ -904,16 +1100,21 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
     );
     _sourceController = TextEditingController(text: entry?.source ?? '');
     _noteController = TextEditingController(text: entry?.note ?? '');
+    _voiceTranscriptController = TextEditingController(
+      text: widget.voiceTranscript ?? '',
+    );
     _storagePlaceController = TextEditingController(
-      text: widget.type == CareEntryType.milkStorage ? entry?.category ?? '' : '',
+      text: widget.type == CareEntryType.milkStorage
+          ? entry?.category ?? ''
+          : '',
     );
     _durationController = TextEditingController(
       text: entry?.durationSeconds == null || widget.type == CareEntryType.sleep
           ? ''
           : (entry!.durationSeconds! / 60).toStringAsFixed(1),
     );
-    _showManualDuration = widget.type == CareEntryType.feeding &&
-        entry?.durationSeconds != null;
+    _showManualDuration =
+        widget.type == CareEntryType.feeding && entry?.durationSeconds != null;
     _stopwatch = Stopwatch();
   }
 
@@ -926,6 +1127,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
     _unitController.dispose();
     _sourceController.dispose();
     _noteController.dispose();
+    _voiceTranscriptController.dispose();
     _storagePlaceController.dispose();
     _durationController.dispose();
     super.dispose();
@@ -1048,12 +1250,11 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
     final isNightFeedingMode = NightFeedingTheme.activeOf(context);
     final feedingButtonHeight = isNightFeedingMode ? 64.0 : 48.0;
     final isBreastfeeding = _feedingMethods.contains('breastfeeding');
-    final hasBottleMethod =
-        _feedingMethods.any((method) => method != 'breastfeeding');
+    final hasBottleMethod = _feedingMethods.any(
+      (method) => method != 'breastfeeding',
+    );
     final elapsed = _stopwatch.elapsed;
-    final progress = _timerStarted
-        ? (elapsed.inSeconds % 3600) / 3600.0
-        : 0.0;
+    final progress = _timerStarted ? (elapsed.inSeconds % 3600) / 3600.0 : 0.0;
 
     return Scaffold(
       backgroundColor: context.lullabayColors.sand,
@@ -1061,13 +1262,17 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
         backgroundColor: context.lullabayColors.sand,
         foregroundColor: context.lullabayColors.charcoal,
         leading: IconButton(
-          tooltip: 'Wstecz',
+          tooltip: widget.voiceTranscript != null ? 'Anuluj szkic' : 'Wstecz',
           onPressed: () => Navigator.of(context).pop(),
           icon: const Icon(Icons.arrow_back_rounded),
         ),
         titleSpacing: 0,
         title: Text(
-          widget.initialEntry == null ? 'Dodaj karmienie' : 'Edytuj karmienie',
+          widget.voiceTranscript != null
+              ? 'Sprawdź szkic karmienia'
+              : widget.initialEntry == null
+              ? 'Dodaj karmienie'
+              : 'Edytuj karmienie',
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: LullabayTypography.bodyMedium.copyWith(
@@ -1127,6 +1332,61 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),
           children: [
+            if (widget.voiceTranscript != null) ...[
+              _InfoCard(
+                icon: widget.recognizedVoiceCommand == null
+                    ? Icons.edit_note_outlined
+                    : Icons.check_circle_outline,
+                title: widget.recognizedVoiceCommand == null
+                    ? 'Sprawdź rozpoznany tekst'
+                    : 'Rozpoznano krótką komendę',
+                message: widget.recognizedVoiceCommand == null
+                    ? 'Tekst nie pasuje do jednej z czterech krótkich komend, ale nadal możesz go przejrzeć i poprawić. Aplikacja nie wyciąga szczegółów karmienia z wypowiedzi automatycznie.'
+                    : 'Pasuje do „${widget.recognizedVoiceCommand}”. Zweryfikuj tekst i wybierz sposób karmienia poniżej. Nic nie zostanie zapisane, dopóki nie naciśniesz „Zapisz karmienie”.',
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                key: const ValueKey('voice-transcript'),
+                controller: _voiceTranscriptController,
+                textCapitalization: TextCapitalization.sentences,
+                minLines: 2,
+                maxLines: 4,
+                maxLength: 500,
+                decoration: InputDecoration(
+                  labelText: 'Rozpoznany tekst (możesz edytować)',
+                  helperText:
+                      'Domyślnie tekst nie jest zapisywany. Zaznacz niżej, jeśli chcesz dołączyć go jako notatkę.',
+                  alignLabelWithHint: true,
+                  filled: true,
+                  fillColor: context.lullabayColors.cream,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                controlAffinity: ListTileControlAffinity.leading,
+                title: const Text('Dołącz tekst jako notatkę'),
+                subtitle: const Text(
+                  'Zostanie zapisany tylko po naciśnięciu „Zapisz karmienie”.',
+                ),
+                value: _includeVoiceTranscriptAsNote,
+                onChanged: (value) => setState(
+                  () => _includeVoiceTranscriptAsNote = value ?? false,
+                ),
+              ),
+              if (_feedingMethods.isEmpty) ...[
+                const SizedBox(height: 4),
+                Text(
+                  'Wybierz sposób karmienia — nie został zgadnięty z wypowiedzi.',
+                  style: LullabayTypography.labelSmall.copyWith(
+                    color: context.lullabayColors.mutedText,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 10),
+            ],
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
@@ -1180,7 +1440,8 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
                                   border: Border.all(
-                                    color: context.lullabayColors.sage.withOpacity(0.5),
+                                    color: context.lullabayColors.sage
+                                        .withOpacity(0.5),
                                     width: 9,
                                   ),
                                 ),
@@ -1188,7 +1449,8 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
                             : CircularProgressIndicator(
                                 value: progress,
                                 strokeWidth: 9,
-                                backgroundColor: context.lullabayColors.sage.withOpacity(0.5),
+                                backgroundColor: context.lullabayColors.sage
+                                    .withOpacity(0.5),
                                 valueColor: AlwaysStoppedAnimation(
                                   context.lullabayColors.primary,
                                 ),
@@ -1196,7 +1458,8 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
                       ),
                       Semantics(
                         liveRegion: _timerRunning,
-                        label: 'Czas karmienia ${_formatFeedingDuration(elapsed)}',
+                        label:
+                            'Czas karmienia ${_formatFeedingDuration(elapsed)}',
                         child: Text(
                           _formatFeedingDuration(elapsed),
                           style: LullabayTypography.displayLarge.copyWith(
@@ -1218,18 +1481,20 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
                       onPressed: _timerRunning
                           ? _pauseTimer
                           : _timerStarted && !_timerFinished
-                              ? _resumeTimer
-                              : _startTimer,
+                          ? _resumeTimer
+                          : _startTimer,
                       icon: Icon(
-                        _timerRunning ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                        _timerRunning
+                            ? Icons.pause_rounded
+                            : Icons.play_arrow_rounded,
                         size: isNightFeedingMode ? 22 : 18,
                       ),
                       label: Text(
                         _timerRunning
                             ? 'Pauza'
                             : _timerStarted && !_timerFinished
-                                ? 'Wznów'
-                                : 'Start',
+                            ? 'Wznów'
+                            : 'Start',
                       ),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: context.lullabayColors.primaryDark,
@@ -1327,9 +1592,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: isBreastfeeding &&
-                          _timerStarted &&
-                          !_timerFinished
+                  onPressed: isBreastfeeding && _timerStarted && !_timerFinished
                       ? _finishTimer
                       : _save,
                   style: ElevatedButton.styleFrom(
@@ -1377,23 +1640,25 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
   }
 
   String get _noteLabel => switch (widget.type) {
-        CareEntryType.healthVisit => 'Pytania lub prywatna notatka po wizycie (opcjonalnie)',
-        CareEntryType.measurement => 'Notatka (opcjonalnie)',
-        CareEntryType.solidFood => 'Własne obserwacje (opcjonalnie)',
-        CareEntryType.soothing => 'Notatka dla siebie (opcjonalnie)',
-        CareEntryType.feeding => 'Notatka (opcjonalnie)',
-        CareEntryType.pumping => 'Notatka (opcjonalnie)',
-        CareEntryType.milkStorage => 'Notatka o porcji (opcjonalnie)',
-        CareEntryType.sleep => 'Notatka (opcjonalnie)',
-        CareEntryType.diaper => 'Notatka (opcjonalnie)',
-        CareEntryType.observation => 'Notatka (opcjonalnie)',
-      };
+    CareEntryType.healthVisit =>
+      'Pytania lub prywatna notatka po wizycie (opcjonalnie)',
+    CareEntryType.measurement => 'Notatka (opcjonalnie)',
+    CareEntryType.solidFood => 'Własne obserwacje (opcjonalnie)',
+    CareEntryType.soothing => 'Notatka dla siebie (opcjonalnie)',
+    CareEntryType.feeding => 'Notatka (opcjonalnie)',
+    CareEntryType.pumping => 'Notatka (opcjonalnie)',
+    CareEntryType.milkStorage => 'Notatka o porcji (opcjonalnie)',
+    CareEntryType.sleep => 'Notatka (opcjonalnie)',
+    CareEntryType.diaper => 'Notatka (opcjonalnie)',
+    CareEntryType.observation => 'Notatka (opcjonalnie)',
+  };
 
   String? get _sourceLabel => switch (widget.type) {
-        CareEntryType.healthVisit => 'Specjalista lub placówka (opcjonalnie)',
-        CareEntryType.measurement => 'Kto lub skąd wprowadzono wartość (opcjonalnie)',
-        _ => null,
-      };
+    CareEntryType.healthVisit => 'Specjalista lub placówka (opcjonalnie)',
+    CareEntryType.measurement =>
+      'Kto lub skąd wprowadzono wartość (opcjonalnie)',
+    _ => null,
+  };
 
   List<Widget> _buildTypeFields() {
     switch (widget.type) {
@@ -1421,297 +1686,296 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
   }
 
   List<Widget> _feedingFields() => [
-        Text(
-          'Sposób karmienia (możesz zaznaczyć więcej niż jeden)',
-          style: LullabayTypography.labelSmall.copyWith(
-            color: context.lullabayColors.charcoal,
-            fontWeight: FontWeight.w600,
-          ),
+    Text(
+      'Sposób karmienia (możesz zaznaczyć więcej niż jeden)',
+      style: LullabayTypography.labelSmall.copyWith(
+        color: context.lullabayColors.charcoal,
+        fontWeight: FontWeight.w600,
+      ),
+    ),
+    const SizedBox(height: 8),
+    Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        _methodChip('breastfeeding', 'Piersią'),
+        _methodChip('expressed_milk', 'Mleko odciągnięte'),
+        _methodChip('formula', 'Mieszanka'),
+        _methodChip('other', 'Inny typ'),
+      ],
+    ),
+    if (_feedingMethods.contains('breastfeeding')) ...[
+      const SizedBox(height: 12),
+      Text(
+        'Strona (opcjonalnie; możesz zmieniać podczas karmienia)',
+        style: LullabayTypography.labelSmall.copyWith(
+          color: context.lullabayColors.charcoal,
+          fontWeight: FontWeight.w600,
         ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            _methodChip('breastfeeding', 'Piersią'),
-            _methodChip('expressed_milk', 'Mleko odciągnięte'),
-            _methodChip('formula', 'Mieszanka'),
-            _methodChip('other', 'Inny typ'),
-          ],
+      ),
+      const SizedBox(height: 8),
+      Wrap(
+        spacing: 8,
+        children: [
+          _sideChip('left', 'Lewa'),
+          _sideChip('right', 'Prawa'),
+          _sideChip('both', 'Obie'),
+          _sideChip('skip', 'Pomiń'),
+        ],
+      ),
+      const SizedBox(height: 10),
+      _timerPanel(
+        description:
+            'Timer jest opcjonalny. Zapisz karmienie także bez czasu i bez wskazania strony.',
+      ),
+      const SizedBox(height: 10),
+      _durationField(),
+      Align(
+        alignment: Alignment.center,
+        child: TextButton.icon(
+          onPressed: _saveWithoutTimer,
+          icon: const Icon(Icons.edit_note_outlined),
+          label: const Text('Zapisz bez mierzenia czasu'),
         ),
-        if (_feedingMethods.contains('breastfeeding')) ...[
-          const SizedBox(height: 12),
-          Text(
-            'Strona (opcjonalnie; możesz zmieniać podczas karmienia)',
-            style: LullabayTypography.labelSmall.copyWith(
-              color: context.lullabayColors.charcoal,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            children: [
-              _sideChip('left', 'Lewa'),
-              _sideChip('right', 'Prawa'),
-              _sideChip('both', 'Obie'),
-              _sideChip('skip', 'Pomiń'),
-            ],
-          ),
-          const SizedBox(height: 10),
-          _timerPanel(
-            description:
-                'Timer jest opcjonalny. Zapisz karmienie także bez czasu i bez wskazania strony.',
-          ),
-          const SizedBox(height: 10),
-          _durationField(),
-          Align(
-            alignment: Alignment.center,
-            child: TextButton.icon(
-              onPressed: _saveWithoutTimer,
-              icon: const Icon(Icons.edit_note_outlined),
-              label: const Text('Zapisz bez mierzenia czasu'),
-            ),
-          ),
-        ],
-        if (_feedingMethods.any((method) => method != 'breastfeeding')) ...[
-          const SizedBox(height: 12),
-          _amountField(label: 'Ilość (opcjonalnie)', unit: 'ml'),
-        ],
-        if (_feedingMethods.contains('other')) ...[
-          const SizedBox(height: 12),
-          _titleField('Nazwa skonfigurowanego typu'),
-        ],
-        const SizedBox(height: 4),
-      ];
+      ),
+    ],
+    if (_feedingMethods.any((method) => method != 'breastfeeding')) ...[
+      const SizedBox(height: 12),
+      _amountField(label: 'Ilość (opcjonalnie)', unit: 'ml'),
+    ],
+    if (_feedingMethods.contains('other')) ...[
+      const SizedBox(height: 12),
+      _titleField('Nazwa skonfigurowanego typu'),
+    ],
+    const SizedBox(height: 4),
+  ];
 
   List<Widget> _pumpingFields() => [
-        Text(
-          'Strona (opcjonalnie)',
-          style: LullabayTypography.labelSmall.copyWith(
-            color: context.lullabayColors.charcoal,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          children: [
-            _sideChip('left', 'Lewa'),
-            _sideChip('right', 'Prawa'),
-            _sideChip('both', 'Obie'),
-            _sideChip('skip', 'Pomiń'),
-          ],
-        ),
-        const SizedBox(height: 12),
-        _amountField(label: 'Ilość (opcjonalnie)', unit: 'ml'),
-      ];
+    Text(
+      'Strona (opcjonalnie)',
+      style: LullabayTypography.labelSmall.copyWith(
+        color: context.lullabayColors.charcoal,
+        fontWeight: FontWeight.w600,
+      ),
+    ),
+    const SizedBox(height: 8),
+    Wrap(
+      spacing: 8,
+      children: [
+        _sideChip('left', 'Lewa'),
+        _sideChip('right', 'Prawa'),
+        _sideChip('both', 'Obie'),
+        _sideChip('skip', 'Pomiń'),
+      ],
+    ),
+    const SizedBox(height: 12),
+    _amountField(label: 'Ilość (opcjonalnie)', unit: 'ml'),
+  ];
 
   List<Widget> _storageFields() => [
-        _titleField('Własna etykieta porcji (opcjonalnie)'),
-        const SizedBox(height: 12),
-        _amountField(label: 'Ilość (opcjonalnie)', unit: 'ml'),
-        const SizedBox(height: 12),
-        TextField(
-          controller: _storagePlaceController,
-          textCapitalization: TextCapitalization.sentences,
-          decoration: InputDecoration(
-            labelText: 'Miejsce lub warunki (opcjonalnie)',
-            hintText: 'Wpisz własne określenie',
-            filled: true,
-            fillColor: context.lullabayColors.sand,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-          ),
-        ),
-        const _SafetyGuidanceCard(
-          title: 'Bezpieczne przechowywanie mleka kobiecego',
-          summary: 'Ogólne wskazówki dla zdrowych, donoszonych niemowląt.',
-          points: [
-            'Świeżo odciągnięty pokarm: do 4 godzin w temperaturze pokojowej do 25°C; do 4 dni w lodówce do 4°C.',
-            'W zamrażarce w temperaturze −18°C lub niższej: najlepiej zużyć w ciągu 6 miesięcy; do 12 miesięcy jest akceptowalne.',
-            'Po rozmrożeniu w lodówce zużyj w ciągu 24 godzin od całkowitego rozmrożenia. Po ogrzaniu lub osiągnięciu temperatury pokojowej — w ciągu 2 godzin.',
-            'Niedokończoną butelkę wykorzystaj w ciągu 2 godzin od zakończenia karmienia. Rozmrożonego pokarmu nie zamrażaj ponownie i nie podgrzewaj w mikrofalówce.',
-            'Używaj czystych, szczelnych pojemników przeznaczonych do kontaktu z żywnością; oznacz datę, przechowuj z tyłu chłodziarki i najpierw wykorzystuj najstarszą porcję.',
-            'Wcześniactwo, choroba lub szczególne warunki mogą wymagać innych zasad — skonsultuj je z zespołem medycznym.',
-          ],
-        ),
-      ];
+    _titleField('Własna etykieta porcji (opcjonalnie)'),
+    const SizedBox(height: 12),
+    _amountField(label: 'Ilość (opcjonalnie)', unit: 'ml'),
+    const SizedBox(height: 12),
+    TextField(
+      controller: _storagePlaceController,
+      textCapitalization: TextCapitalization.sentences,
+      decoration: InputDecoration(
+        labelText: 'Miejsce lub warunki (opcjonalnie)',
+        hintText: 'Wpisz własne określenie',
+        filled: true,
+        fillColor: context.lullabayColors.sand,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+    ),
+    const _SafetyGuidanceCard(
+      title: 'Bezpieczne przechowywanie mleka kobiecego',
+      summary: 'Ogólne wskazówki dla zdrowych, donoszonych niemowląt.',
+      points: [
+        'Świeżo odciągnięty pokarm: do 4 godzin w temperaturze pokojowej do 25°C; do 4 dni w lodówce do 4°C.',
+        'W zamrażarce w temperaturze −18°C lub niższej: najlepiej zużyć w ciągu 6 miesięcy; do 12 miesięcy jest akceptowalne.',
+        'Po rozmrożeniu w lodówce zużyj w ciągu 24 godzin od całkowitego rozmrożenia. Po ogrzaniu lub osiągnięciu temperatury pokojowej — w ciągu 2 godzin.',
+        'Niedokończoną butelkę wykorzystaj w ciągu 2 godzin od zakończenia karmienia. Rozmrożonego pokarmu nie zamrażaj ponownie i nie podgrzewaj w mikrofalówce.',
+        'Używaj czystych, szczelnych pojemników przeznaczonych do kontaktu z żywnością; oznacz datę, przechowuj z tyłu chłodziarki i najpierw wykorzystuj najstarszą porcję.',
+        'Wcześniactwo, choroba lub szczególne warunki mogą wymagać innych zasad — skonsultuj je z zespołem medycznym.',
+      ],
+    ),
+  ];
 
   List<Widget> _sleepFields() => [
-        Text(
-          'Rodzaj snu (opcjonalnie)',
-          style: LullabayTypography.labelSmall.copyWith(
-            color: context.lullabayColors.charcoal,
-            fontWeight: FontWeight.w600,
-          ),
+    Text(
+      'Rodzaj snu (opcjonalnie)',
+      style: LullabayTypography.labelSmall.copyWith(
+        color: context.lullabayColors.charcoal,
+        fontWeight: FontWeight.w600,
+      ),
+    ),
+    const SizedBox(height: 8),
+    Wrap(
+      spacing: 8,
+      children: [
+        _categoryChip('nap', 'Drzemka'),
+        _categoryChip('night', 'Sen nocny'),
+        _categoryChip('other', 'Inny'),
+      ],
+    ),
+    const SizedBox(height: 12),
+    _timerPanel(
+      description:
+          'Możesz rozpocząć i zakończyć timer albo ręcznie poprawić początek i koniec zapisu.',
+    ),
+    if (!_timerRunning) ...[
+      const SizedBox(height: 10),
+      OutlinedButton.icon(
+        onPressed: _pickEndDateTime,
+        icon: const Icon(Icons.more_time),
+        label: Text(
+          _endedAt == null
+              ? 'Ustaw koniec ręcznie (opcjonalnie)'
+              : 'Koniec: ${_formatDateTime(_endedAt!)}',
         ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          children: [
-            _categoryChip('nap', 'Drzemka'),
-            _categoryChip('night', 'Sen nocny'),
-            _categoryChip('other', 'Inny'),
-          ],
+      ),
+    ],
+    if (_endedAt != null && _endedAt!.isAfter(_startedAt)) ...[
+      const SizedBox(height: 6),
+      Text(
+        'Czas zapisu: ${_formatDuration(Duration(seconds: _endedAt!.difference(_startedAt).inSeconds))}',
+        style: LullabayTypography.labelSmall.copyWith(
+          color: context.lullabayColors.mutedText,
         ),
-        const SizedBox(height: 12),
-        _timerPanel(
-          description: 'Możesz rozpocząć i zakończyć timer albo ręcznie poprawić początek i koniec zapisu.',
-        ),
-        if (!_timerRunning) ...[
-          const SizedBox(height: 10),
-          OutlinedButton.icon(
-            onPressed: _pickEndDateTime,
-            icon: const Icon(Icons.more_time),
-            label: Text(
-              _endedAt == null
-                  ? 'Ustaw koniec ręcznie (opcjonalnie)'
-                  : 'Koniec: ${_formatDateTime(_endedAt!)}',
-            ),
-          ),
-        ],
-        if (_endedAt != null && _endedAt!.isAfter(_startedAt)) ...[
-          const SizedBox(height: 6),
-          Text(
-            'Czas zapisu: ${_formatDuration(Duration(seconds: _endedAt!.difference(_startedAt).inSeconds))}',
-            style: LullabayTypography.labelSmall.copyWith(
-              color: context.lullabayColors.mutedText,
-            ),
-          ),
-        ],
-      ];
+      ),
+    ],
+  ];
 
   List<Widget> _diaperFields() => [
-        Text(
-          'Rodzaj (opcjonalnie)',
-          style: LullabayTypography.labelSmall.copyWith(
-            color: context.lullabayColors.charcoal,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          children: [
-            _categoryChip('wet', 'Mocz'),
-            _categoryChip('stool', 'Stolec'),
-            _categoryChip('both', 'Oba'),
-            _categoryChip('other', 'Inne'),
-          ],
-        ),
-        if (_category == 'other') ...[
-          const SizedBox(height: 10),
-          _titleField('Własna etykieta (opcjonalnie)'),
-        ],
-        const SizedBox(height: 4),
-      ];
+    Text(
+      'Rodzaj (opcjonalnie)',
+      style: LullabayTypography.labelSmall.copyWith(
+        color: context.lullabayColors.charcoal,
+        fontWeight: FontWeight.w600,
+      ),
+    ),
+    const SizedBox(height: 8),
+    Wrap(
+      spacing: 8,
+      children: [
+        _categoryChip('wet', 'Mocz'),
+        _categoryChip('stool', 'Stolec'),
+        _categoryChip('both', 'Oba'),
+        _categoryChip('other', 'Inne'),
+      ],
+    ),
+    if (_category == 'other') ...[
+      const SizedBox(height: 10),
+      _titleField('Własna etykieta (opcjonalnie)'),
+    ],
+    const SizedBox(height: 4),
+  ];
 
   List<Widget> _observationFields() => [
-        _titleField('Co chcesz odnotować?'),
-        const SizedBox(height: 6),
-        Text(
-          'To prywatny zapis. Aplikacja nie interpretuje go jako diagnozy.',
-          style: LullabayTypography.labelSmall.copyWith(
-            color: context.lullabayColors.mutedText,
-          ),
-        ),
-      ];
+    _titleField('Co chcesz odnotować?'),
+    const SizedBox(height: 6),
+    Text(
+      'To prywatny zapis. Aplikacja nie interpretuje go jako diagnozy.',
+      style: LullabayTypography.labelSmall.copyWith(
+        color: context.lullabayColors.mutedText,
+      ),
+    ),
+  ];
 
   List<Widget> _healthVisitFields() => [
-        _titleField('Wizyta, badanie lub temat'),
-        const SizedBox(height: 6),
-        Text(
-          'Terminy i przypomnienia możesz też prowadzić w Kalendarzu.',
-          style: LullabayTypography.labelSmall.copyWith(
-            color: context.lullabayColors.mutedText,
-          ),
-        ),
-      ];
+    _titleField('Wizyta, badanie lub temat'),
+    const SizedBox(height: 6),
+    Text(
+      'Terminy i przypomnienia możesz też prowadzić w Kalendarzu.',
+      style: LullabayTypography.labelSmall.copyWith(
+        color: context.lullabayColors.mutedText,
+      ),
+    ),
+  ];
 
   List<Widget> _measurementFields() => [
-        Text(
-          'Co mierzysz?',
-          style: LullabayTypography.labelSmall.copyWith(
-            color: context.lullabayColors.charcoal,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            _measurementChip('weight', 'Waga'),
-            _measurementChip('length', 'Długość'),
-            _measurementChip('head', 'Obwód głowy'),
-            _measurementChip('temperature', 'Temperatura'),
-            _measurementChip('other', 'Inne'),
-          ],
-        ),
-        if (_category == 'other') ...[
-          const SizedBox(height: 10),
-          _titleField('Nazwa pomiaru'),
-        ],
-        const SizedBox(height: 10),
-        Row(
-          children: [
-            Expanded(child: _amountField(label: 'Wartość', unit: null)),
-            const SizedBox(width: 10),
-            SizedBox(
-              width: 92,
-              child: TextField(
-                controller: _unitController,
-                textCapitalization: TextCapitalization.none,
-                decoration: InputDecoration(
-                  labelText: 'Jednostka',
-                  filled: true,
-                  fillColor: context.lullabayColors.sand,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
+    Text(
+      'Co mierzysz?',
+      style: LullabayTypography.labelSmall.copyWith(
+        color: context.lullabayColors.charcoal,
+        fontWeight: FontWeight.w600,
+      ),
+    ),
+    const SizedBox(height: 8),
+    Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        _measurementChip('weight', 'Waga'),
+        _measurementChip('length', 'Długość'),
+        _measurementChip('head', 'Obwód głowy'),
+        _measurementChip('temperature', 'Temperatura'),
+        _measurementChip('other', 'Inne'),
+      ],
+    ),
+    if (_category == 'other') ...[
+      const SizedBox(height: 10),
+      _titleField('Nazwa pomiaru'),
+    ],
+    const SizedBox(height: 10),
+    Row(
+      children: [
+        Expanded(child: _amountField(label: 'Wartość', unit: null)),
+        const SizedBox(width: 10),
+        SizedBox(
+          width: 92,
+          child: TextField(
+            controller: _unitController,
+            textCapitalization: TextCapitalization.none,
+            decoration: InputDecoration(
+              labelText: 'Jednostka',
+              filled: true,
+              fillColor: context.lullabayColors.sand,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
               ),
             ),
-          ],
+          ),
         ),
-      ];
+      ],
+    ),
+  ];
 
   List<Widget> _soothingFields() => [
-        _titleField('Czynność lub rytuał'),
-        const SizedBox(height: 6),
-        Text(
-          'Osobista ściąga — nie jest gwarantowanym sposobem na uspokojenie każdego dziecka.',
-          style: LullabayTypography.labelSmall.copyWith(
-            color: context.lullabayColors.mutedText,
-            height: 1.4,
-          ),
-        ),
-      ];
+    _titleField('Czynność lub rytuał'),
+    const SizedBox(height: 6),
+    Text(
+      'Osobista ściąga — nie jest gwarantowanym sposobem na uspokojenie każdego dziecka.',
+      style: LullabayTypography.labelSmall.copyWith(
+        color: context.lullabayColors.mutedText,
+        height: 1.4,
+      ),
+    ),
+  ];
 
   List<Widget> _solidFoodFields() => [
-        _titleField('Wprowadzony pokarm'),
-        const SizedBox(height: 6),
-        Text(
-          'Zapisuj własne notatki. Dziennik nie rozpoznaje alergii ani nie ocenia bezpieczeństwa na podstawie wpisu.',
-          style: LullabayTypography.labelSmall.copyWith(
-            color: context.lullabayColors.mutedText,
-            height: 1.4,
-          ),
-        ),
-        const _SafetyGuidanceCard(
-          title: 'Alergeny i bezpieczne podawanie',
-          summary: 'Ogólne wskazówki — dostosuj je do dziecka i jego gotowości.',
-          points: [
-            'U zdrowego niemowlęcia nie trzeba celowo opóźniać alergenów. Wprowadzaj je po rozpoczęciu pokarmów uzupełniających i po poznaniu typowych pokarmów, w małej ilości i pojedynczo.',
-            'Po tolerowaniu warto regularnie uwzględniać dany pokarm w diecie. Przy rozpoznanej alergii, egzemie lub alergiach w bliskiej rodzinie omów wprowadzanie z pediatrą; nie wprowadzaj diety eliminacyjnej na podstawie notatek.',
-            'Podawaj jedzenie dziecku czuwającemu, stabilnie siedzącemu prosto i pod stałym nadzorem. Dopasuj konsystencję i kształt do jego umiejętności.',
-            'Twarde i małe, okrągłe kawałki zwiększają ryzyko zadławienia. Winogrona i pomidorki koktajlowe pokrój wzdłuż na ćwiartki; twarde warzywa lub owoce zetrzyj, rozgnieć albo ugotuj do miękkości.',
-            'Nie podawaj całych orzechów ani popcornu dzieciom poniżej 5 lat. Masła orzechowego nie podawaj samo na łyżce — wybierz gładką, rozrzedzoną konsystencję lub dodaj je do potrawy.',
-          ],
-        ),
-      ];
+    _titleField('Wprowadzony pokarm'),
+    const SizedBox(height: 6),
+    Text(
+      'Zapisuj własne notatki. Dziennik nie rozpoznaje alergii ani nie ocenia bezpieczeństwa na podstawie wpisu.',
+      style: LullabayTypography.labelSmall.copyWith(
+        color: context.lullabayColors.mutedText,
+        height: 1.4,
+      ),
+    ),
+    const _SafetyGuidanceCard(
+      title: 'Alergeny i bezpieczne podawanie',
+      summary: 'Ogólne wskazówki — dostosuj je do dziecka i jego gotowości.',
+      points: [
+        'U zdrowego niemowlęcia nie trzeba celowo opóźniać alergenów. Wprowadzaj je po rozpoczęciu pokarmów uzupełniających i po poznaniu typowych pokarmów, w małej ilości i pojedynczo.',
+        'Po tolerowaniu warto regularnie uwzględniać dany pokarm w diecie. Przy rozpoznanej alergii, egzemie lub alergiach w bliskiej rodzinie omów wprowadzanie z pediatrą; nie wprowadzaj diety eliminacyjnej na podstawie notatek.',
+        'Podawaj jedzenie dziecku czuwającemu, stabilnie siedzącemu prosto i pod stałym nadzorem. Dopasuj konsystencję i kształt do jego umiejętności.',
+        'Twarde i małe, okrągłe kawałki zwiększają ryzyko zadławienia. Winogrona i pomidorki koktajlowe pokrój wzdłuż na ćwiartki; twarde warzywa lub owoce zetrzyj, rozgnieć albo ugotuj do miękkości.',
+        'Nie podawaj całych orzechów ani popcornu dzieciom poniżej 5 lat. Masła orzechowego nie podawaj samo na łyżce — wybierz gładką, rozrzedzoną konsystencję lub dodaj je do potrawy.',
+      ],
+    ),
+  ];
 
   Widget _buildDateControls() {
     return Column(
@@ -1931,23 +2195,23 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
   }
 
   Widget _categoryChip(String value, String label) => ChoiceChip(
-        label: Text(label),
-        selected: _category == value,
-        onSelected: (_) => setState(() => _category = value),
-        selectedColor: context.lullabayColors.mint,
-        backgroundColor: context.lullabayColors.cream,
-      );
+    label: Text(label),
+    selected: _category == value,
+    onSelected: (_) => setState(() => _category = value),
+    selectedColor: context.lullabayColors.mint,
+    backgroundColor: context.lullabayColors.cream,
+  );
 
   Widget _measurementChip(String value, String label) => ChoiceChip(
-        label: Text(label),
-        selected: _category == value,
-        onSelected: (_) => setState(() {
-          _category = value;
-          _unitController.text = _defaultUnit(widget.type, value);
-        }),
-        selectedColor: context.lullabayColors.mint,
-        backgroundColor: context.lullabayColors.cream,
-      );
+    label: Text(label),
+    selected: _category == value,
+    onSelected: (_) => setState(() {
+      _category = value;
+      _unitController.text = _defaultUnit(widget.type, value);
+    }),
+    selectedColor: context.lullabayColors.mint,
+    backgroundColor: context.lullabayColors.cream,
+  );
 
   Future<void> _pickStartDateTime() async {
     final selected = await _pickDateTime(_startedAt);
@@ -2072,10 +2336,9 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
   void _save() {
     final type = widget.type;
     final title = _titleController.text.trim();
-    final endAt = _timerStarted && _endedAt == null
-        ? DateTime.now()
-        : _endedAt;
-    final requiresTitle = type == CareEntryType.observation ||
+    final endAt = _timerStarted && _endedAt == null ? DateTime.now() : _endedAt;
+    final requiresTitle =
+        type == CareEntryType.observation ||
         type == CareEntryType.healthVisit ||
         type == CareEntryType.solidFood ||
         type == CareEntryType.soothing ||
@@ -2090,13 +2353,18 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
       return;
     }
     if (endAt != null && !endAt.isAfter(_startedAt)) {
-      setState(() => _validationMessage = 'Koniec zapisu musi być później niż początek.');
+      setState(
+        () =>
+            _validationMessage = 'Koniec zapisu musi być później niż początek.',
+      );
       return;
     }
     if (type == CareEntryType.feeding &&
         _feedingMethods.contains('breastfeeding')) {
       final rawDuration = _durationController.text.trim().replaceAll(',', '.');
-      final durationMinutes = rawDuration.isEmpty ? null : double.tryParse(rawDuration);
+      final durationMinutes = rawDuration.isEmpty
+          ? null
+          : double.tryParse(rawDuration);
       if (rawDuration.isNotEmpty &&
           (durationMinutes == null ||
               !durationMinutes.isFinite ||
@@ -2106,7 +2374,8 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
       }
     }
 
-    final hasBottleMethod = type == CareEntryType.feeding &&
+    final hasBottleMethod =
+        type == CareEntryType.feeding &&
         _feedingMethods.any((method) => method != 'breastfeeding');
     final amountIsApplicable = type != CareEntryType.feeding || hasBottleMethod;
     final rawAmount = amountIsApplicable
@@ -2122,15 +2391,26 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
       setState(() => _validationMessage = 'Wpisz wartość pomiaru.');
       return;
     }
-    if (type == CareEntryType.measurement && _unitController.text.trim().isEmpty) {
+    if (type == CareEntryType.measurement &&
+        _unitController.text.trim().isEmpty) {
       setState(() => _validationMessage = 'Wpisz jednostkę pomiaru.');
       return;
     }
 
     final durationSeconds = _durationSeconds();
     final storagePlace = _storagePlaceController.text.trim();
+    var note = _emptyToNull(_noteController.text);
+    if (widget.voiceTranscript != null && _includeVoiceTranscriptAsNote) {
+      final transcript = _emptyToNull(_voiceTranscriptController.text);
+      if (transcript != null) {
+        final transcriptNote = 'Rozpoznany tekst: $transcript';
+        note = note == null ? transcriptNote : '$transcriptNote\n$note';
+      }
+    }
     final entry = CareEntry(
-      id: widget.initialEntry?.id ?? DateTime.now().microsecondsSinceEpoch.toString(),
+      id:
+          widget.initialEntry?.id ??
+          DateTime.now().microsecondsSinceEpoch.toString(),
       type: type,
       startedAt: _startedAt,
       endedAt: endAt,
@@ -2138,7 +2418,8 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
       feedingMethods: type == CareEntryType.feeding
           ? _feedingMethods.toList()
           : const [],
-      breastSides: (type == CareEntryType.feeding || type == CareEntryType.pumping)
+      breastSides:
+          (type == CareEntryType.feeding || type == CareEntryType.pumping)
           ? _breastSides.toList()
           : const [],
       category: type == CareEntryType.milkStorage
@@ -2148,7 +2429,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
       amount: amount,
       unit: _unitForSave(amount),
       source: _emptyToNull(_sourceController.text),
-      note: _emptyToNull(_noteController.text),
+      note: note,
     );
     Navigator.of(context).pop(entry);
   }
@@ -2212,7 +2493,9 @@ class _SafetyGuidanceCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: context.lullabayColors.cream,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: context.lullabayColors.sage.withOpacity(0.65)),
+        border: Border.all(
+          color: context.lullabayColors.sage.withOpacity(0.65),
+        ),
       ),
       child: Theme(
         data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
@@ -2260,17 +2543,17 @@ class _SafetyGuidanceCard extends StatelessWidget {
 }
 
 IconData _iconForType(CareEntryType type) => switch (type) {
-      CareEntryType.feeding => Icons.restaurant_outlined,
-      CareEntryType.pumping => Icons.water_drop_outlined,
-      CareEntryType.milkStorage => Icons.kitchen_outlined,
-      CareEntryType.sleep => Icons.bedtime_outlined,
-      CareEntryType.diaper => Icons.child_friendly_outlined,
-      CareEntryType.observation => Icons.visibility_outlined,
-      CareEntryType.healthVisit => Icons.medical_information_outlined,
-      CareEntryType.measurement => Icons.monitor_weight_outlined,
-      CareEntryType.soothing => Icons.favorite_border,
-      CareEntryType.solidFood => Icons.lunch_dining_outlined,
-    };
+  CareEntryType.feeding => Icons.restaurant_outlined,
+  CareEntryType.pumping => Icons.water_drop_outlined,
+  CareEntryType.milkStorage => Icons.kitchen_outlined,
+  CareEntryType.sleep => Icons.bedtime_outlined,
+  CareEntryType.diaper => Icons.child_friendly_outlined,
+  CareEntryType.observation => Icons.visibility_outlined,
+  CareEntryType.healthVisit => Icons.medical_information_outlined,
+  CareEntryType.measurement => Icons.monitor_weight_outlined,
+  CareEntryType.soothing => Icons.favorite_border,
+  CareEntryType.solidFood => Icons.lunch_dining_outlined,
+};
 
 String _entrySummary(CareEntry entry) {
   final parts = <String>[];
@@ -2293,46 +2576,49 @@ String _entrySummary(CareEntry entry) {
     parts.add('${_number(entry.amount!)} ${entry.unit ?? ''}'.trim());
   }
   if (entry.durationSeconds != null) {
-    parts.add('Czas zapisu: ${_formatDuration(Duration(seconds: entry.durationSeconds!))}');
+    parts.add(
+      'Czas zapisu: ${_formatDuration(Duration(seconds: entry.durationSeconds!))}',
+    );
   }
   if (entry.endedAt != null) {
     parts.add('Koniec: ${_formatDateTime(entry.endedAt!)}');
   }
   if (entry.source != null) parts.add(entry.source!);
-  if (entry.type == CareEntryType.feeding && parts.isEmpty) {
-    return 'Zapis karmienia';
+  if (entry.type == CareEntryType.feeding && entry.feedingMethods.isEmpty) {
+    if (parts.isEmpty) return 'Zapis karmienia — metoda niepodana';
+    parts.insert(0, 'Metoda niepodana');
   }
   return parts.join(' • ');
 }
 
 String _categoryLabel(String category) => switch (category) {
-      'nap' => 'Drzemka',
-      'night' => 'Sen nocny',
-      'wet' => 'Mocz',
-      'stool' => 'Stolec',
-      'both' => 'Mocz i stolec',
-      'weight' => 'Waga',
-      'length' => 'Długość',
-      'head' => 'Obwód głowy',
-      'temperature' => 'Temperatura',
-      'other' => 'Inne',
-      _ => category,
-    };
+  'nap' => 'Drzemka',
+  'night' => 'Sen nocny',
+  'wet' => 'Mocz',
+  'stool' => 'Stolec',
+  'both' => 'Mocz i stolec',
+  'weight' => 'Waga',
+  'length' => 'Długość',
+  'head' => 'Obwód głowy',
+  'temperature' => 'Temperatura',
+  'other' => 'Inne',
+  _ => category,
+};
 
 String _feedingMethodLabel(String method) => switch (method) {
-      'breastfeeding' => 'Karmienie piersią',
-      'expressed_milk' => 'Mleko odciągnięte',
-      'formula' => 'Mieszanka',
-      'other' => 'Inny typ karmienia',
-      _ => method,
-    };
+  'breastfeeding' => 'Karmienie piersią',
+  'expressed_milk' => 'Mleko odciągnięte',
+  'formula' => 'Mieszanka',
+  'other' => 'Inny typ karmienia',
+  _ => method,
+};
 
 String _sideLabel(String side) => switch (side) {
-      'left' => 'lewa',
-      'right' => 'prawa',
-      'both' => 'obie',
-      _ => side,
-    };
+  'left' => 'lewa',
+  'right' => 'prawa',
+  'both' => 'obie',
+  _ => side,
+};
 
 String _defaultUnit(CareEntryType type, String? category) {
   if (type == CareEntryType.measurement) {
@@ -2351,8 +2637,9 @@ String _defaultUnit(CareEntryType type, String? category) {
   return '';
 }
 
-String _number(double value) =>
-    value == value.roundToDouble() ? value.toStringAsFixed(0) : value.toString();
+String _number(double value) => value == value.roundToDouble()
+    ? value.toStringAsFixed(0)
+    : value.toString();
 
 String _formatDuration(Duration duration) {
   final hours = duration.inHours;

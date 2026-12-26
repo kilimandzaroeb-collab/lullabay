@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="care_feeding_widget_background">#FFF7F2E8</color>
+    <color name="care_feeding_widget_border">#607F9B82</color>
+    <color name="care_feeding_widget_leaf">#365E4C</color>
+    <color name="care_feeding_widget_text">#2F3430</color>
+    <color name="care_feeding_widget_muted">#626963</color>
+
+    <string name="care_feeding_widget_brand">Lullabay</string>
+    <string name="care_feeding_widget_header">Czas od ostatniego wpisu karmienia</string>
+    <string name="care_feeding_widget_disabled">Widget wyłączony w aplikacji</string>
+    <string name="care_feeding_widget_no_entry">Brak wpisu w dzienniku</string>
+    <string name="care_feeding_widget_time_unavailable">Czas niedostępny</string>
+    <string name="care_feeding_widget_chronometer_format" formatted="false">%s temu</string>
+    <string name="care_feeding_widget_description">Opcjonalnie pokazuje czas od ostatniego lokalnego wpisu karmienia. Domyślnie wyłączony i przeznaczony na ekran główny.</string>
+</resources>

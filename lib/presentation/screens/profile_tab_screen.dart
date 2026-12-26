@@ -15,6 +15,7 @@ import 'package:lullabay/core/settings/theme_mode_preference.dart';
 import 'package:lullabay/data/models/daily_suggestion_settings.dart';
 import 'package:lullabay/data/models/module_model.dart';
 import 'package:lullabay/data/models/user_profile.dart';
+import 'package:lullabay/presentation/widgets/care_feeding_widget_preferences_section.dart';
 import 'package:lullabay/presentation/widgets/night_feeding_preferences_section.dart';
 import 'package:lullabay/presentation/widgets/page_header.dart';
 import 'package:lullabay/presentation/widgets/retry_error_state.dart';
@@ -189,6 +190,8 @@ class ProfileTabScreen extends ConsumerWidget {
                 const _ThemeModePreferencesSection(),
                 const SizedBox(height: 24),
                 const NightFeedingPreferencesSection(),
+                const SizedBox(height: 24),
+                const CareFeedingWidgetPreferencesSection(),
                 const SizedBox(height: 24),
                 _SuggestionPreferencesSection(
                   pregnancyContentPaused:

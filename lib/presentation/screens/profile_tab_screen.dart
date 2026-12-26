@@ -187,6 +187,8 @@ class ProfileTabScreen extends ConsumerWidget {
                 const SizedBox(height: 24),
                 const _ShareCardLaunchSection(),
                 const SizedBox(height: 24),
+                const _B6TaskShareLaunchSection(),
+                const SizedBox(height: 24),
                 const _ThemeModePreferencesSection(),
                 const SizedBox(height: 24),
                 const NightFeedingPreferencesSection(),
@@ -346,6 +348,57 @@ class _ShareCardLaunchSection extends StatelessWidget {
               onPressed: () => context.push('/karta-wsparcia'),
               icon: const Icon(Icons.ios_share_outlined),
               label: const Text('Przygotuj kartę'),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(52),
+                foregroundColor: palette.leaf,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _B6TaskShareLaunchSection extends StatelessWidget {
+  const _B6TaskShareLaunchSection();
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.lullabayColors;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: palette.cream,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: palette.sage.withOpacity(0.38)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Trzy zadania dla bliskiej osoby',
+            style: LullabayTypography.displayLarge.copyWith(
+              fontSize: 20,
+              color: palette.leaf,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Przygotuj ograniczony zestaw zadań do podglądu. Link bez konta i wysyłanie odpowiedzi zostaną włączone po konfiguracji serwera.',
+            style: LullabayTypography.labelSmall.copyWith(
+              color: palette.mutedText,
+              height: 1.45,
+            ),
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: () => context.push('/b6/share'),
+              icon: const Icon(Icons.volunteer_activism_outlined),
+              label: const Text('Przygotuj trzy zadania'),
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size.fromHeight(52),
                 foregroundColor: palette.leaf,

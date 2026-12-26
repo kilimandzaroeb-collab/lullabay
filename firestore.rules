@@ -1,0 +1,14 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // B6 data is accessed only through App-Check-enforced Cloud Functions.
+    // Admin SDK functions bypass these rules; mobile clients may not read or write
+    // invitation/session documents directly.
+    match /b6TaskOwners/{ownerKeyHash} {
+      allow read, write: if false;
+    }
+    match /b6TaskInvites/{inviteId} {
+      allow read, write: if false;
+    }
+  }
+}

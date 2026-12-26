@@ -195,16 +195,15 @@ class NightFeedingPreferencesSection extends ConsumerWidget {
   }) async {
     final minute = isStart ? preference.startMinute : preference.endMinute;
     final initialTime = TimeOfDay(hour: minute ~/ 60, minute: minute % 60);
-    final helpText =
-        isStart ? 'Początek trybu nocnego' : 'Koniec trybu nocnego';
+    final helpText = isStart
+        ? 'Początek trybu nocnego'
+        : 'Koniec trybu nocnego';
     final selected = NightFeedingTheme.activeOf(context)
         ? await showDialog<TimeOfDay>(
             context: context,
             animationStyle: AnimationStyle.noAnimation,
-            builder: (_) => TimePickerDialog(
-              initialTime: initialTime,
-              helpText: helpText,
-            ),
+            builder: (_) =>
+                TimePickerDialog(initialTime: initialTime, helpText: helpText),
           )
         : await showTimePicker(
             context: context,

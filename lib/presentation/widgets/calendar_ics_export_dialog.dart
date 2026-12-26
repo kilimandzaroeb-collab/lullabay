@@ -119,27 +119,20 @@ class _CalendarIcsExportDialogState extends State<CalendarIcsExportDialog> {
   }
 
   Widget _buildPreview(List<CalendarEvent> selectedEvents) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return ListView(
+      padding: EdgeInsets.zero,
       children: [
         Text(
           'Do pliku trafi ${selectedEvents.length == 1 ? 'to wydarzenie' : 'te wydarzenia'}:',
         ),
         const SizedBox(height: 8),
-        Expanded(
-          child: ListView.builder(
-            itemCount: selectedEvents.length,
-            itemBuilder: (context, index) {
-              final event = selectedEvents[index];
-              return ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.event_outlined),
-                title: const Text(CalendarIcsExportService.exportedSummary),
-                subtitle: Text(_formatDateTime(event.startsAt)),
-              );
-            },
+        for (final event in selectedEvents)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.event_outlined),
+            title: const Text(CalendarIcsExportService.exportedSummary),
+            subtitle: Text(_formatDateTime(event.startsAt)),
           ),
-        ),
         const SizedBox(height: 8),
         const _ExportPrivacyNote(
           text:

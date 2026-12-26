@@ -7,14 +7,19 @@ import 'package:lullabay/core/design/colors.dart';
 import 'package:lullabay/core/design/illustrations.dart';
 import 'package:lullabay/core/design/typography.dart';
 import 'package:lullabay/core/providers/calendar_providers.dart';
+import 'package:lullabay/core/providers/care_entry_provider.dart';
 import 'package:lullabay/core/providers/content_library_provider.dart';
 import 'package:lullabay/core/providers/content_providers.dart';
+import 'package:lullabay/core/providers/night_feeding_provider.dart';
+import 'package:lullabay/core/providers/night_summary_provider.dart';
 import 'package:lullabay/core/providers/profile_providers.dart';
+import 'package:lullabay/core/settings/night_summary_preference.dart';
 import 'package:lullabay/data/models/calendar_event.dart';
 import 'package:lullabay/data/models/content_library.dart';
 import 'package:lullabay/data/models/module_model.dart';
 import 'package:lullabay/data/models/user_profile.dart';
 import 'package:lullabay/data/sources/module_json_loader.dart';
+import 'package:lullabay/domain/use_cases/night_summary_calculator.dart';
 import 'package:lullabay/domain/use_cases/pregnancy_calculator.dart';
 import 'package:lullabay/domain/use_cases/recommendation_service.dart';
 import 'package:lullabay/presentation/widgets/daily_suggestion_section.dart';
@@ -23,8 +28,9 @@ import 'package:lullabay/presentation/widgets/weekly_digest_section.dart';
 
 /// Rekomendacje „Najważniejsze teraz" — ładowane z JSON-ów modułów
 /// i dobierane na podstawie profilu (etap + zainteresowania).
-final recommendationsProvider =
-    FutureProvider<List<Recommendation>>((ref) async {
+final recommendationsProvider = FutureProvider<List<Recommendation>>((
+  ref,
+) async {
   final profile = ref.watch(userProfileProvider).asData?.value;
   if (profile == null) return [];
   final loader = ModuleJsonLoader();
@@ -68,16 +74,22 @@ class _DashboardContent extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final summaryPreference = ref
+        .watch(nightSummaryPreferenceProvider)
+        .asData
+        ?.value;
+    final showNightSummary =
+        profile?.status.pausesPregnancyContent != true &&
+        summaryPreference?.enabled == true &&
+        summaryPreference?.hasAnyCategory == true;
+
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           LullabayAnimations.fadeSlideUp(
-            child: _DashboardHeader(
-              greeting: _greeting(),
-              profile: profile,
-            ),
+            child: _DashboardHeader(greeting: _greeting(), profile: profile),
           ),
           const SizedBox(height: 12),
           LullabayAnimations.fadeSlideUp(
@@ -97,6 +109,10 @@ class _DashboardContent extends ConsumerWidget {
             const SizedBox(height: 16),
           ],
           _ShortcutsSection(profile: profile),
+          if (showNightSummary) ...[
+            const SizedBox(height: 22),
+            _NightSummarySection(preference: summaryPreference!),
+          ],
           const SizedBox(height: 22),
           _NextEventSection(),
           const SizedBox(height: 22),
@@ -366,7 +382,10 @@ class _StagePathIllustration extends StatelessWidget {
             errorBuilder: (context, error, stackTrace) => ColoredBox(
               color: context.lullabayColors.butter,
               child: Center(
-                child: Icon(Icons.spa_outlined, color: context.lullabayColors.leaf),
+                child: Icon(
+                  Icons.spa_outlined,
+                  color: context.lullabayColors.leaf,
+                ),
               ),
             ),
           ),
@@ -432,8 +451,7 @@ class _RecommendationsSection extends ConsumerWidget {
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: recs.length,
-                separatorBuilder: (context, index) =>
-                    const SizedBox(width: 10),
+                separatorBuilder: (context, index) => const SizedBox(width: 10),
                 itemBuilder: (context, index) =>
                     _RecommendationCard(rec: recs[index]),
               ),
@@ -449,9 +467,8 @@ class _RecommendationsSection extends ConsumerWidget {
               ),
             ),
           ),
-          error: (e, _) => const _EmptyNote(
-            'Nie udało się wczytać rekomendacji.',
-          ),
+          error: (e, _) =>
+              const _EmptyNote('Nie udało się wczytać rekomendacji.'),
         ),
       ],
     );
@@ -496,7 +513,9 @@ class _RecommendationCard extends StatelessWidget {
             padding: const EdgeInsets.all(11),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(15),
-              border: Border.all(color: context.lullabayColors.sage.withOpacity(0.45)),
+              border: Border.all(
+                color: context.lullabayColors.sage.withOpacity(0.45),
+              ),
               boxShadow: [
                 BoxShadow(
                   color: context.lullabayColors.clay.withOpacity(0.045),
@@ -572,6 +591,249 @@ class _RecommendationCard extends StatelessWidget {
   }
 }
 
+class _NightSummarySection extends ConsumerWidget {
+  final NightSummaryPreference preference;
+
+  const _NightSummarySection({required this.preference});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final entriesAsync = ref.watch(careEntriesProvider);
+    final now = ref.watch(localClockProvider).asData?.value ?? DateTime.now();
+    return entriesAsync.when(
+      data: (entries) {
+        final summary = NightSummaryCalculator.calculate(
+          now: now,
+          preference: preference,
+          entries: entries,
+        );
+        if (summary == null) return const SizedBox.shrink();
+        return _NightSummaryCard(summary: summary);
+      },
+      loading: () => const _NightSummaryStatus(
+        message: 'Wczytuję wybrane wpisy z Dziennika…',
+      ),
+      error: (_, __) => const _NightSummaryStatus(
+        message: 'Nie udało się odczytać Dziennika; podsumowanie pominięto.',
+      ),
+    );
+  }
+}
+
+class _NightSummaryCard extends StatelessWidget {
+  final NightSummaryResult summary;
+
+  const _NightSummaryCard({required this.summary});
+
+  String _windowLabel() {
+    final start = summary.window.start.toLocal();
+    final end = summary.window.end.toLocal();
+    final startDate =
+        '${start.day.toString().padLeft(2, '0')}.${start.month.toString().padLeft(2, '0')}';
+    final endDate =
+        '${end.day.toString().padLeft(2, '0')}.${end.month.toString().padLeft(2, '0')}';
+    final startTime = formatNightSummaryMinute(start.hour * 60 + start.minute);
+    final endTime = formatNightSummaryMinute(end.hour * 60 + end.minute);
+    return '$startDate–$endDate · $startTime–$endTime';
+  }
+
+  String _countLabel(int count) {
+    if (count == 1) return '1 wpis';
+    final lastDigit = count % 10;
+    final lastTwoDigits = count % 100;
+    if (lastDigit >= 2 &&
+        lastDigit <= 4 &&
+        (lastTwoDigits < 12 || lastTwoDigits > 14)) {
+      return '$count wpisy';
+    }
+    return '$count wpisów';
+  }
+
+  String _durationLabel(int seconds) {
+    final hours = seconds ~/ 3600;
+    final minutes = (seconds % 3600) ~/ 60;
+    if (hours > 0 && minutes > 0) return '$hours godz. $minutes min';
+    if (hours > 0) return '$hours godz.';
+    if (minutes > 0) return '$minutes min';
+    return 'mniej niż minutę';
+  }
+
+  Widget _metricRow(
+    BuildContext context, {
+    required String title,
+    required String value,
+    String? detail,
+  }) {
+    final palette = context.lullabayColors;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 7),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.circle, size: 7, color: palette.leaf),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '$title · $value',
+                  style: LullabayTypography.bodyMedium.copyWith(
+                    color: palette.charcoal,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                if (detail != null) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    detail,
+                    style: LullabayTypography.labelSmall.copyWith(
+                      color: palette.mutedText,
+                      height: 1.35,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.lullabayColors;
+    final children = <Widget>[];
+
+    final sleepCount = summary.sleepEntryCount;
+    if (sleepCount != null) {
+      String? detail;
+      if (sleepCount > 0) {
+        final knownSeconds = summary.knownSleepDurationSeconds;
+        final incomplete = summary.sleepEntriesWithoutDuration ?? 0;
+        detail = knownSeconds == null
+            ? 'Brak pełnego zapisu czasu; nie wyliczamy go.'
+            : 'Zapisany czas: ${_durationLabel(knownSeconds)}.';
+        if (incomplete > 0) {
+          detail =
+              '$detail ${_countLabel(incomplete)} bez zapisanego końca lub czasu.';
+        }
+      }
+      children.add(
+        _metricRow(
+          context,
+          title: 'Sen',
+          value: sleepCount == 0
+              ? 'brak zapisanych wpisów'
+              : _countLabel(sleepCount),
+          detail: detail,
+        ),
+      );
+    }
+
+    final feedingCount = summary.feedingEntryCount;
+    if (feedingCount != null) {
+      children.add(
+        _metricRow(
+          context,
+          title: 'Karmienia',
+          value: feedingCount == 0
+              ? 'brak zapisanych wpisów'
+              : _countLabel(feedingCount),
+        ),
+      );
+    }
+    final diaperCount = summary.diaperEntryCount;
+    if (diaperCount != null) {
+      children.add(
+        _metricRow(
+          context,
+          title: 'Pieluchy',
+          value: diaperCount == 0
+              ? 'brak zapisanych wpisów'
+              : _countLabel(diaperCount),
+        ),
+      );
+    }
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: palette.mint,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: palette.sage.withOpacity(0.55)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.nights_stay_outlined, color: palette.primaryDark),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Twoja noc w liczbach',
+                  style: LullabayTypography.displayLarge.copyWith(
+                    fontSize: 19,
+                    color: palette.charcoal,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Zapisane dane · ${_windowLabel()}',
+            style: LullabayTypography.labelSmall.copyWith(
+              color: palette.mutedText,
+            ),
+          ),
+          const SizedBox(height: 8),
+          ...children,
+          if (!summary.hasAnyRecordedEntries) ...[
+            const SizedBox(height: 4),
+            Text(
+              'W tym oknie nie ma zapisanych wpisów w wybranych kategoriach. To nie oznacza, że nic się nie wydarzyło.',
+              style: LullabayTypography.bodyMedium.copyWith(
+                color: palette.charcoal,
+                height: 1.4,
+              ),
+            ),
+          ] else ...[
+            const SizedBox(height: 4),
+            Text(
+              'Pokazujemy tylko wpisy, które zapisano — bez norm, ocen i porównań.',
+              style: LullabayTypography.labelSmall.copyWith(
+                color: palette.mutedText,
+                height: 1.4,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _NightSummaryStatus extends StatelessWidget {
+  final String message;
+
+  const _NightSummaryStatus({required this.message});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 8),
+    child: Text(
+      message,
+      style: LullabayTypography.labelSmall.copyWith(
+        color: context.lullabayColors.mutedText,
+      ),
+    ),
+  );
+}
+
 /// Sekcja „Najbliższe wydarzenie” — pokazuje najbliższy zapisany wpis.
 class _NextEventSection extends ConsumerWidget {
   @override
@@ -588,12 +850,9 @@ class _NextEventSection extends ConsumerWidget {
             final upcoming = snapshot.events.where((event) {
               return event.status == CalendarEventStatus.scheduled &&
                   !event.startsAt.isBefore(now);
-            }).toList()
-              ..sort((a, b) => a.startsAt.compareTo(b.startsAt));
+            }).toList()..sort((a, b) => a.startsAt.compareTo(b.startsAt));
             if (upcoming.isEmpty) {
-              return _EmptyNextEvent(
-                onAdd: () => context.go('/kalendarz'),
-              );
+              return _EmptyNextEvent(onAdd: () => context.go('/kalendarz'));
             }
             final event = upcoming.first;
             return InkWell(
@@ -793,7 +1052,9 @@ class _ShortcutPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final foreground = isPrimary ? context.lullabayColors.cream : context.lullabayColors.leaf;
+    final foreground = isPrimary
+        ? context.lullabayColors.cream
+        : context.lullabayColors.leaf;
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -801,11 +1062,15 @@ class _ShortcutPill extends StatelessWidget {
         borderRadius: BorderRadius.circular(24),
         child: Ink(
           decoration: BoxDecoration(
-            color: isPrimary ? context.lullabayColors.leaf : context.lullabayColors.cream,
+            color: isPrimary
+                ? context.lullabayColors.leaf
+                : context.lullabayColors.cream,
             borderRadius: BorderRadius.circular(24),
             border: isPrimary
                 ? null
-                : Border.all(color: context.lullabayColors.sage.withOpacity(0.65)),
+                : Border.all(
+                    color: context.lullabayColors.sage.withOpacity(0.65),
+                  ),
           ),
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 48),
@@ -847,13 +1112,14 @@ class _ForYouSection extends ConsumerWidget {
         : (profile?.interests ?? const <String>[]);
     final library = ref.watch(contentLibraryProvider).asData?.value;
     final modules = ref.watch(moduleContentsProvider).asData?.value;
-    final recent = (library?.recentArticles(
-              limit: ContentLibraryState.maxRecentArticles,
-            ) ??
-            const <RecentArticleEntry>[])
-        .where((entry) => !paused || entry.article.moduleId != 'pregnancy')
-        .take(2)
-        .toList();
+    final recent =
+        (library?.recentArticles(
+                  limit: ContentLibraryState.maxRecentArticles,
+                ) ??
+                const <RecentArticleEntry>[])
+            .where((entry) => !paused || entry.article.moduleId != 'pregnancy')
+            .take(2)
+            .toList();
     final favorites = (library?.favoriteArticles ?? const <ArticleReference>[])
         .where((article) => !paused || article.moduleId != 'pregnancy')
         .take(2)
@@ -869,14 +1135,18 @@ class _ForYouSection extends ConsumerWidget {
             spacing: 8,
             runSpacing: 8,
             children: interests
-                .map((interest) => Chip(
-                      label: Text(interest),
-                      backgroundColor: context.lullabayColors.sage.withOpacity(0.3),
-                      side: BorderSide.none,
-                      labelStyle: LullabayTypography.labelSmall.copyWith(
-                        color: context.lullabayColors.leaf,
-                      ),
-                    ))
+                .map(
+                  (interest) => Chip(
+                    label: Text(interest),
+                    backgroundColor: context.lullabayColors.sage.withOpacity(
+                      0.3,
+                    ),
+                    side: BorderSide.none,
+                    labelStyle: LullabayTypography.labelSmall.copyWith(
+                      color: context.lullabayColors.leaf,
+                    ),
+                  ),
+                )
                 .toList(),
           ),
           const SizedBox(height: 12),

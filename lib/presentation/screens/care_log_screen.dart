@@ -71,6 +71,11 @@ class _CareLogScreenState extends ConsumerState<CareLogScreen> {
         ),
         actions: [
           IconButton(
+            tooltip: 'Album wspomnień',
+            onPressed: () => context.push('/album-wspomnien'),
+            icon: const Icon(Icons.photo_album_outlined),
+          ),
+          IconButton(
             tooltip: 'Wybierz wpisy do PDF',
             onPressed: () => context.push('/opieka/os-czasu'),
             icon: const Icon(Icons.ios_share_outlined),

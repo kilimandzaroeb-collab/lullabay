@@ -187,6 +187,8 @@ class ProfileTabScreen extends ConsumerWidget {
                 const SizedBox(height: 24),
                 const _TimeCapsuleLaunchSection(),
                 const SizedBox(height: 24),
+                const _MemoryAlbumLaunchSection(),
+                const SizedBox(height: 24),
                 const _GuestDemoLaunchSection(),
                 const SizedBox(height: 24),
                 const _ShareCardLaunchSection(),
@@ -416,6 +418,60 @@ class _TimeCapsuleLaunchSection extends StatelessWidget {
               onPressed: () => context.push('/skrzynka-czasu'),
               icon: const Icon(Icons.edit_note_rounded),
               label: const Text('Otwórz Skrzynkę czasu'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MemoryAlbumLaunchSection extends StatelessWidget {
+  const _MemoryAlbumLaunchSection();
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.lullabayColors;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: palette.cream,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: palette.sage.withOpacity(0.38)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.photo_album_outlined, color: palette.primaryDark),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Album wspomnień',
+                  style: LullabayTypography.displayLarge.copyWith(
+                    fontSize: 20,
+                    color: palette.leaf,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Wybierz lokalne zdjęcia i wpisy z Dziennika, popraw podpisy i obejrzyj PDF przed osobnym udostępnieniem.',
+            style: LullabayTypography.bodyMedium.copyWith(
+              color: palette.mutedText,
+            ),
+          ),
+          const SizedBox(height: 14),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: () => context.push('/album-wspomnien'),
+              icon: const Icon(Icons.photo_album_outlined),
+              label: const Text('Przygotuj album'),
             ),
           ),
         ],

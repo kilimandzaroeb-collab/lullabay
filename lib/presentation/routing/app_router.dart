@@ -12,6 +12,7 @@ import '../screens/guest_demo_screen.dart';
 import '../screens/health_timeline_screen.dart';
 import '../screens/knowledge_screen.dart';
 import '../screens/main_shell.dart';
+import '../screens/memory_album_screen.dart';
 import '../screens/module_screen.dart';
 import '../screens/onboarding_screen.dart';
 import '../screens/parent_voice_stories_screen.dart';
@@ -133,6 +134,13 @@ class AppRouter {
         builder: (context, state) => const RouteBackScope(
           fallbackLocation: '/profil',
           child: TimeCapsuleScreen(),
+        ),
+      ),
+      GoRoute(
+        path: '/album-wspomnien',
+        builder: (context, state) => const RouteBackScope(
+          fallbackLocation: '/profil',
+          child: MemoryAlbumScreen(),
         ),
       ),
       GoRoute(

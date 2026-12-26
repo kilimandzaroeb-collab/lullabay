@@ -11,6 +11,33 @@ void main() {
     warsaw = timezone.getLocation('Europe/Warsaw');
   });
 
+  test('C5 uses a stable identifier and generic notification text', () {
+    final first =
+        CalendarNotificationService.notificationIdForTimeCapsuleLetter(
+          'letter-123',
+        );
+    final second =
+        CalendarNotificationService.notificationIdForTimeCapsuleLetter(
+          'letter-123',
+        );
+    final other =
+        CalendarNotificationService.notificationIdForTimeCapsuleLetter(
+          'letter-124',
+        );
+
+    expect(first, second);
+    expect(first, inInclusiveRange(0, 0x7fffffff));
+    expect(other, isNot(first));
+    expect(
+      CalendarNotificationService.timeCapsuleNotificationTitle,
+      'Lullabay',
+    );
+    expect(
+      CalendarNotificationService.timeCapsuleNotificationBody,
+      'Masz przypomnienie w Lullabay.',
+    );
+  });
+
   test('identyfikator powiadomienia jest stabilny i dodatni', () {
     final first = CalendarNotificationService.notificationIdForEventId(
       'event-123',

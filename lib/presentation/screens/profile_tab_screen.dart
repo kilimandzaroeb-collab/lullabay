@@ -185,6 +185,8 @@ class ProfileTabScreen extends ConsumerWidget {
                 ],
                 const _ParentVoiceStoriesLaunchSection(),
                 const SizedBox(height: 24),
+                const _TimeCapsuleLaunchSection(),
+                const SizedBox(height: 24),
                 const _GuestDemoLaunchSection(),
                 const SizedBox(height: 24),
                 const _ShareCardLaunchSection(),
@@ -357,6 +359,63 @@ class _ParentVoiceStoriesLaunchSection extends StatelessWidget {
               onPressed: () => context.push('/bajki-glos-rodzica'),
               icon: const Icon(Icons.mic_none_rounded),
               label: const Text('Otwórz nagrania'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TimeCapsuleLaunchSection extends StatelessWidget {
+  const _TimeCapsuleLaunchSection();
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.lullabayColors;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: palette.cream,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: palette.sage.withOpacity(0.38)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.mark_email_unread_outlined,
+                color: palette.primaryDark,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Skrzynka czasu',
+                  style: LullabayTypography.displayLarge.copyWith(
+                    fontSize: 20,
+                    color: palette.leaf,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Napisz lokalny list do odczytania w wybranym terminie. Przypomnienie nie oznacza doręczenia.',
+            style: LullabayTypography.bodyMedium.copyWith(
+              color: palette.mutedText,
+            ),
+          ),
+          const SizedBox(height: 14),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: () => context.push('/skrzynka-czasu'),
+              icon: const Icon(Icons.edit_note_rounded),
+              label: const Text('Otwórz Skrzynkę czasu'),
             ),
           ),
         ],

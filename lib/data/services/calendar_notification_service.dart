@@ -30,6 +30,27 @@ class CalendarNotificationService {
       'Dobrowolne, neutralne powiadomienia o nowej podpowiedzi.';
   static const dailySuggestionPayload = 'lullabay-daily-suggestion';
   static const _suggestionNotificationIds = [0x6C1001, 0x6C1002, 0x6C1003];
+  static const _timeCapsuleChannelId = 'time_capsule_reminders';
+  static const _timeCapsuleChannelName = 'Przypomnienia Lullabay';
+  static const _timeCapsuleChannelDescription =
+      'Neutralne przypomnienia bez treści listu.';
+  @visibleForTesting
+  static const timeCapsuleNotificationTitle = 'Lullabay';
+  @visibleForTesting
+  static const timeCapsuleNotificationBody = 'Masz przypomnienie w Lullabay.';
+
+  static const _timeCapsuleNotificationDetails = NotificationDetails(
+    android: AndroidNotificationDetails(
+      _timeCapsuleChannelId,
+      _timeCapsuleChannelName,
+      channelDescription: _timeCapsuleChannelDescription,
+      importance: Importance.low,
+      priority: Priority.low,
+      playSound: false,
+      enableVibration: false,
+      visibility: NotificationVisibility.private,
+    ),
+  );
 
   static const _suggestionNotificationDetails = NotificationDetails(
     android: AndroidNotificationDetails(
@@ -291,6 +312,39 @@ class CalendarNotificationService {
     await _plugin.cancel(id: notificationIdForEventId(eventId));
   }
 
+  /// Schedules a one-shot, inexact Android reminder with no letter content or
+  /// recipient in the notification, payload, or visible metadata.
+  Future<bool> synchronizeTimeCapsuleReminder({
+    required String letterId,
+    required DateTime readAt,
+    required bool enabled,
+  }) async {
+    if (!_isAndroid) return false;
+    await _ensureInitialized();
+    await _refreshLocalTimezone();
+
+    final id = notificationIdForTimeCapsuleLetter(letterId);
+    await _plugin.cancel(id: id);
+    if (!enabled || !readAt.isAfter(DateTime.now())) return false;
+    if (await notificationsEnabled() != true) return false;
+
+    await _plugin.zonedSchedule(
+      id: id,
+      title: timeCapsuleNotificationTitle,
+      body: timeCapsuleNotificationBody,
+      scheduledDate: timezone.TZDateTime.from(readAt, timezone.local),
+      notificationDetails: _timeCapsuleNotificationDetails,
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+    );
+    return true;
+  }
+
+  Future<void> cancelTimeCapsuleReminder(String letterId) async {
+    if (!_isAndroid) return;
+    await _ensureInitialized();
+    await _plugin.cancel(id: notificationIdForTimeCapsuleLetter(letterId));
+  }
+
   AndroidFlutterLocalNotificationsPlugin? get _androidPlugin => _plugin
       .resolvePlatformSpecificImplementation<
         AndroidFlutterLocalNotificationsPlugin
@@ -360,6 +414,17 @@ class CalendarNotificationService {
   static int notificationIdForEventId(String eventId) {
     var hash = 0x811c9dc5;
     for (final codeUnit in eventId.codeUnits) {
+      hash ^= codeUnit;
+      hash = (hash * 0x01000193) & 0x7fffffff;
+    }
+    return hash;
+  }
+
+  /// Uses a distinct input namespace from calendar event IDs.
+  @visibleForTesting
+  static int notificationIdForTimeCapsuleLetter(String letterId) {
+    var hash = 0x811c9dc5;
+    for (final codeUnit in 'time-capsule:$letterId'.codeUnits) {
       hash ^= codeUnit;
       hash = (hash * 0x01000193) & 0x7fffffff;
     }

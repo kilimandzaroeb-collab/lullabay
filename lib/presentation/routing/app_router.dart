@@ -19,6 +19,7 @@ import '../screens/profile_screen.dart';
 import '../screens/profile_tab_screen.dart';
 import '../screens/stage_screen.dart';
 import '../screens/support_share_card_screen.dart';
+import '../screens/time_capsule_screen.dart';
 import '../widgets/route_back_button.dart';
 
 class AppRouter {
@@ -125,6 +126,13 @@ class AppRouter {
         builder: (context, state) => const RouteBackScope(
           fallbackLocation: '/profil',
           child: ParentVoiceStoriesScreen(),
+        ),
+      ),
+      GoRoute(
+        path: '/skrzynka-czasu',
+        builder: (context, state) => const RouteBackScope(
+          fallbackLocation: '/profil',
+          child: TimeCapsuleScreen(),
         ),
       ),
       GoRoute(

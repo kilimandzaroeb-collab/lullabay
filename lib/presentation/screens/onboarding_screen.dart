@@ -256,7 +256,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               _buildProgressHeader(),
               Expanded(
                 child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 220),
+                  duration: MediaQuery.disableAnimationsOf(context)
+                      ? Duration.zero
+                      : const Duration(milliseconds: 220),
                   child: KeyedSubtree(
                     key: ValueKey(_step),
                     child: _buildStepContent(),
@@ -313,7 +315,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       if (index > 0) const SizedBox(width: 5),
                       Expanded(
                         child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 180),
+                          duration: MediaQuery.disableAnimationsOf(context)
+                              ? Duration.zero
+                              : const Duration(milliseconds: 180),
                           height: 4,
                           decoration: BoxDecoration(
                             color: index <= _step

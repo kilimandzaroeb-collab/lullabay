@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lullabay/core/design/colors.dart';
 import 'package:lullabay/core/design/illustrations.dart';
+import 'package:lullabay/core/design/night_feeding_theme.dart';
 import 'package:lullabay/core/design/typography.dart';
 import 'package:lullabay/core/providers/care_entry_provider.dart';
 import 'package:lullabay/core/providers/gentle_feedback_provider.dart';
@@ -252,6 +253,9 @@ class _CareLogScreenState extends ConsumerState<CareLogScreen> {
       context: context,
       backgroundColor: context.lullabayColors.cream,
       showDragHandle: true,
+      sheetAnimationStyle: NightFeedingTheme.activeOf(context)
+          ? AnimationStyle.noAnimation
+          : null,
       builder: (sheetContext) => SafeArea(
         child: ListView(
           shrinkWrap: true,
@@ -297,6 +301,9 @@ class _CareLogScreenState extends ConsumerState<CareLogScreen> {
         : null;
     final result = await showDialog<CareEntry>(
       context: context,
+      animationStyle: NightFeedingTheme.activeOf(context)
+          ? AnimationStyle.noAnimation
+          : null,
       builder: (dialogContext) => CareEntryEditorDialog(
         type: selectedType,
         initialEntry: entry,
@@ -329,6 +336,9 @@ class _CareLogScreenState extends ConsumerState<CareLogScreen> {
   Future<void> _deleteEntry(CareEntry entry) async {
     final confirmed = await showDialog<bool>(
       context: context,
+      animationStyle: NightFeedingTheme.activeOf(context)
+          ? AnimationStyle.noAnimation
+          : null,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Usunąć wpis?'),
         content: const Text('Wpis zostanie usunięty z tego urządzenia.'),
@@ -361,6 +371,9 @@ class _CareLogScreenState extends ConsumerState<CareLogScreen> {
   Future<void> _deleteAll() async {
     final confirmed = await showDialog<bool>(
       context: context,
+      animationStyle: NightFeedingTheme.activeOf(context)
+          ? AnimationStyle.noAnimation
+          : null,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Usunąć cały dziennik?'),
         content: const Text(
@@ -400,6 +413,9 @@ class _CareLogScreenState extends ConsumerState<CareLogScreen> {
   Future<void> _export(List<CareEntry> entries) async {
     final confirmed = await showDialog<bool>(
       context: context,
+      animationStyle: NightFeedingTheme.activeOf(context)
+          ? AnimationStyle.noAnimation
+          : null,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Eksportować dziennik?'),
         content: const Text(
@@ -1029,6 +1045,8 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
   }
 
   Widget _buildFeedingPage() {
+    final isNightFeedingMode = NightFeedingTheme.activeOf(context);
+    final feedingButtonHeight = isNightFeedingMode ? 64.0 : 48.0;
     final isBreastfeeding = _feedingMethods.contains('breastfeeding');
     final hasBottleMethod =
         _feedingMethods.any((method) => method != 'breastfeeding');
@@ -1151,20 +1169,30 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
               const SizedBox(height: 8),
               Center(
                 child: SizedBox.square(
-                  dimension: 202,
+                  dimension: isNightFeedingMode ? 218 : 202,
                   child: Stack(
                     alignment: Alignment.center,
                     children: [
                       SizedBox.square(
-                        dimension: 194,
-                        child: CircularProgressIndicator(
-                          value: progress,
-                          strokeWidth: 9,
-                          backgroundColor: context.lullabayColors.sage.withOpacity(0.5),
-                          valueColor: AlwaysStoppedAnimation(
-                            context.lullabayColors.primary,
-                          ),
-                        ),
+                        dimension: isNightFeedingMode ? 210 : 194,
+                        child: isNightFeedingMode
+                            ? DecoratedBox(
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: context.lullabayColors.sage.withOpacity(0.5),
+                                    width: 9,
+                                  ),
+                                ),
+                              )
+                            : CircularProgressIndicator(
+                                value: progress,
+                                strokeWidth: 9,
+                                backgroundColor: context.lullabayColors.sage.withOpacity(0.5),
+                                valueColor: AlwaysStoppedAnimation(
+                                  context.lullabayColors.primary,
+                                ),
+                              ),
                       ),
                       Semantics(
                         liveRegion: _timerRunning,
@@ -1172,7 +1200,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
                         child: Text(
                           _formatFeedingDuration(elapsed),
                           style: LullabayTypography.displayLarge.copyWith(
-                            fontSize: 28,
+                            fontSize: isNightFeedingMode ? 32 : 28,
                             fontWeight: FontWeight.w700,
                             color: context.lullabayColors.charcoal,
                           ),
@@ -1194,7 +1222,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
                               : _startTimer,
                       icon: Icon(
                         _timerRunning ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                        size: 18,
+                        size: isNightFeedingMode ? 22 : 18,
                       ),
                       label: Text(
                         _timerRunning
@@ -1207,7 +1235,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
                         foregroundColor: context.lullabayColors.primaryDark,
                         side: BorderSide(color: context.lullabayColors.border),
                         backgroundColor: context.lullabayColors.cream,
-                        minimumSize: const Size.fromHeight(48),
+                        minimumSize: Size.fromHeight(feedingButtonHeight),
                       ),
                     ),
                   ),
@@ -1215,13 +1243,16 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
                   Expanded(
                     child: OutlinedButton.icon(
                       onPressed: _switchBreastSide,
-                      icon: const Icon(Icons.swap_horiz_rounded, size: 18),
+                      icon: Icon(
+                        Icons.swap_horiz_rounded,
+                        size: isNightFeedingMode ? 22 : 18,
+                      ),
                       label: const Text('Zmień stronę'),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: context.lullabayColors.primaryDark,
                         side: BorderSide(color: context.lullabayColors.border),
                         backgroundColor: context.lullabayColors.cream,
-                        minimumSize: const Size.fromHeight(48),
+                        minimumSize: Size.fromHeight(feedingButtonHeight),
                       ),
                     ),
                   ),
@@ -1241,7 +1272,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
                   ),
                   style: TextButton.styleFrom(
                     foregroundColor: context.lullabayColors.primaryDark,
-                    minimumSize: const Size.fromHeight(48),
+                    minimumSize: Size.fromHeight(feedingButtonHeight),
                   ),
                 ),
               ),
@@ -1304,7 +1335,11 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: context.lullabayColors.primary,
                     foregroundColor: context.lullabayColors.cream,
-                    minimumSize: const Size.fromHeight(48),
+                    minimumSize: Size.fromHeight(feedingButtonHeight),
+                    textStyle: TextStyle(
+                      fontSize: isNightFeedingMode ? 17 : 14,
+                      fontWeight: FontWeight.w600,
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(9),
                     ),
@@ -1828,50 +1863,72 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
     );
   }
 
-  Widget _methodChip(String value, String label) => FilterChip(
-        label: Text(label),
-        selected: _feedingMethods.contains(value),
-        onSelected: (selected) => setState(() {
-          if (selected) {
-            _feedingMethods.add(value);
-          } else {
-            _feedingMethods.remove(value);
-          }
-          if (value == 'breastfeeding' && !selected) {
-            _stopwatch
-              ..stop()
-              ..reset();
-            _ticker?.cancel();
-            _timerStarted = false;
-            _timerRunning = false;
-            _timerFinished = false;
-            _durationEdited = false;
-            _durationController.clear();
-            _breastSides.clear();
-            _endedAt = null;
-          }
-        }),
-        selectedColor: context.lullabayColors.mint,
-        backgroundColor: context.lullabayColors.cream,
-      );
+  Widget _methodChip(String value, String label) {
+    final isNightFeedingMode = NightFeedingTheme.activeOf(context);
+    return FilterChip(
+      label: Text(label),
+      selected: _feedingMethods.contains(value),
+      onSelected: (selected) => setState(() {
+        if (selected) {
+          _feedingMethods.add(value);
+        } else {
+          _feedingMethods.remove(value);
+        }
+        if (value == 'breastfeeding' && !selected) {
+          _stopwatch
+            ..stop()
+            ..reset();
+          _ticker?.cancel();
+          _timerStarted = false;
+          _timerRunning = false;
+          _timerFinished = false;
+          _durationEdited = false;
+          _durationController.clear();
+          _breastSides.clear();
+          _endedAt = null;
+        }
+      }),
+      selectedColor: context.lullabayColors.mint,
+      backgroundColor: context.lullabayColors.cream,
+      visualDensity: isNightFeedingMode
+          ? VisualDensity.comfortable
+          : VisualDensity.standard,
+      materialTapTargetSize: MaterialTapTargetSize.padded,
+      padding: EdgeInsets.symmetric(
+        horizontal: isNightFeedingMode ? 12 : 8,
+        vertical: isNightFeedingMode ? 10 : 4,
+      ),
+    );
+  }
 
-  Widget _sideChip(String value, String label) => ChoiceChip(
-        label: Text(label),
-        selected: value == 'skip'
-            ? _breastSides.isEmpty
-            : _breastSides.contains(value),
-        onSelected: (selected) => setState(() {
-          if (value == 'skip' || !selected) {
-            _breastSides.clear();
-          } else {
-            _breastSides
-              ..clear()
-              ..add(value);
-          }
-        }),
-        selectedColor: context.lullabayColors.mint,
-        backgroundColor: context.lullabayColors.cream,
-      );
+  Widget _sideChip(String value, String label) {
+    final isNightFeedingMode = NightFeedingTheme.activeOf(context);
+    return ChoiceChip(
+      label: Text(label),
+      selected: value == 'skip'
+          ? _breastSides.isEmpty
+          : _breastSides.contains(value),
+      onSelected: (selected) => setState(() {
+        if (value == 'skip' || !selected) {
+          _breastSides.clear();
+        } else {
+          _breastSides
+            ..clear()
+            ..add(value);
+        }
+      }),
+      selectedColor: context.lullabayColors.mint,
+      backgroundColor: context.lullabayColors.cream,
+      visualDensity: isNightFeedingMode
+          ? VisualDensity.comfortable
+          : VisualDensity.standard,
+      materialTapTargetSize: MaterialTapTargetSize.padded,
+      padding: EdgeInsets.symmetric(
+        horizontal: isNightFeedingMode ? 12 : 8,
+        vertical: isNightFeedingMode ? 10 : 4,
+      ),
+    );
+  }
 
   Widget _categoryChip(String value, String label) => ChoiceChip(
         label: Text(label),
@@ -1903,17 +1960,32 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
   }
 
   Future<DateTime?> _pickDateTime(DateTime initial) async {
-    final date = await showDatePicker(
-      context: context,
-      initialDate: initial,
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2100),
-    );
+    final isNightFeedingMode = NightFeedingTheme.activeOf(context);
+    final date = isNightFeedingMode
+        ? await showDialog<DateTime>(
+            context: context,
+            animationStyle: AnimationStyle.noAnimation,
+            builder: (_) => DatePickerDialog(
+              initialDate: initial,
+              firstDate: DateTime(2000),
+              lastDate: DateTime(2100),
+            ),
+          )
+        : await showDatePicker(
+            context: context,
+            initialDate: initial,
+            firstDate: DateTime(2000),
+            lastDate: DateTime(2100),
+          );
     if (date == null || !mounted) return null;
-    final time = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay.fromDateTime(initial),
-    );
+    final initialTime = TimeOfDay.fromDateTime(initial);
+    final time = isNightFeedingMode
+        ? await showDialog<TimeOfDay>(
+            context: context,
+            animationStyle: AnimationStyle.noAnimation,
+            builder: (_) => TimePickerDialog(initialTime: initialTime),
+          )
+        : await showTimePicker(context: context, initialTime: initialTime);
     if (time == null) return null;
     return DateTime(date.year, date.month, date.day, time.hour, time.minute);
   }

@@ -14,6 +14,7 @@ import 'package:lullabay/core/settings/theme_mode_preference.dart';
 import 'package:lullabay/data/models/daily_suggestion_settings.dart';
 import 'package:lullabay/data/models/module_model.dart';
 import 'package:lullabay/data/models/user_profile.dart';
+import 'package:lullabay/presentation/widgets/night_feeding_preferences_section.dart';
 import 'package:lullabay/presentation/widgets/page_header.dart';
 import 'package:lullabay/presentation/widgets/retry_error_state.dart';
 import 'package:lullabay/presentation/widgets/stage_summary_card.dart';
@@ -177,6 +178,8 @@ class ProfileTabScreen extends ConsumerWidget {
                 const _ShareCardLaunchSection(),
                 const SizedBox(height: 24),
                 const _ThemeModePreferencesSection(),
+                const SizedBox(height: 24),
+                const NightFeedingPreferencesSection(),
                 const SizedBox(height: 24),
                 _SuggestionPreferencesSection(
                   pregnancyContentPaused:

@@ -1,11 +1,15 @@
 import 'package:go_router/go_router.dart';
 
+import '../../data/models/c8_video_project.dart';
 import '../../data/models/care_entry.dart';
 import '../../data/repositories/user_profile_repository.dart';
 import '../screens/ask_screen.dart';
 import '../screens/b6_guest_task_screen.dart';
 import '../screens/b6_task_share_screen.dart';
 import '../screens/calendar_screen.dart';
+import '../screens/c8_video_capture_screen.dart';
+import '../screens/c8_video_preview_screen.dart';
+import '../screens/c8_video_year_screen.dart';
 import '../screens/care_log_screen.dart';
 import '../screens/dashboard_screen.dart';
 import '../screens/guest_demo_screen.dart';
@@ -142,6 +146,52 @@ class AppRouter {
           fallbackLocation: '/profil',
           child: MemoryAlbumScreen(),
         ),
+      ),
+      GoRoute(
+        path: '/film-roku',
+        builder: (context, state) => const RouteBackScope(
+          fallbackLocation: '/profil',
+          child: C8VideoYearScreen(),
+        ),
+      ),
+      GoRoute(
+        path: '/film-roku/nagraj',
+        builder: (context, state) => const RouteBackScope(
+          fallbackLocation: '/film-roku',
+          child: C8VideoCaptureScreen(),
+        ),
+      ),
+      GoRoute(
+        path: '/film-roku/sekwencja',
+        builder: (context, state) {
+          final clips = state.extra;
+          if (clips is! List<C8VideoClip>) {
+            return const RouteBackScope(
+              fallbackLocation: '/film-roku',
+              child: C8VideoYearScreen(),
+            );
+          }
+          return RouteBackScope(
+            fallbackLocation: '/film-roku',
+            child: C8VideoPreviewScreen.sequence(clips: clips),
+          );
+        },
+      ),
+      GoRoute(
+        path: '/film-roku/podglad',
+        builder: (context, state) {
+          final draft = state.extra;
+          if (draft is! C8VideoFilmDraft) {
+            return const RouteBackScope(
+              fallbackLocation: '/film-roku',
+              child: C8VideoYearScreen(),
+            );
+          }
+          return RouteBackScope(
+            fallbackLocation: '/film-roku',
+            child: C8VideoPreviewScreen.film(draft: draft),
+          );
+        },
       ),
       GoRoute(
         path: '/profile',

@@ -190,6 +190,8 @@ class ProfileTabScreen extends ConsumerWidget {
                 const SizedBox(height: 24),
                 const _MemoryAlbumLaunchSection(),
                 const SizedBox(height: 24),
+                const _VideoYearLaunchSection(),
+                const SizedBox(height: 24),
                 const _GuestDemoLaunchSection(),
                 const SizedBox(height: 24),
                 const _ShareCardLaunchSection(),
@@ -475,6 +477,60 @@ class _MemoryAlbumLaunchSection extends StatelessWidget {
               onPressed: () => context.push('/album-wspomnien'),
               icon: const Icon(Icons.photo_album_outlined),
               label: const Text('Przygotuj album'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _VideoYearLaunchSection extends StatelessWidget {
+  const _VideoYearLaunchSection();
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.lullabayColors;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: palette.cream,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: palette.sage.withOpacity(0.38)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.movie_creation_outlined, color: palette.primaryDark),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Film roku',
+                  style: LullabayTypography.displayLarge.copyWith(
+                    fontSize: 20,
+                    color: palette.leaf,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Dobrowolne, ręczne klipy do 1 sekundy z dźwiękiem. Sekwencję obejrzysz lokalnie; film udostępnisz dopiero po podglądzie.',
+            style: LullabayTypography.bodyMedium.copyWith(
+              color: palette.mutedText,
+            ),
+          ),
+          const SizedBox(height: 14),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: () => context.push('/film-roku'),
+              icon: const Icon(Icons.movie_creation_outlined),
+              label: const Text('Otwórz lokalny projekt'),
             ),
           ),
         ],

@@ -186,6 +186,48 @@ class _CareLogScreenState extends ConsumerState<CareLogScreen> {
             ],
           ),
         ),
+        const SizedBox(height: 10),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: context.lullabayColors.cream,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: context.lullabayColors.border),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Porównanie własnych wpisów',
+                style: LullabayTypography.bodyMedium.copyWith(
+                  color: context.lullabayColors.charcoal,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Zestaw swoje zapisane karmienia, sen lub pieluchy z poprzednim miesiącem. Bez norm, ocen i porównywania z innymi.',
+                style: LullabayTypography.labelSmall.copyWith(
+                  color: context.lullabayColors.mutedText,
+                  height: 1.4,
+                ),
+              ),
+              const SizedBox(height: 10),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: () => context.push('/opieka/porownanie'),
+                  icon: const Icon(Icons.calendar_month_outlined),
+                  label: const Text('Porównaj miesiące'),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
         if (_supportsAndroidVoiceInput) ...[
           const SizedBox(height: 10),
           const _InfoCard(

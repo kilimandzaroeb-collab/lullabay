@@ -11,6 +11,7 @@ import '../screens/c8_video_capture_screen.dart';
 import '../screens/c8_video_preview_screen.dart';
 import '../screens/c8_video_year_screen.dart';
 import '../screens/c9_soothing_sounds_screen.dart';
+import '../screens/c10_monthly_comparison_screen.dart';
 import '../screens/care_log_screen.dart';
 import '../screens/dashboard_screen.dart';
 import '../screens/guest_demo_screen.dart';
@@ -224,6 +225,13 @@ class AppRouter {
                 ? CareEntryType.feeding
                 : null,
           ),
+        ),
+      ),
+      GoRoute(
+        path: '/opieka/porownanie',
+        builder: (context, state) => const RouteBackScope(
+          fallbackLocation: '/opieka',
+          child: C10MonthlyComparisonScreen(),
         ),
       ),
       GoRoute(

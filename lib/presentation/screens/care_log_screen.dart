@@ -144,6 +144,50 @@ class _CareLogScreenState extends ConsumerState<CareLogScreen> {
               'zdrowotne w osobnej osi czasu. Dziennik nie diagnozuje ani nie '
               'ocenia dziecka.',
         ),
+        if (_supportsAndroidVoiceInput) ...[
+          const SizedBox(height: 10),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: context.lullabayColors.cream,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: context.lullabayColors.border),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Prywatna mapa wspomnień',
+                  style: LullabayTypography.bodyMedium.copyWith(
+                    color: context.lullabayColors.charcoal,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Dodaj ręcznie miejsce ważnego wspomnienia. Lokalizacja urządzenia jest opcjonalna i odczytywana dopiero po dotknięciu; mapa online wymaga osobnego włączenia.',
+                  style: LullabayTypography.labelSmall.copyWith(
+                    color: context.lullabayColors.mutedText,
+                    height: 1.4,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: () => context.push('/opieka/mapa-wspomnien'),
+                    icon: const Icon(Icons.map_outlined),
+                    label: const Text('Otwórz mapę wspomnień'),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(48),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
         const SizedBox(height: 10),
         Container(
           width: double.infinity,

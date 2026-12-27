@@ -12,6 +12,7 @@ import '../screens/c8_video_preview_screen.dart';
 import '../screens/c8_video_year_screen.dart';
 import '../screens/c9_soothing_sounds_screen.dart';
 import '../screens/c10_monthly_comparison_screen.dart';
+import '../screens/c11_memory_map_screen.dart';
 import '../screens/care_log_screen.dart';
 import '../screens/dashboard_screen.dart';
 import '../screens/guest_demo_screen.dart';
@@ -232,6 +233,13 @@ class AppRouter {
         builder: (context, state) => const RouteBackScope(
           fallbackLocation: '/opieka',
           child: C10MonthlyComparisonScreen(),
+        ),
+      ),
+      GoRoute(
+        path: '/opieka/mapa-wspomnien',
+        builder: (context, state) => const RouteBackScope(
+          fallbackLocation: '/opieka',
+          child: C11MemoryMapScreen(),
         ),
       ),
       GoRoute(

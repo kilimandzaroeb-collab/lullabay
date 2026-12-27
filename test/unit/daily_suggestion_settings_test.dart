@@ -100,7 +100,44 @@ void main() {
   );
 
   test(
-    'stare ustawienia bez flagi adaptacji pozostają domyślnie wyłączone',
+    'tryb dyżuru zapisuje się lokalnie i zachowuje zgodę na powiadomienia',
+    () async {
+      final base = DailySuggestionSettings.defaults
+          .withNotificationsEnabled(true)
+          .withAdaptiveTimeEnabled(true);
+      final active = base.withLocalDutyModeActive(true);
+      final repository = DailySuggestionSettingsRepository();
+
+      await repository.save(active);
+      final restored = await repository.load();
+
+      expect(restored.localDutyModeActive, isTrue);
+      expect(restored.notificationsEnabled, isTrue);
+      expect(restored.adaptiveTimeEnabled, isTrue);
+      expect(
+        restored.withLocalDutyModeActive(false).notificationsEnabled,
+        isTrue,
+      );
+      expect(
+        restored.withLocalDutyModeActive(false).adaptiveTimeEnabled,
+        isTrue,
+      );
+      expect(
+        restored.dismissToday(DateTime(2026, 12, 14)).localDutyModeActive,
+        isTrue,
+      );
+      expect(restored.toggleMutedTopic('sleep').localDutyModeActive, isTrue);
+      expect(
+        restored
+            .withFrequency(DailySuggestionFrequency.fewTimesPerWeek)
+            .localDutyModeActive,
+        isTrue,
+      );
+    },
+  );
+
+  test(
+    'stare ustawienia bez flag adaptacji i dyżuru pozostają domyślnie wyłączone',
     () {
       final restored = DailySuggestionSettings.fromJson({
         'frequency': 'daily',
@@ -109,6 +146,7 @@ void main() {
 
       expect(restored.notificationsEnabled, isTrue);
       expect(restored.adaptiveTimeEnabled, isFalse);
+      expect(restored.localDutyModeActive, isFalse);
     },
   );
 }

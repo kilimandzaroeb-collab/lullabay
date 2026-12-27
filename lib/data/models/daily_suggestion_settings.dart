@@ -56,6 +56,7 @@ class DailySuggestionSettings {
   final bool notificationsEnabled;
   final bool adaptiveTimeEnabled;
   final String? dismissedDigestWeek;
+  final bool localDutyModeActive;
 
   DailySuggestionSettings({
     this.frequency = DailySuggestionFrequency.daily,
@@ -64,6 +65,7 @@ class DailySuggestionSettings {
     bool notificationsEnabled = false,
     bool adaptiveTimeEnabled = false,
     this.dismissedDigestWeek,
+    this.localDutyModeActive = false,
   }) : mutedTopicIds = Set<String>.unmodifiable(mutedTopicIds),
        notificationsEnabled =
            notificationsEnabled &&
@@ -107,6 +109,7 @@ class DailySuggestionSettings {
           ? adaptiveTimeEnabled
           : false,
       dismissedDigestWeek: dismissedDigestWeek,
+      localDutyModeActive: localDutyModeActive,
     );
   }
 
@@ -119,6 +122,7 @@ class DailySuggestionSettings {
           value && frequency != DailySuggestionFrequency.importantRemindersOnly,
       adaptiveTimeEnabled: value && adaptiveTimeEnabled,
       dismissedDigestWeek: dismissedDigestWeek,
+      localDutyModeActive: localDutyModeActive,
     );
   }
 
@@ -133,6 +137,19 @@ class DailySuggestionSettings {
           notificationsEnabled &&
           frequency != DailySuggestionFrequency.importantRemindersOnly,
       dismissedDigestWeek: dismissedDigestWeek,
+      localDutyModeActive: localDutyModeActive,
+    );
+  }
+
+  DailySuggestionSettings withLocalDutyModeActive(bool value) {
+    return DailySuggestionSettings(
+      frequency: frequency,
+      mutedTopicIds: mutedTopicIds,
+      dismissedOnDate: dismissedOnDate,
+      notificationsEnabled: notificationsEnabled,
+      adaptiveTimeEnabled: adaptiveTimeEnabled,
+      dismissedDigestWeek: dismissedDigestWeek,
+      localDutyModeActive: value,
     );
   }
 
@@ -146,6 +163,7 @@ class DailySuggestionSettings {
       notificationsEnabled: notificationsEnabled,
       adaptiveTimeEnabled: adaptiveTimeEnabled,
       dismissedDigestWeek: dismissedDigestWeek,
+      localDutyModeActive: localDutyModeActive,
     );
   }
 
@@ -157,6 +175,7 @@ class DailySuggestionSettings {
       notificationsEnabled: notificationsEnabled,
       adaptiveTimeEnabled: adaptiveTimeEnabled,
       dismissedDigestWeek: dismissedDigestWeek,
+      localDutyModeActive: localDutyModeActive,
     );
   }
 
@@ -168,6 +187,7 @@ class DailySuggestionSettings {
       notificationsEnabled: notificationsEnabled,
       adaptiveTimeEnabled: adaptiveTimeEnabled,
       dismissedDigestWeek: weekKey(date),
+      localDutyModeActive: localDutyModeActive,
     );
   }
 
@@ -210,6 +230,7 @@ class DailySuggestionSettings {
       dismissedDigestWeek: json['dismissedDigestWeek'] is String
           ? json['dismissedDigestWeek'] as String
           : null,
+      localDutyModeActive: json['localDutyModeActive'] == true,
     );
   }
 
@@ -220,5 +241,6 @@ class DailySuggestionSettings {
     'notificationsEnabled': notificationsEnabled,
     'adaptiveTimeEnabled': adaptiveTimeEnabled,
     'dismissedDigestWeek': dismissedDigestWeek,
+    'localDutyModeActive': localDutyModeActive,
   };
 }

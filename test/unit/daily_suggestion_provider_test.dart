@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lullabay/core/providers/calendar_providers.dart';
 import 'package:lullabay/core/providers/daily_suggestion_provider.dart';
 import 'package:lullabay/core/providers/profile_providers.dart';
+import 'package:lullabay/data/models/calendar_event.dart';
 import 'package:lullabay/data/models/daily_suggestion_settings.dart';
 import 'package:lullabay/data/models/user_profile.dart';
 import 'package:lullabay/data/repositories/daily_suggestion_notification_open_repository.dart';
@@ -83,6 +84,8 @@ class _MemoryProfileRepository extends UserProfileRepository {
 class _RecordingNotificationService extends CalendarNotificationService {
   final List<bool> synchronizedEnabledValues = [];
   final List<int> synchronizedTimes = [];
+  int calendarSynchronizations = 0;
+  int timeCapsuleSynchronizations = 0;
   bool permissionRequested = false;
   bool launchFromDailySuggestion = false;
 
@@ -95,6 +98,21 @@ class _RecordingNotificationService extends CalendarNotificationService {
   }) async {
     synchronizedEnabledValues.add(enabled);
     synchronizedTimes.add(notificationTimeMinutes);
+  }
+
+  @override
+  Future<void> synchronize(List<CalendarEvent> events) async {
+    calendarSynchronizations++;
+  }
+
+  @override
+  Future<bool> synchronizeTimeCapsuleReminder({
+    required String letterId,
+    required DateTime readAt,
+    required bool enabled,
+  }) async {
+    timeCapsuleSynchronizations++;
+    return true;
   }
 
   @override
@@ -173,6 +191,87 @@ void main() {
 
       expect(enabled, isFalse);
       expect(notificationService.permissionRequested, isFalse);
+    },
+  );
+
+  test(
+    'tryb dyżuru wstrzymuje tylko karty i po wyłączeniu przywraca zgodę',
+    () async {
+      final settingsRepository = _MemorySettingsRepository(
+        DailySuggestionSettings.defaults
+            .withNotificationsEnabled(true)
+            .withAdaptiveTimeEnabled(true),
+      );
+      final notificationService = _RecordingNotificationService();
+      final container = createContainer(
+        settingsRepository: settingsRepository,
+        openHistoryRepository: _MemoryOpenHistoryRepository(),
+        profileRepository: _MemoryProfileRepository(pregnancyProfile),
+        notificationService: notificationService,
+      );
+      addTearDown(container.dispose);
+
+      await container.read(dailySuggestionSettingsProvider.future);
+      final notifier = container.read(dailySuggestionSettingsProvider.notifier);
+
+      expect(await notifier.setLocalDutyModeActive(true), isTrue);
+      final active = container
+          .read(dailySuggestionSettingsProvider)
+          .requireValue;
+      expect(active.localDutyModeActive, isTrue);
+      expect(active.notificationsEnabled, isTrue);
+      expect(active.adaptiveTimeEnabled, isTrue);
+      expect(settingsRepository.settings.notificationsEnabled, isTrue);
+      expect(notificationService.synchronizedEnabledValues.last, isFalse);
+
+      expect(await notifier.enableNotifications(), isFalse);
+      expect(notificationService.permissionRequested, isFalse);
+
+      expect(await notifier.setLocalDutyModeActive(false), isTrue);
+      final resumed = container
+          .read(dailySuggestionSettingsProvider)
+          .requireValue;
+      expect(resumed.localDutyModeActive, isFalse);
+      expect(resumed.notificationsEnabled, isTrue);
+      expect(resumed.adaptiveTimeEnabled, isTrue);
+      expect(notificationService.synchronizedEnabledValues, [
+        true,
+        false,
+        true,
+      ]);
+      expect(notificationService.calendarSynchronizations, 0);
+      expect(notificationService.timeCapsuleSynchronizations, 0);
+    },
+  );
+
+  test(
+    'przy starcie odtwarza pauzę lokalną bez kasowania preferencji',
+    () async {
+      final settingsRepository = _MemorySettingsRepository(
+        DailySuggestionSettings.defaults
+            .withNotificationsEnabled(true)
+            .withAdaptiveTimeEnabled(true)
+            .withLocalDutyModeActive(true),
+      );
+      final notificationService = _RecordingNotificationService();
+      final container = createContainer(
+        settingsRepository: settingsRepository,
+        openHistoryRepository: _MemoryOpenHistoryRepository(),
+        profileRepository: _MemoryProfileRepository(pregnancyProfile),
+        notificationService: notificationService,
+      );
+      addTearDown(container.dispose);
+
+      final restored = await container.read(
+        dailySuggestionSettingsProvider.future,
+      );
+
+      expect(restored.localDutyModeActive, isTrue);
+      expect(restored.notificationsEnabled, isTrue);
+      expect(restored.adaptiveTimeEnabled, isTrue);
+      expect(notificationService.synchronizedEnabledValues.last, isFalse);
+      expect(notificationService.calendarSynchronizations, 0);
+      expect(notificationService.timeCapsuleSynchronizations, 0);
     },
   );
 

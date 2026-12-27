@@ -107,6 +107,7 @@ class DailySuggestionSettingsNotifier
     _pendingNotificationOpen = false;
     if ((launchedFromSuggestion || openedWhileBuilding) &&
         settings.notificationsEnabled &&
+        !settings.localDutyModeActive &&
         settings.adaptiveTimeEnabled) {
       try {
         await ref
@@ -155,7 +156,8 @@ class DailySuggestionSettingsNotifier
 
   Future<bool> enableNotifications() async {
     final current = state.asData?.value ?? await future;
-    if (current.frequency == DailySuggestionFrequency.importantRemindersOnly) {
+    if (current.frequency == DailySuggestionFrequency.importantRemindersOnly ||
+        current.localDutyModeActive) {
       return false;
     }
     UserProfile? profile;
@@ -187,6 +189,63 @@ class DailySuggestionSettingsNotifier
     await _queueUpdate((current) => current.withNotificationsEnabled(false));
     final updated = state.asData?.value;
     if (updated != null) await _synchronize(updated);
+  }
+
+  /// Pauses only optional daily-suggestion notifications on this device.
+  /// Calendar and time-capsule reminders are not part of this schedule.
+  Future<bool> setLocalDutyModeActive(bool active) async {
+    final current = state.asData?.value ?? await future;
+    if (current.localDutyModeActive == active) return true;
+    if (active &&
+        (!current.notificationsEnabled ||
+            current.frequency ==
+                DailySuggestionFrequency.importantRemindersOnly)) {
+      return false;
+    }
+
+    if (active) {
+      // Cancel first so a failed cancellation does not persist a false promise.
+      await ref
+          .read(calendarNotificationServiceProvider)
+          .synchronizeDailySuggestionNotifications(
+            frequency: current.frequency,
+            enabled: false,
+          );
+      try {
+        await _queueUpdate(
+          (settings) => settings.withLocalDutyModeActive(true),
+        );
+      } catch (_) {
+        try {
+          await _synchronize(current);
+        } catch (_) {
+          // Report the original local persistence failure; next startup retries.
+        }
+        rethrow;
+      }
+      return true;
+    }
+
+    await _queueUpdate((settings) => settings.withLocalDutyModeActive(false));
+    final updated = state.asData?.value;
+    if (updated == null) return false;
+    try {
+      await _synchronize(updated);
+      return true;
+    } catch (_) {
+      // Keep the local duty setting active unless restoring the base schedule
+      // succeeds; do not imply that card notifications have resumed.
+      try {
+        await _queueUpdate(
+          (settings) => settings.withLocalDutyModeActive(true),
+        );
+        final reverted = state.asData?.value;
+        if (reverted != null) await _synchronize(reverted);
+      } catch (_) {
+        // A later startup retries synchronization from the persisted setting.
+      }
+      rethrow;
+    }
   }
 
   /// Enables local time adaptation only while optional card notifications are on.
@@ -240,7 +299,11 @@ class DailySuggestionSettingsNotifier
       _pendingNotificationOpen = true;
       return;
     }
-    if (!current.notificationsEnabled || !current.adaptiveTimeEnabled) return;
+    if (!current.notificationsEnabled ||
+        current.localDutyModeActive ||
+        !current.adaptiveTimeEnabled) {
+      return;
+    }
 
     try {
       await ref
@@ -268,11 +331,13 @@ class DailySuggestionSettingsNotifier
     final now = DateTime.now();
     var notificationTimeMinutes =
         DailySuggestionOpenTimeAdapter.defaultTimeMinutes;
+    final cardNotificationsEnabled =
+        settings.notificationsEnabled && !settings.localDutyModeActive;
     try {
       final timestamps = await ref
           .read(dailySuggestionNotificationOpenRepositoryProvider)
           .loadRecentOpenTimestamps(now: now);
-      if (settings.notificationsEnabled && settings.adaptiveTimeEnabled) {
+      if (cardNotificationsEnabled && settings.adaptiveTimeEnabled) {
         notificationTimeMinutes =
             DailySuggestionOpenTimeAdapter.typicalTimeMinutes(
               timestamps,
@@ -288,7 +353,7 @@ class DailySuggestionSettingsNotifier
         .read(calendarNotificationServiceProvider)
         .synchronizeDailySuggestionNotifications(
           frequency: settings.frequency,
-          enabled: settings.notificationsEnabled,
+          enabled: cardNotificationsEnabled,
           notificationTimeMinutes: notificationTimeMinutes,
           skipToday:
               skipToday ||

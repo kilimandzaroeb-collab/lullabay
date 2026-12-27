@@ -20,25 +20,42 @@ void main() {
     );
   });
 
-  test('ustawienie jest lokalne i zachowuje wybór po ponownym odczycie', () async {
-    final repository = GentleFeedbackPreferenceRepository();
-    const enabled = GentleFeedbackPreference(enabled: true);
+  test(
+    'ustawienie jest lokalne i zachowuje wybór po ponownym odczycie',
+    () async {
+      final repository = GentleFeedbackPreferenceRepository();
+      const enabled = GentleFeedbackPreference(enabled: true);
 
-    await repository.save(enabled);
+      await repository.save(enabled);
 
-    expect(await repository.load(), enabled);
-    expect(
-      (await repository.load()).careLogConfirmation,
-      'Wpis zapisano. Dziękujemy za ten mały krok.',
-    );
-  });
+      expect(await repository.load(), enabled);
+      expect(
+        (await repository.load()).careLogConfirmation,
+        'Wpis zapisano. Dziękujemy za ten mały krok.',
+      );
+    },
+  );
 
   test('komunikat nie używa punktów, serii ani porównań', () {
-    final message =
-        const GentleFeedbackPreference(enabled: true).careLogConfirmation;
+    final message = const GentleFeedbackPreference(
+      enabled: true,
+    ).careLogConfirmation;
 
     expect(message, isNot(contains('punkt')));
     expect(message, isNot(contains('seria')));
     expect(message, isNot(contains('lepiej')));
+  });
+
+  test('jawny wpis głosowy otrzymuje potwierdzenie zależne od zgody', () {
+    expect(
+      const GentleFeedbackPreference().confirmationForCareLog(voiceEntry: true),
+      'Zapisano wpis karmienia.',
+    );
+    expect(
+      const GentleFeedbackPreference(
+        enabled: true,
+      ).confirmationForCareLog(voiceEntry: true),
+      'Wpis zapisano. Dziękujemy za ten mały krok.',
+    );
   });
 }

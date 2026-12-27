@@ -7,9 +7,13 @@ class GentleFeedbackPreference {
 
   const GentleFeedbackPreference({this.enabled = false});
 
-  String get careLogConfirmation => enabled
-      ? 'Wpis zapisano. Dziękujemy za ten mały krok.'
-      : 'Wpis zapisano na tym urządzeniu.';
+  String get careLogConfirmation => confirmationForCareLog();
+
+  String confirmationForCareLog({bool voiceEntry = false}) {
+    if (enabled) return 'Wpis zapisano. Dziękujemy za ten mały krok.';
+    if (voiceEntry) return 'Zapisano wpis karmienia.';
+    return 'Wpis zapisano na tym urządzeniu.';
+  }
 
   GentleFeedbackPreference copyWith({bool? enabled}) =>
       GentleFeedbackPreference(enabled: enabled ?? this.enabled);

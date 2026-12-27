@@ -618,9 +618,9 @@ class _CareLogScreenState extends ConsumerState<CareLogScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            voiceTranscript == null
-                ? feedback.careLogConfirmation
-                : 'Zapisano wpis karmienia.',
+            feedback.confirmationForCareLog(
+              voiceEntry: voiceTranscript != null,
+            ),
           ),
           action: voiceTranscript == null
               ? null

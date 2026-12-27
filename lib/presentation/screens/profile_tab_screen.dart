@@ -192,6 +192,8 @@ class ProfileTabScreen extends ConsumerWidget {
                 const SizedBox(height: 24),
                 const _VideoYearLaunchSection(),
                 const SizedBox(height: 24),
+                const _C9SoothingSoundsLaunchSection(),
+                const SizedBox(height: 24),
                 const _GuestDemoLaunchSection(),
                 const SizedBox(height: 24),
                 const _ShareCardLaunchSection(),
@@ -531,6 +533,60 @@ class _VideoYearLaunchSection extends StatelessWidget {
               onPressed: () => context.push('/film-roku'),
               icon: const Icon(Icons.movie_creation_outlined),
               label: const Text('Otwórz lokalny projekt'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _C9SoothingSoundsLaunchSection extends StatelessWidget {
+  const _C9SoothingSoundsLaunchSection();
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.lullabayColors;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: palette.cream,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: palette.sage.withOpacity(0.38)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.graphic_eq, color: palette.primaryDark),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Dźwięki tła',
+                  style: LullabayTypography.displayLarge.copyWith(
+                    fontSize: 20,
+                    color: palette.leaf,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Lokalne, syntetyczne szumy z ograniczonym timerem i stopniowym wyciszeniem. Bez nagrań i bez obietnic dotyczących snu.',
+            style: LullabayTypography.bodyMedium.copyWith(
+              color: palette.mutedText,
+            ),
+          ),
+          const SizedBox(height: 14),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: () => context.push('/dzwieki-tla'),
+              icon: const Icon(Icons.graphic_eq),
+              label: const Text('Otwórz dźwięki tła'),
             ),
           ),
         ],

@@ -146,9 +146,12 @@ class _ParentVoiceStoriesScreenState extends State<ParentVoiceStoriesScreen>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state != AppLifecycleState.resumed && _isRecording && !_isSaving) {
+    if (state == AppLifecycleState.resumed) return;
+    if (_isRecording && !_isSaving) {
       unawaited(_cancelRecording(showSnackBar: false));
     }
+    final player = _player;
+    if (player != null) unawaited(player.stop());
   }
 
   Future<void> _loadStories() async {

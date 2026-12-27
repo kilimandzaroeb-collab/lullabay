@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:just_audio_background/just_audio_background.dart';
 
 import 'core/design/app_theme.dart';
 import 'core/providers/c8_video_providers.dart';
@@ -14,8 +15,18 @@ import 'core/settings/theme_mode_preference.dart';
 import 'data/models/user_profile.dart';
 import 'presentation/routing/app_router.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+    await JustAudioBackground.init(
+      androidNotificationChannelId: 'lullabay.c9.audio.playback',
+      androidNotificationChannelName: 'Odtwarzanie dźwięku',
+      androidNotificationChannelDescription:
+          'Sterowanie aktywnym odtwarzaniem dźwięku w tle.',
+      androidNotificationOngoing: true,
+      androidStopForegroundOnPause: false,
+    );
+  }
   runApp(const ProviderScope(child: LullabayApp()));
 }
 

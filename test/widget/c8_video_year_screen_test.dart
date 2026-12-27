@@ -12,14 +12,11 @@ import 'package:lullabay/presentation/screens/c8_video_year_screen.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  tearDown(() {
-    debugDefaultTargetPlatformOverride = null;
-  });
-
   testWidgets('shows the unsupported-platform message outside Android', (
     tester,
   ) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -47,6 +44,7 @@ void main() {
     'shows the local-daily capture limit and empty-project note on Android',
     (tester) async {
       debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
       await tester.pumpWidget(
         ProviderScope(
           overrides: [

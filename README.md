@@ -57,6 +57,12 @@ Nie commituj keystore ani haseł. Ustalony `applicationId` powinien pozostać ni
 - [Konfiguracja przypomnień Androida](docs/notifications_android_setup.md)
 - [Statyczny audyt UX/UI i lista poprawek](docs/audyt_ux_ui_funkcjonalny_2026-12-12.md)
 
+## Bieżący zakres i funkcje odłożone
+
+Priorytetem bieżącego etapu jest doprowadzenie obecnej, lokalnej/offline aplikacji do działającego i weryfikowalnego stanu. Do czasu osobnej decyzji nie dodajemy nowych usług zewnętrznych integrujących się z aplikacją.
+
+- **B6 — link do współdzielonych zadań:** odłożone na przyszłość. Kod backendu w `functions/` i dokumentacja pozostają jako materiał do ewentualnego powrotu, ale aplikacja Flutter nie jest zintegrowana z Firebase. W bieżącym etapie nie konfigurujemy Firebase, nie łączymy UI z Cloud Functions i nie wdrażamy tej funkcji. Wrócić do tematu po uruchomieniu i sprawdzeniu obecnej aplikacji oraz po osobnym potwierdzeniu zakresu.
+
 ## Status
 
-Kod i dokumentacja są rozwijane. Ostatnie poprawki (w tym tryb Jasny/Ciemny/System dostępny w zakładce Profil) zostały sprawdzone statycznie, ale nie potwierdzono ich przez `flutter analyze`, `flutter test`, build ani próbę na urządzeniu. Podpis produkcyjny wymaga osobnej konfiguracji; aplikacji nie należy traktować jako gotowej do publikacji.
+Kod i dokumentacja są rozwijane. Testy backendu Node (10/10) i kontrola składni przeszły; część testów Fluttera również przeszła, ale pełne `flutter analyze` i `flutter test` nie są potwierdzone. W środowisku audytu kompilator Dart był zabijany z powodu braku pamięci, więc pełna suite wymaga ponowienia na odpowiednim runnerze. Build Androida i próba na urządzeniu nie zostały wykonane — środowisko nie ma Android SDK ani kompletnego wrappera/systemowego Gradle. Podpis produkcyjny wymaga osobnej konfiguracji; aplikacji nie należy traktować jako gotowej do publikacji.

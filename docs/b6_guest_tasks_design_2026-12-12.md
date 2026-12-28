@@ -4,6 +4,8 @@
 
 **Stan:** pierwszy wycinek kodu źródłowego; linki nie są aktywne i nie zostały wdrożone.
 
+**Decyzja zakresowa (2026-12-12):** B6 jest odłożone na przyszłość. Priorytetem jest uruchomienie i sprawdzenie obecnej aplikacji, bez dodawania teraz Firebase ani innych nowych usług integrujących się z aplikacją. Backend i projekt techniczny pozostają w repo jako materiał referencyjny; nie konfigurować projektu Firebase, nie łączyć Fluttera z Functions i nie wdrażać tej funkcji, dopóki zakres nie zostanie osobno wznowiony.
+
 **Powiązane wymaganie:** `docs/roadmap_dodatkowe_wymagania_2026-12-12.md`, B6.
 
 ## Uzgodniony przepływ
@@ -52,9 +54,9 @@ Przed wydaniem trzeba wybrać domenę HTTPS, skonfigurować zweryfikowany Androi
 - W Flutterze jest ekran przygotowania zadań i podglądu, wejście dla prototypowego URI oraz wpis w profilu. Przycisk tworzenia linku jest wyłączony, ekran gościa niczego nie realizuje, a Flutter nie wywołuje jeszcze funkcji Firebase.
 - Nie utworzono `google-services.json`, `firebase_options.dart`, konfiguracji App Check, domeny ani sekretu `B6_CODE_PEPPER`. Funkcje nie są wdrożone.
 
-## Konfiguracja przed testem serwerowym
+## Warunki ewentualnego wznowienia (nie są zadaniami bieżącego etapu)
 
-1. Użytkownik zaakceptował plan Firebase Blaze jako bramkę do wdrożenia. Przed włączeniem projektu nadal ustawić alert budżetowy i sprawdzić bieżące ceny; Blaze jest pay-as-you-go, a limity bezpłatne nie są limitem wydatków.
+1. Użytkownik wcześniej zaakceptował plan Firebase Blaze jako możliwą bramkę przyszłego wdrożenia. Decyzja zakresowa z 2026-12-12 odkłada integrację; obecnie nie tworzyć projektu ani nie włączać rozliczeń. Jeśli funkcja zostanie kiedyś wznowiona, przed aktywacją sprawdzić bieżące ceny i ustawić alert budżetowy; Blaze jest pay-as-you-go, a limity bezpłatne nie są limitem wydatków.
 2. Utworzyć/wybrać projekt Firebase i bazę Firestore w regionie UE; sprawdzić zgodność regionu bazy z `europe-central2` użytym przez Functions przed pierwszym wdrożeniem.
 3. Ustawić `B6_CODE_PEPPER` jako sekret Cloud Functions, używając losowej wartości o długości co najmniej 32 bajtów; nie zapisywać jej w repozytorium, pliku aplikacji ani w parametrach `--dart-define`.
 4. Włączyć i skonfigurować App Check dla Androida (Play Integrity; podczas lokalnych testów bezpieczny debug token). Nie obniżać `enforceAppCheck` w produkcji.

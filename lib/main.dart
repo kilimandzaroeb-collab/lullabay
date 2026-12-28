@@ -23,7 +23,7 @@ Future<void> main() async {
       androidNotificationChannelName: 'Odtwarzanie dźwięku',
       androidNotificationChannelDescription:
           'Sterowanie aktywnym odtwarzaniem dźwięku w tle.',
-      androidNotificationOngoing: true,
+      androidNotificationOngoing: false,
       androidStopForegroundOnPause: false,
     );
   }

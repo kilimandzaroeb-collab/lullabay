@@ -456,7 +456,7 @@ class _UnsupportedVideoPlatform extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Text(
-          'Nagrywanie C8 jest obecnie dostępne tylko na Androidzie.',
+          'Nagrywanie filmów jest obecnie dostępne tylko na Androidzie.',
           textAlign: TextAlign.center,
         ),
       ),

@@ -155,7 +155,7 @@ class _C10MonthlyComparisonScreenState
         ),
         const SizedBox(height: 14),
         Text(
-          'Bieżący miesiąc jest niepełny i kończy się w chwili otwarcia. '
+          'Dane za bieżący miesiąc obejmują okres do chwili otwarcia; miesiąc nie jest jeszcze pełny. '
           'Pokazujemy surowe wpisy z okresów o różnej długości — bez '
           'przeliczania na normę, rankingu, oceny ani strzałki trendu.',
           style: LullabayTypography.labelSmall.copyWith(
@@ -166,8 +166,8 @@ class _C10MonthlyComparisonScreenState
         if (_selectedMetric == C10ComparisonMetric.sleepDuration) ...[
           const SizedBox(height: 8),
           Text(
-            'Czas snu sumujemy tylko z wpisów z jawnym końcem lub dodatnim '
-            'czasem trwania. Niepełnych wpisów nie szacujemy.',
+            'Czas snu sumujemy na podstawie wpisów z jawną godziną zakończenia '
+            'lub dodatnim czasem trwania. Nie szacujemy niepełnych wpisów.',
             style: LullabayTypography.labelSmall.copyWith(
               color: palette.mutedText,
               height: 1.45,

@@ -32,7 +32,7 @@ class CareFeedingWidgetPreferencesSection extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Widget: czas od karmienia',
+            'Widżet: czas od karmienia',
             style: LullabayTypography.displayLarge.copyWith(
               fontSize: 20,
               color: context.lullabayColors.leaf,
@@ -40,8 +40,8 @@ class CareFeedingWidgetPreferencesSection extends ConsumerWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            'Dobrowolny podgląd czasu od ostatniego lokalnie zapisanego wpisu karmienia. '
-            'Widget nie pokazuje sposobu, ilości ani notatek i niczego nie dopisuje do dziennika.',
+            'Dobrowolny podgląd czasu, jaki upłynął od ostatniego zapisanego karmienia. '
+            'Widżet nie pokazuje sposobu karmienia, ilości ani notatek i niczego nie dopisuje do dziennika.',
             style: LullabayTypography.labelSmall.copyWith(
               color: context.lullabayColors.mutedText,
               height: 1.45,
@@ -51,9 +51,9 @@ class CareFeedingWidgetPreferencesSection extends ConsumerWidget {
           const _CareFeedingWidgetPreview(),
           const SizedBox(height: 8),
           Text(
-            'Widget jest skonfigurowany dla ekranu głównego, nie ekranu blokady. '
+            'Widżet jest przeznaczony na ekran główny, nie na ekran blokady. '
             'Na Androidzie 16+ metadane dodatkowo wykluczają ekran blokady; '
-            'rzeczywiste możliwości zależą od wersji Androida i launchera.',
+            'dostępne opcje zależą od wersji Androida i urządzenia.',
             style: LullabayTypography.labelSmall.copyWith(
               color: context.lullabayColors.mutedText,
               height: 1.45,
@@ -71,8 +71,8 @@ class CareFeedingWidgetPreferencesSection extends ConsumerWidget {
                   title: const Text('Włącz wyświetlanie czasu'),
                   subtitle: Text(
                     enabled
-                        ? 'Włączono. Każdy, kto widzi ekran główny, może zobaczyć ten czas.'
-                        : 'Wyłączone domyślnie. Włącz tylko wtedy, gdy chcesz używać widgetu.',
+                        ? 'Włączono. Każda osoba mająca dostęp do ekranu głównego może odczytać ten czas.'
+                        : 'Domyślnie wyłączony. Włącz go tylko wtedy, gdy chcesz korzystać z widżetu.',
                     style: LullabayTypography.labelSmall.copyWith(
                       color: context.lullabayColors.mutedText,
                     ),
@@ -109,7 +109,7 @@ class CareFeedingWidgetPreferencesSection extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Nie udało się wczytać ustawienia widgetu.',
+                  'Nie udało się wczytać ustawienia widżetu.',
                   style: LullabayTypography.labelSmall.copyWith(
                     color: context.lullabayColors.mutedText,
                   ),
@@ -137,7 +137,7 @@ class CareFeedingWidgetPreferencesSection extends ConsumerWidget {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Nie udało się zapisać ustawienia widgetu.'),
+          content: Text('Nie udało się zapisać ustawienia widżetu.'),
         ),
       );
     }
@@ -152,7 +152,9 @@ class CareFeedingWidgetPreferencesSection extends ConsumerWidget {
     if (supported) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Dokończ dodawanie w oknie launchera Androida.'),
+          content: Text(
+            'Dokończ dodawanie w oknie wyświetlonym przez Androida.',
+          ),
         ),
       );
       return;
@@ -161,11 +163,11 @@ class CareFeedingWidgetPreferencesSection extends ConsumerWidget {
     await showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Dodaj widget ręcznie'),
+        title: const Text('Dodaj widżet ręcznie'),
         content: const Text(
-          'Ten launcher nie udostępnia bezpośredniego dodawania z aplikacji. '
+          'Na tym urządzeniu nie można dodać widżetu bezpośrednio z aplikacji. '
           'Na ekranie głównym przytrzymaj puste miejsce, otwórz „Widżety” i wybierz '
-          'Lullabay. Obsługa zależy od urządzenia i launchera.',
+          'Lullabay. Sposób dodawania zależy od urządzenia i ekranu głównego.',
         ),
         actions: [
           TextButton(
@@ -205,14 +207,14 @@ class _CareFeedingWidgetPreview extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'Czas od ostatniego wpisu karmienia',
+            'Czas od ostatniego karmienia',
             style: LullabayTypography.labelSmall.copyWith(
               color: context.lullabayColors.charcoal,
             ),
           ),
           const SizedBox(height: 4),
           Text(
-            '1:23:45 temu',
+            '1 godz. 23 min 45 s temu',
             style: LullabayTypography.displayLarge.copyWith(
               fontSize: 25,
               color: context.lullabayColors.leaf,

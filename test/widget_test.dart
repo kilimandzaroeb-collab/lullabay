@@ -20,6 +20,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Witaj w Lullabay'), findsOneWidget);
+    expect(find.text('Pokaż aplikację bliskiej osobie'), findsNothing);
   });
 
   testWidgets('systemowy Wstecz cofa krok onboardingu', (tester) async {
@@ -36,8 +37,9 @@ void main() {
     expect(find.text('Krok 1 z 5'), findsOneWidget);
   });
 
-  testWidgets('wybór ciemnego motywu w Profilu zmienia i zapisuje ustawienie',
-      (tester) async {
+  testWidgets('wybór ciemnego motywu w Profilu zmienia i zapisuje ustawienie', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({
       'lullabay_user_profile': jsonEncode({
         'status': 'knowledge',
@@ -54,6 +56,20 @@ void main() {
     final themeSelector = find.byType(SegmentedButton);
     await tester.ensureVisible(themeSelector);
     expect(tester.getSize(themeSelector).height, greaterThanOrEqualTo(48));
+    expect(
+      find.descendant(of: themeSelector, matching: find.text('Jasny')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: themeSelector, matching: find.text('Ciemny')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: themeSelector, matching: find.text('System')),
+      findsNothing,
+    );
+    expect(find.text('Pokaż aplikację bliskiej osobie'), findsNothing);
+    expect(find.text('Trzy zadania dla bliskiej osoby'), findsNothing);
     await tester.tap(find.text('Ciemny'));
     await tester.pumpAndSettle();
 

@@ -4,8 +4,6 @@ import '../../data/models/c8_video_project.dart';
 import '../../data/models/care_entry.dart';
 import '../../data/repositories/user_profile_repository.dart';
 import '../screens/ask_screen.dart';
-import '../screens/b6_guest_task_screen.dart';
-import '../screens/b6_task_share_screen.dart';
 import '../screens/calendar_screen.dart';
 import '../screens/c8_video_capture_screen.dart';
 import '../screens/c8_video_preview_screen.dart';
@@ -15,7 +13,6 @@ import '../screens/c10_monthly_comparison_screen.dart';
 import '../screens/c11_memory_map_screen.dart';
 import '../screens/care_log_screen.dart';
 import '../screens/dashboard_screen.dart';
-import '../screens/guest_demo_screen.dart';
 import '../screens/health_timeline_screen.dart';
 import '../screens/knowledge_screen.dart';
 import '../screens/main_shell.dart';
@@ -35,16 +32,10 @@ class AppRouter {
     initialLocation: '/',
     // Bez profilu → onboarding. Z profilem → powłoka z dolną nawigacją.
     redirect: (context, state) async {
-      // The B6 guest entry is a deliberately isolated route: do not read the
-      // device owner's local profile just to decide whether a guest can enter.
-      final isB6Guest = state.matchedLocation == '/b6/guest';
-      if (isB6Guest) return null;
-
       final repo = UserProfileRepository();
       final profile = await repo.getProfile();
       final isOnboarding = state.matchedLocation == '/onboarding';
-      final isGuestDemo = state.matchedLocation == '/pokaz';
-      if (profile == null && !isOnboarding && !isGuestDemo) {
+      if (profile == null && !isOnboarding) {
         return '/onboarding';
       }
       if (profile != null && isOnboarding) return '/';
@@ -104,26 +95,6 @@ class AppRouter {
       GoRoute(
         path: '/onboarding',
         builder: (context, state) => const OnboardingScreen(),
-      ),
-      GoRoute(
-        path: '/pokaz',
-        builder: (context, state) => GuestDemoScreen(
-          fallbackLocation: state.extra is String
-              ? state.extra as String
-              : '/onboarding',
-        ),
-      ),
-      GoRoute(
-        path: '/b6/guest',
-        builder: (context, state) =>
-            B6GuestTaskScreen(inviteToken: state.uri.queryParameters['token']),
-      ),
-      GoRoute(
-        path: '/b6/share',
-        builder: (context, state) => const RouteBackScope(
-          fallbackLocation: '/profil',
-          child: B6TaskShareScreen(),
-        ),
       ),
       GoRoute(
         path: '/karta-wsparcia',

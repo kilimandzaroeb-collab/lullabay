@@ -95,7 +95,7 @@ class _LullabayAppState extends ConsumerState<LullabayApp>
     });
     final preference =
         ref.watch(themeModePreferenceProvider).asData?.value ??
-        ThemeModePreference.system;
+        ThemeModePreference.light;
     final nightMode = ref.watch(nightFeedingModeProvider).asData?.value;
     final localNow =
         ref.watch(localClockProvider).asData?.value ?? DateTime.now();

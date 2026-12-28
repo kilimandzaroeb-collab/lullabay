@@ -221,7 +221,7 @@ class _StageTimelineViewState extends State<_StageTimelineView> {
           icon: Icons.info_outline,
           title: 'Zakres dostępnej treści',
           message:
-              'Wybrany tydzień to $_selectedWeek. Materiał poniżej obejmuje '
+              'Wybrano $_selectedWeek. tydzień ciąży. Materiał poniżej obejmuje '
               'cały zakres tygodni $contentRange — obecne dane nie zawierają '
               'osobnego opisu każdego tygodnia.',
         ),
@@ -673,7 +673,7 @@ class _GeneralKnowledgeOverview extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Wiedza, którą wybierasz sama lub sam',
+            'Wiedza, którą wybierasz samodzielnie',
             style: LullabayTypography.displayLarge.copyWith(
               fontSize: 22,
               color: context.lullabayColors.charcoal,

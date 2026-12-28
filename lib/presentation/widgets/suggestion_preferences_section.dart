@@ -225,7 +225,7 @@ class SuggestionPreferencesSection extends ConsumerWidget {
                   ),
                   const SizedBox(height: 3),
                   Text(
-                    'Zapisujemy wyłącznie lokalne znaczniki czasu jawnych otwarć. Nie liczymy dostarczeń, braku reakcji ani przypomnień kalendarza. Pory używamy tylko do harmonogramu — nie wnioskujemy z niej o zdrowiu ani sytuacji rodziny. Po wyłączeniu historia pozostaje do resetu lub wygaśnięcia po 30 dniach.',
+                    'Zapisujemy lokalnie tylko datę i godzinę otwarcia karty. Nie sprawdzamy, czy powiadomienie dotarło ani czy na nie zareagowano; nie uwzględniamy też przypomnień z kalendarza. Godzinę wykorzystujemy tylko w harmonogramie — nie wyciągamy z niej wniosków o zdrowiu ani sytuacji rodziny. Po wyłączeniu historia pozostaje zapisana, dopóki nie wyzerujesz jej ręcznie lub nie minie 30 dni.',
                     style: LullabayTypography.labelSmall.copyWith(
                       color: context.lullabayColors.mutedText,
                       height: 1.4,

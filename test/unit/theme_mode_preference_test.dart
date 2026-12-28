@@ -12,24 +12,30 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  test('motyw domyślny i nieznana wartość używają ustawienia System', () async {
-    final repository = ThemeModePreferenceRepository();
+  test(
+    'brak preferencji, stary motyw systemowy i błędna wartość dają jasny',
+    () async {
+      final repository = ThemeModePreferenceRepository();
 
-    expect(await repository.load(), ThemeModePreference.system);
-    expect(
-      ThemeModePreference.fromStorage('future-value'),
-      ThemeModePreference.system,
-    );
-  });
+      expect(await repository.load(), ThemeModePreference.light);
+      expect(
+        ThemeModePreference.fromStorage('system'),
+        ThemeModePreference.light,
+      );
+      expect(
+        ThemeModePreference.fromStorage('future-value'),
+        ThemeModePreference.light,
+      );
+    },
+  );
 
-  test('każda opcja mapuje się na prawidłowy ThemeMode', () {
+  test('dostępne są tylko jawne motywy jasny i ciemny', () {
     expect(ThemeModePreference.light.toThemeMode(), ThemeMode.light);
     expect(ThemeModePreference.dark.toThemeMode(), ThemeMode.dark);
-    expect(ThemeModePreference.system.toThemeMode(), ThemeMode.system);
-    expect(
-      ThemeModePreference.values.map((mode) => mode.label).toList(),
-      ['Jasny', 'Ciemny', 'System'],
-    );
+    expect(ThemeModePreference.values.map((mode) => mode.label).toList(), [
+      'Jasny',
+      'Ciemny',
+    ]);
   });
 
   test('wybrany motyw jest zapisywany i odczytywany lokalnie', () async {

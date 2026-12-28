@@ -465,7 +465,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Zachowaj odczytane i napraw'),
+            child: const Text('Zachowaj wydarzenia i napraw kalendarz'),
           ),
         ],
       ),
@@ -946,7 +946,7 @@ class _CalendarEventCard extends StatelessWidget {
                   if (event.status == CalendarEventStatus.scheduled) ...[
                     const PopupMenuItem(
                       value: 'edit',
-                      child: Text('Edytuj / przełóż'),
+                      child: Text('Edytuj lub przełóż'),
                     ),
                     const PopupMenuItem(
                       value: 'complete',

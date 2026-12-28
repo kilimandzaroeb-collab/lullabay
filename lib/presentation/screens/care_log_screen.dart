@@ -251,7 +251,7 @@ class _CareLogScreenState extends ConsumerState<CareLogScreen> {
               ),
               const SizedBox(height: 4),
               Text(
-                'Zestaw swoje zapisane karmienia, sen lub pieluchy z poprzednim miesiącem. Bez norm, ocen i porównywania z innymi.',
+                'Porównaj swoje wpisy o karmieniu, śnie lub pieluchach z wpisami z poprzedniego miesiąca. Bez norm, ocen i porównywania z innymi.',
                 style: LullabayTypography.labelSmall.copyWith(
                   color: context.lullabayColors.mutedText,
                   height: 1.4,
@@ -1509,7 +1509,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
               if (_feedingMethods.isEmpty) ...[
                 const SizedBox(height: 4),
                 Text(
-                  'Wybierz sposób karmienia — nie został zgadnięty z wypowiedzi.',
+                  'Wybierz sposób karmienia — aplikacja nie rozpoznała go na podstawie wypowiedzi.',
                   style: LullabayTypography.labelSmall.copyWith(
                     color: context.lullabayColors.mutedText,
                   ),
@@ -1642,7 +1642,7 @@ class _CareEntryEditorDialogState extends State<CareEntryEditorDialog> {
                         Icons.swap_horiz_rounded,
                         size: isNightFeedingMode ? 22 : 18,
                       ),
-                      label: const Text('Zmień stronę'),
+                      label: const Text('Zmień stronę karmienia'),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: context.lullabayColors.primaryDark,
                         side: BorderSide(color: context.lullabayColors.border),

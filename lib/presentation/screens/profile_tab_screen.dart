@@ -191,11 +191,7 @@ class ProfileTabScreen extends ConsumerWidget {
                 const SizedBox(height: 24),
                 const _C9SoothingSoundsLaunchSection(),
                 const SizedBox(height: 24),
-                const _GuestDemoLaunchSection(),
-                const SizedBox(height: 24),
                 const _ShareCardLaunchSection(),
-                const SizedBox(height: 24),
-                const _B6TaskShareLaunchSection(),
                 const SizedBox(height: 24),
                 const _ThemeModePreferencesSection(),
                 const SizedBox(height: 24),
@@ -572,7 +568,7 @@ class _C9SoothingSoundsLaunchSection extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'Lokalne, syntetyczne szumy z ograniczonym timerem i stopniowym wyciszeniem. Bez nagrań i bez obietnic dotyczących snu.',
+            'Lokalne, syntetyczne szumy z ograniczonym czasem działania i stopniowym wyciszeniem. Bez nagrań i bez obietnic dotyczących snu.',
             style: LullabayTypography.bodyMedium.copyWith(
               color: palette.mutedText,
             ),
@@ -631,108 +627,6 @@ class _ShareCardLaunchSection extends StatelessWidget {
               onPressed: () => context.push('/karta-wsparcia'),
               icon: const Icon(Icons.ios_share_outlined),
               label: const Text('Przygotuj kartę'),
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size.fromHeight(52),
-                foregroundColor: palette.leaf,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _B6TaskShareLaunchSection extends StatelessWidget {
-  const _B6TaskShareLaunchSection();
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.lullabayColors;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: palette.cream,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: palette.sage.withOpacity(0.38)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Trzy zadania dla bliskiej osoby',
-            style: LullabayTypography.displayLarge.copyWith(
-              fontSize: 20,
-              color: palette.leaf,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'Przygotuj ograniczony zestaw zadań do podglądu. Link bez konta i wysyłanie odpowiedzi zostaną włączone po konfiguracji serwera.',
-            style: LullabayTypography.labelSmall.copyWith(
-              color: palette.mutedText,
-              height: 1.45,
-            ),
-          ),
-          const SizedBox(height: 12),
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton.icon(
-              onPressed: () => context.push('/b6/share'),
-              icon: const Icon(Icons.volunteer_activism_outlined),
-              label: const Text('Przygotuj trzy zadania'),
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size.fromHeight(52),
-                foregroundColor: palette.leaf,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _GuestDemoLaunchSection extends StatelessWidget {
-  const _GuestDemoLaunchSection();
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.lullabayColors;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: palette.cream,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: palette.sage.withOpacity(0.38)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Pokaż aplikację bliskiej osobie',
-            style: LullabayTypography.displayLarge.copyWith(
-              fontSize: 20,
-              color: palette.leaf,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'Trzy krótkie ekrany z dużym tekstem i wyłącznie przykładowymi danymi. Pokaz niczego nie zapisuje.',
-            style: LullabayTypography.labelSmall.copyWith(
-              color: palette.mutedText,
-              height: 1.45,
-            ),
-          ),
-          const SizedBox(height: 12),
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton.icon(
-              onPressed: () => context.push('/pokaz', extra: '/profil'),
-              icon: const Icon(Icons.visibility_outlined),
-              label: const Text('Otwórz pokaz'),
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size.fromHeight(52),
                 foregroundColor: palette.leaf,
@@ -842,7 +736,7 @@ class _ThemeModePreferencesSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final preferenceAsync = ref.watch(themeModePreferenceProvider);
     final preference =
-        preferenceAsync.asData?.value ?? ThemeModePreference.system;
+        preferenceAsync.asData?.value ?? ThemeModePreference.light;
     final palette = context.lullabayColors;
 
     return Container(
@@ -865,7 +759,7 @@ class _ThemeModePreferencesSection extends ConsumerWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            'Wybierz jasny lub ciemny motyw albo dopasuj go do ustawień systemu. Zmiana jest zapisywana na tym urządzeniu.',
+            'Wybierz jasny lub ciemny motyw. Zmiana jest zapisywana na tym urządzeniu.',
             style: LullabayTypography.labelSmall.copyWith(
               color: palette.mutedText,
               height: 1.45,

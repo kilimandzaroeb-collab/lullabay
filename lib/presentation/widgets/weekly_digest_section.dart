@@ -167,7 +167,7 @@ class _WeeklyDigestCard extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Wasz tydzień w pigułce',
+                  'Tydzień w pigułce',
                   style: LullabayTypography.displayLarge.copyWith(
                     fontSize: 20,
                     color: context.lullabayColors.leaf,

@@ -241,7 +241,9 @@ class _C9SoothingSoundsScreenState extends State<C9SoothingSoundsScreen> {
       _pausedBySystem = false;
       _hasActuallyPlayed = false;
       _remaining = Duration.zero;
-      _message = message ?? (completed ? 'Timer zakończył odtwarzanie.' : null);
+      _message =
+          message ??
+          (completed ? 'Wyłącznik czasowy zakończył odtwarzanie.' : null);
     });
   }
 
@@ -344,7 +346,7 @@ class _C9SoothingSoundsScreenState extends State<C9SoothingSoundsScreen> {
             ),
             const SizedBox(height: 22),
             Text(
-              'Timer',
+              'Czas odtwarzania',
               style: LullabayTypography.displayLarge.copyWith(
                 fontSize: 19,
                 color: palette.leaf,
@@ -370,7 +372,7 @@ class _C9SoothingSoundsScreenState extends State<C9SoothingSoundsScreen> {
             ),
             const SizedBox(height: 5),
             Text(
-              'Domyślnie 15 minut. Ostatnie 30 sekund jest stopniowo wyciszane; nie ma trybu ciągłego.',
+              'Domyślnie 15 minut. Przez ostatnie 30 sekund głośność stopniowo maleje; nie ma trybu ciągłego.',
               style: LullabayTypography.labelSmall.copyWith(
                 color: palette.mutedText,
               ),
@@ -413,7 +415,7 @@ class _C9SoothingSoundsScreenState extends State<C9SoothingSoundsScreen> {
             if (_playing) ...[
               Text(
                 _pausedBySystem
-                    ? 'Wstrzymane w sterowaniu systemowym. Timer nadal odlicza: ${_formatDuration(_remaining)}.'
+                    ? 'Dźwięk wstrzymano przez ustawienia systemu. Czas nadal upływa: ${_formatDuration(_remaining)}.'
                     : isFading
                     ? 'Łagodne wyciszanie · ${_formatDuration(_remaining)}'
                     : 'Odtwarzanie · ${_formatDuration(_remaining)} do końca',
@@ -504,7 +506,7 @@ class _SafetyNote extends StatelessWidget {
         border: Border.all(color: palette.sage.withOpacity(0.48)),
       ),
       child: Text(
-        'Ustaw możliwie najniższą głośność i umieść urządzenie jak najdalej od dziecka — nigdy w łóżeczku. Timer wyłączy dźwięk po wybranym czasie, ale nie jest medycznie zatwierdzonym limitem ekspozycji. Aplikacja nie mierzy poziomu dźwięku; zachowanie zależy od urządzenia i miejsca odtwarzania.',
+        'Ustaw możliwie najniższą głośność i umieść urządzenie jak najdalej od dziecka — nigdy w łóżeczku. Automatyczne wyłączenie dźwięku po wybranym czasie nie jest medycznie zatwierdzonym limitem ekspozycji. Aplikacja nie mierzy poziomu dźwięku; zachowanie zależy od urządzenia i miejsca odtwarzania.',
         style: LullabayTypography.labelSmall.copyWith(
           color: palette.mutedText,
           height: 1.45,

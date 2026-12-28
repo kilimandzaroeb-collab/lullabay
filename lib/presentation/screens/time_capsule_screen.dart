@@ -929,7 +929,7 @@ class _TimeCapsuleScreenState extends ConsumerState<TimeCapsuleScreen> {
         else if (_letters.isEmpty)
           _sectionCard(
             child: Text(
-              'Nie masz jeszcze listów. Możesz wybrać termin za rok, pięć lub osiemnaście lat albo wskazać własną datę.',
+              'Nie masz jeszcze listów. Możesz wybrać termin za rok, za pięć lub za osiemnaście lat albo wskazać własną datę.',
               style: LullabayTypography.bodyMedium.copyWith(
                 color: palette.mutedText,
               ),

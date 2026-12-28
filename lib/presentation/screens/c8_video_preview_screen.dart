@@ -229,7 +229,7 @@ class _C8VideoPreviewScreenState extends ConsumerState<C8VideoPreviewScreen>
           child: Padding(
             padding: EdgeInsets.all(24),
             child: Text(
-              'Podgląd filmów C8 w pierwszym wycinku jest dostępny tylko na Androidzie.',
+              'Podgląd filmów jest obecnie dostępny tylko na Androidzie.',
               textAlign: TextAlign.center,
             ),
           ),

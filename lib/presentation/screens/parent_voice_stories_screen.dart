@@ -783,7 +783,7 @@ class _ParentVoiceStoriesScreenState extends State<ParentVoiceStoriesScreen>
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'Ręczne nagranie, lokalnie',
+                  'Ręczne nagranie zapisywane lokalnie',
                   style: LullabayTypography.bodyMedium.copyWith(
                     fontWeight: FontWeight.w700,
                     color: palette.charcoal,
@@ -801,7 +801,7 @@ class _ParentVoiceStoriesScreenState extends State<ParentVoiceStoriesScreen>
           ),
           const SizedBox(height: 6),
           Text(
-            'Wpisz własny tekst albo taki, którego możesz użyć. Eksport otwiera systemowy arkusz i wymaga osobnego wyboru odbiorcy.',
+            'Wpisz własny tekst lub inny, do którego użycia masz zgodę. Eksport otwiera systemowy arkusz i wymaga osobnego wyboru odbiorcy.',
             style: LullabayTypography.labelSmall.copyWith(
               color: palette.mutedText,
             ),

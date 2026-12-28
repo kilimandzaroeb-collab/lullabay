@@ -3,26 +3,23 @@ import 'package:flutter/material.dart';
 /// Persistent app-level theme choice exposed in Profile settings.
 enum ThemeModePreference {
   light,
-  dark,
-  system;
+  dark;
 
   ThemeMode toThemeMode() => switch (this) {
-        ThemeModePreference.light => ThemeMode.light,
-        ThemeModePreference.dark => ThemeMode.dark,
-        ThemeModePreference.system => ThemeMode.system,
-      };
+    ThemeModePreference.light => ThemeMode.light,
+    ThemeModePreference.dark => ThemeMode.dark,
+  };
 
   String get storageValue => name;
 
   String get label => switch (this) {
-        ThemeModePreference.light => 'Jasny',
-        ThemeModePreference.dark => 'Ciemny',
-        ThemeModePreference.system => 'System',
-      };
+    ThemeModePreference.light => 'Jasny',
+    ThemeModePreference.dark => 'Ciemny',
+  };
 
+  /// Old or unknown values fall back to the stable light theme.
   static ThemeModePreference fromStorage(String? value) =>
-      ThemeModePreference.values.firstWhere(
-        (preference) => preference.storageValue == value,
-        orElse: () => ThemeModePreference.system,
-      );
+      value == ThemeModePreference.dark.storageValue
+      ? ThemeModePreference.dark
+      : ThemeModePreference.light;
 }

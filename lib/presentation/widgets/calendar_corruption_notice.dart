@@ -63,7 +63,7 @@ class CalendarCorruptionNotice extends StatelessWidget {
           OutlinedButton.icon(
             onPressed: onRepair,
             icon: const Icon(Icons.build_outlined),
-            label: const Text('Zachowaj odczytane i napraw'),
+            label: const Text('Zachowaj wydarzenia i napraw kalendarz'),
           ),
         ],
       ),

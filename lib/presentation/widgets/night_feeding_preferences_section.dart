@@ -150,7 +150,7 @@ class NightFeedingPreferencesSection extends ConsumerWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              'Ręczne „Włącz” lub „Wyłącz” obowiązuje tylko do zamknięcia aplikacji; „Auto” wraca do harmonogramu. Godzina zmienia wyłącznie wygląd — nie wnioskuje o sytuacji rodziny, nie zapisuje karmienia i nie uruchamia dźwięku ani powiadomień.',
+              'Ręczne ustawienie „Włącz” lub „Wyłącz” obowiązuje tylko do zamknięcia aplikacji. Po wybraniu „Auto” znów działa harmonogram. Godzina zmienia wyłącznie wygląd — aplikacja nie wnioskuje z niej o sytuacji rodziny, nie zapisuje karmienia ani nie uruchamia dźwięku czy powiadomień.',
               style: LullabayTypography.labelSmall.copyWith(
                 color: palette.mutedText,
                 height: 1.4,

@@ -1,7 +1,7 @@
 {
   "moduleId": "development",
   "title": "Rozwój",
-  "description": "Kamienie milowe rozwoju dziecka do 1. roku życia — poznawczy, sensoryczny, motoryczny.",
+  "description": "Kamienie milowe rozwoju dziecka do 1. roku życia w sferze poznawczej, sensorycznej i motorycznej.",
   "references": [
     {"book": "The Whole-Brain Child", "author": "Daniel J. Siegel, Tina Payne Bryson", "year": 2012},
     {"book": "Your Baby's Brain", "author": "Gail Gross", "year": 2023},
@@ -13,7 +13,7 @@
       "ageRange": "0-3 miesiące",
       "title": "Pierwsze reakcje",
       "content": "Noworodek może rozpoznawać głosy bliskich i reagować na światło oraz dźwięki. W pierwszych doświadczeniach stopniowo kształtują się połączenia neuronowe.",
-      "tips": ["Rozmawiaj z dzieckiem.", "Pokazuj kontrastowe obrazy.", "Stymuluj zmysły delikatnie."]
+      "tips": ["Rozmawiaj z dzieckiem.", "Pokazuj kontrastowe obrazy.", "Delikatnie wspieraj rozwój zmysłów."]
     },
     {
       "ageRange": "3-6 miesięcy",
@@ -25,7 +25,7 @@
       "ageRange": "6-12 miesięcy",
       "title": "Samodzielność",
       "content": "Dziecko może stopniowo uczyć się siadać, raczkować lub stawiać pierwsze kroki. Tempo rozwoju jest indywidualne; cierpliwa obecność i bezpieczna przestrzeń pomagają dziecku ćwiczyć nowe umiejętności.",
-      "tips": ["Stwórz bezpieczną przestrzeń do eksploracji.", "Chwal wysiłek, nie tylko wynik.", "Obserwuj sygnały frustracji i wsparcia."]
+      "tips": ["Stwórz bezpieczną przestrzeń do eksploracji.", "Chwal wysiłek, nie tylko wynik.", "Zwracaj uwagę na oznaki frustracji i potrzeby dziecka."]
     }
   ]
 }

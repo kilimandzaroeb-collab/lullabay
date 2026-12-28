@@ -293,7 +293,7 @@ class _C11MemoryMapScreenState extends ConsumerState<C11MemoryMapScreen> {
             child: Padding(
               padding: EdgeInsets.all(24),
               child: Text(
-                'Ten pierwszy wycinek mapy wspomnień jest dostępny tylko na Androidzie.',
+                'Pierwsza wersja mapy wspomnień jest dostępna tylko na Androidzie.',
                 textAlign: TextAlign.center,
               ),
             ),
@@ -513,7 +513,7 @@ class _C11MemoryMapScreenState extends ConsumerState<C11MemoryMapScreen> {
         if (places.isNotEmpty) ...[
           const SizedBox(height: 4),
           Text(
-            'Eksport otwiera podgląd. Tytuły i dokładne adresy nie są udostępniane; możesz wybrać tylko wpisy i opcjonalnie dodać zaokrąglony obszar.',
+            'Eksport otwiera podgląd. Nie udostępniamy tytułów ani dokładnych współrzędnych. Możesz wybrać wpisy i osobno dołączyć przybliżony obszar.',
             style: LullabayTypography.labelSmall.copyWith(
               color: palette.mutedText,
               height: 1.4,
@@ -559,7 +559,7 @@ class _PrivacyNotice extends StatelessWidget {
           ),
           const SizedBox(height: 7),
           Text(
-            'Dokładne pinezki są przechowywane w prywatnym katalogu aplikacji na tym urządzeniu (bez szyfrowania aplikacyjnego). Nie wysyłamy ich do geokodera ani własnego serwera. Lokalizacja urządzenia jest odczytywana tylko po dotknięciu przycisku i nic nie zapisuje się bez potwierdzenia.',
+            'Dokładne współrzędne zapisujemy w prywatnym katalogu aplikacji na tym urządzeniu; aplikacja nie szyfruje ich dodatkowo. Nie wysyłamy ich do geokodera ani na własny serwer. Lokalizację urządzenia odczytujemy tylko po dotknięciu przycisku, a zapis wymaga Twojego potwierdzenia.',
             style: LullabayTypography.labelSmall.copyWith(
               color: palette.mutedText,
               height: 1.45,
@@ -871,7 +871,7 @@ class _C11ExportPreviewDialogState extends State<_C11ExportPreviewDialog> {
         child: Column(
           children: [
             const Text(
-              'Wybierz wspomnienia. Nazwy i dokładne adresy są pominięte. Możesz osobno zdecydować, czy dołączyć współrzędne zaokrąglone do 0,01° (około 1 km).',
+              'Wybierz wspomnienia. W eksporcie pomijamy nazwy i dokładne współrzędne. Możesz osobno zdecydować, czy dołączyć współrzędne zaokrąglone do 0,01° (około 1 km).',
             ),
             Align(
               alignment: Alignment.centerLeft,
@@ -912,7 +912,7 @@ class _C11ExportPreviewDialogState extends State<_C11ExportPreviewDialog> {
               value: _includeApproximateCoordinates,
               title: const Text('Dołącz przybliżony obszar'),
               subtitle: const Text(
-                'Zaokrąglenie do 0,01°; nie dokładny adres.',
+                'Współrzędne zaokrąglone do 0,01°, a nie dokładny punkt.',
               ),
               onChanged: (value) =>
                   setState(() => _includeApproximateCoordinates = value),

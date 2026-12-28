@@ -61,7 +61,7 @@ Nie commituj keystore ani haseł. Ustalony `applicationId` powinien pozostać ni
 
 Priorytetem bieżącego etapu jest doprowadzenie obecnej, lokalnej/offline aplikacji do działającego i weryfikowalnego stanu. Do czasu osobnej decyzji nie dodajemy nowych usług zewnętrznych integrujących się z aplikacją.
 
-- **B6 — link do współdzielonych zadań:** odłożone na przyszłość. Kod backendu w `functions/` i dokumentacja pozostają jako materiał do ewentualnego powrotu, ale aplikacja Flutter nie jest zintegrowana z Firebase. W bieżącym etapie nie konfigurujemy Firebase, nie łączymy UI z Cloud Functions i nie wdrażamy tej funkcji. Wrócić do tematu po uruchomieniu i sprawdzeniu obecnej aplikacji oraz po osobnym potwierdzeniu zakresu.
+- **B6 — trzy zadania/link dla osoby wspierającej:** funkcja jest odłożona, a jej ekrany, wejścia, trasy i prototypowy link Androida usunięto z aplikacji Flutter na prośbę użytkownika (12.12.2026). Szkic w `functions/` i dokumentacja pozostają materiałem referencyjnym; nie konfigurujemy Firebase, nie łączymy klienta z Cloud Functions ani nie wdrażamy tej funkcji bez osobnego wznowienia zakresu.
 
 ## Status
 

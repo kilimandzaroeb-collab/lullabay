@@ -2,9 +2,9 @@
 
 **Data:** 2026-12-12
 
-**Stan:** pierwszy wycinek kodu źródłowego; linki nie są aktywne i nie zostały wdrożone.
+**Stan:** funkcja odłożona. Na prośbę użytkownika (12.12.2026) usunięto z Fluttera ekrany, wejścia, trasy, model Dart oraz prototypowy Android App Link. Szkic serwerowy i niniejszy opis pozostają materiałem referencyjnym; brak aktywnej integracji i wdrożenia.
 
-**Decyzja zakresowa (2026-12-12):** B6 jest odłożone na przyszłość. Priorytetem jest uruchomienie i sprawdzenie obecnej aplikacji, bez dodawania teraz Firebase ani innych nowych usług integrujących się z aplikacją. Backend i projekt techniczny pozostają w repo jako materiał referencyjny; nie konfigurować projektu Firebase, nie łączyć Fluttera z Functions i nie wdrażać tej funkcji, dopóki zakres nie zostanie osobno wznowiony.
+**Decyzja zakresowa (2026-12-12):** B6/Firebase jest odłożone na przyszłość. Priorytetem jest sprawdzenie obecnej aplikacji bez nowych integracji. Flutter nie zawiera już ekranów ani tras B6; szkic backendu i dokumentacja pozostają materiałem referencyjnym. Nie konfigurować projektu Firebase, nie łączyć Fluttera z Functions i nie wdrażać funkcji, dopóki zakres nie zostanie osobno wznowiony.
 
 **Powiązane wymaganie:** `docs/roadmap_dodatkowe_wymagania_2026-12-12.md`, B6.
 
@@ -51,7 +51,7 @@ Przed wydaniem trzeba wybrać domenę HTTPS, skonfigurować zweryfikowany Androi
 - `functions/index.js` — callable Functions v2 z App Check, atomową realizacją, limitem prób, walidacją, odwołaniem i ograniczeniem dostępu do trzech zadań.
 - `functions/src/b6_domain.js` oraz `functions/test/b6_domain.test.js` — walidacja/normalizacja i testy logiki niezależnej od Firebase.
 - `firebase.json`, `firestore.rules`, `functions/package.json` — szkielet do uruchomienia po wybraniu projektu Firebase; nie zawiera identyfikatora projektu ani sekretów.
-- W Flutterze jest ekran przygotowania zadań i podglądu, wejście dla prototypowego URI oraz wpis w profilu. Przycisk tworzenia linku jest wyłączony, ekran gościa niczego nie realizuje, a Flutter nie wywołuje jeszcze funkcji Firebase.
+- Z wcześniejszego prototypu Flutter usunięto ekran przygotowania zadań, ekran gościa, wpis w Profilu, trasy `/b6/share` i `/b6/guest`, model Dart oraz filtr intentu Androida. Flutter nie wywołuje funkcji Firebase.
 - Nie utworzono `google-services.json`, `firebase_options.dart`, konfiguracji App Check, domeny ani sekretu `B6_CODE_PEPPER`. Funkcje nie są wdrożone.
 
 ## Warunki ewentualnego wznowienia (nie są zadaniami bieżącego etapu)

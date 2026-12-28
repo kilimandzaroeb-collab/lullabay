@@ -73,18 +73,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     if (_saving) return;
     // Skipping the personal details starts in the general-knowledge mode,
     // rather than saving an incomplete pregnancy or child stage.
-    await _saveProfile(
-      status: ProfileStatus.knowledge,
-      skipDetails: true,
-    );
+    await _saveProfile(status: ProfileStatus.knowledge, skipDetails: true);
   }
 
   Future<void> _skipOnboarding() async {
     if (_saving) return;
-    await _saveProfile(
-      status: ProfileStatus.knowledge,
-      skipDetails: true,
-    );
+    await _saveProfile(status: ProfileStatus.knowledge, skipDetails: true);
   }
 
   Future<void> _primaryAction() async {
@@ -162,9 +156,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   void _showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   bool _validateDetails() {
@@ -223,8 +217,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     final initialDate = candidate.isBefore(firstDate)
         ? firstDate
         : candidate.isAfter(lastDate)
-            ? lastDate
-            : candidate;
+        ? lastDate
+        : candidate;
     final picked = await showDatePicker(
       context: context,
       initialDate: initialDate,
@@ -281,7 +275,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           IconButton(
             tooltip: 'Wstecz',
             onPressed: _step == 0 || _saving ? null : _previous,
-            icon: Icon(Icons.arrow_back, color: context.lullabayColors.charcoal),
+            icon: Icon(
+              Icons.arrow_back,
+              color: context.lullabayColors.charcoal,
+            ),
           ),
           Expanded(
             child: Column(
@@ -400,7 +397,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       const SizedBox(height: 20),
       _InfoPanel(
         icon: Icons.phone_iphone,
-        title: 'Bez konta i lokalnie',
+        title: 'Działa lokalnie, bez konta',
         description:
             'Profil i ustawienia zostają na tym urządzeniu. Możesz je zmienić lub usunąć w każdej chwili.',
       ),
@@ -413,7 +410,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       ),
       const SizedBox(height: 22),
       Text(
-        'Szybki start (opcjonalnie)',
+        'Szybki wybór tematów (opcjonalnie)',
         style: LullabayTypography.bodyMedium.copyWith(
           color: context.lullabayColors.charcoal,
           fontWeight: FontWeight.w700,
@@ -421,7 +418,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       ),
       const SizedBox(height: 5),
       Text(
-        'Wybierz zestaw tematów i rozpocznij bez wypełniania profilu etapowego.',
+        'Wybierz zestaw tematów i zacznij bez podawania etapu.',
         style: LullabayTypography.labelSmall.copyWith(
           color: context.lullabayColors.mutedText,
           height: 1.4,
@@ -561,8 +558,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         status == ProfileStatus.knowledge
             ? 'W trybie wiedzy ogólnej nie potrzebujemy roli ani dat. Perspektywa i zainteresowania są opcjonalne.'
             : status == ProfileStatus.planning
-                ? 'Wybierz rolę; na etapie planowania daty nie są potrzebne. Perspektywa i zainteresowania pozostają opcjonalne.'
-                : 'Wybierz rolę i datę, aby dopasować etap. Perspektywa, zainteresowania i pomiary pozostają opcjonalne.',
+            ? 'Wybierz rolę; na etapie planowania daty nie są potrzebne. Perspektywa i zainteresowania pozostają opcjonalne.'
+            : 'Wybierz rolę i datę, aby dopasować etap. Perspektywa, zainteresowania i pomiary pozostają opcjonalne.',
         style: LullabayTypography.bodyMedium.copyWith(
           color: context.lullabayColors.mutedText,
           height: 1.45,
@@ -601,7 +598,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   : context.lullabayColors.clay.withOpacity(0.25),
             ),
             labelStyle: LullabayTypography.labelSmall.copyWith(
-              color: selected ? context.lullabayColors.leaf : context.lullabayColors.charcoal,
+              color: selected
+                  ? context.lullabayColors.leaf
+                  : context.lullabayColors.charcoal,
               fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
             ),
           );
@@ -641,7 +640,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     : context.lullabayColors.clay.withOpacity(0.25),
               ),
               labelStyle: LullabayTypography.labelSmall.copyWith(
-                color: selected ? context.lullabayColors.leaf : context.lullabayColors.charcoal,
+                color: selected
+                    ? context.lullabayColors.leaf
+                    : context.lullabayColors.charcoal,
               ),
             );
           }).toList(),
@@ -691,15 +692,17 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 Expanded(
                   child: TextField(
                     controller: _lengthController,
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                     onChanged: (value) {
                       if (_lengthError != null) {
                         setState(() {
-                          _lengthError = ProfileMeasurementParser.validationError(
-                            value,
-                            label: 'Wzrost',
-                          );
+                          _lengthError =
+                              ProfileMeasurementParser.validationError(
+                                value,
+                                label: 'Wzrost',
+                              );
                         });
                       }
                     },
@@ -722,10 +725,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     onChanged: (value) {
                       if (_weightError != null) {
                         setState(() {
-                          _weightError = ProfileMeasurementParser.validationError(
-                            value,
-                            label: 'Waga',
-                          );
+                          _weightError =
+                              ProfileMeasurementParser.validationError(
+                                value,
+                                label: 'Waga',
+                              );
                         });
                       }
                     },
@@ -816,7 +820,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   : context.lullabayColors.clay.withOpacity(0.25),
             ),
             labelStyle: LullabayTypography.labelSmall.copyWith(
-              color: selected ? context.lullabayColors.leaf : context.lullabayColors.charcoal,
+              color: selected
+                  ? context.lullabayColors.leaf
+                  : context.lullabayColors.charcoal,
             ),
           );
         }).toList(),
@@ -920,11 +926,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     final canContinue = _step != 1 || _status != null;
     final label = _step == 0
         ? (_quickPreset == null
-            ? 'Dopasuj aplikację do siebie'
-            : 'Rozpocznij z tym zestawem')
+              ? 'Dopasuj aplikację do siebie'
+              : 'Rozpocznij z tym zestawem')
         : _step == _stepCount - 1
-            ? 'Rozpocznij'
-            : 'Dalej';
+        ? 'Rozpocznij'
+        : 'Dalej';
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 6, 24, 12),
@@ -944,7 +950,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 ),
               ),
               child: _saving
-                  ?  SizedBox(
+                  ? SizedBox(
                       width: 20,
                       height: 20,
                       child: CircularProgressIndicator(
@@ -963,18 +969,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 minimumSize: const Size.fromHeight(44),
               ),
               child: const Text('Dopasuj krok po kroku'),
-            ),
-          if (_step == 0)
-            TextButton.icon(
-              onPressed: _saving
-                  ? null
-                  : () => context.push('/pokaz', extra: '/onboarding'),
-              icon: const Icon(Icons.visibility_outlined),
-              label: const Text('Zobacz pokaz dla bliskiej osoby'),
-              style: TextButton.styleFrom(
-                foregroundColor: context.lullabayColors.leaf,
-                minimumSize: const Size.fromHeight(48),
-              ),
             ),
           if (_step == 1)
             TextButton(
@@ -1022,10 +1016,14 @@ class _StageChoiceCard extends StatelessWidget {
             constraints: const BoxConstraints(minHeight: 58),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
-              color: selected ? context.lullabayColors.mint : context.lullabayColors.cream,
+              color: selected
+                  ? context.lullabayColors.mint
+                  : context.lullabayColors.cream,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: selected ? context.lullabayColors.primary : context.lullabayColors.border,
+                color: selected
+                    ? context.lullabayColors.primary
+                    : context.lullabayColors.border,
                 width: selected ? 1.5 : 1,
               ),
             ),
@@ -1112,7 +1110,9 @@ class _DateSelector extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(15),
-            border: Border.all(color: context.lullabayColors.clay.withOpacity(0.24)),
+            border: Border.all(
+              color: context.lullabayColors.clay.withOpacity(0.24),
+            ),
           ),
           child: Row(
             children: [
@@ -1168,7 +1168,9 @@ class _InfoPanel extends StatelessWidget {
       decoration: BoxDecoration(
         color: context.lullabayColors.cream,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: context.lullabayColors.sage.withOpacity(0.42)),
+        border: Border.all(
+          color: context.lullabayColors.sage.withOpacity(0.42),
+        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

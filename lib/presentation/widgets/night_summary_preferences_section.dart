@@ -125,7 +125,8 @@ class NightSummaryPreferencesSection extends ConsumerWidget {
             _categoryTile(
               context,
               title: 'Zapisany sen',
-              subtitle: 'Liczba wpisów i czas tylko z zapisanych przedziałów.',
+              subtitle:
+                  'Pokazujemy liczbę wpisów i czas wyłącznie na podstawie zapisanych przedziałów.',
               value: preference.includeSleep,
               onChanged: (value) => _update(
                 context,
@@ -136,7 +137,8 @@ class NightSummaryPreferencesSection extends ConsumerWidget {
             _categoryTile(
               context,
               title: 'Karmienia',
-              subtitle: 'Liczba zapisanych wpisów, bez metod i ilości.',
+              subtitle:
+                  'Pokazujemy tylko liczbę wpisów, bez informacji o sposobie i ilości karmienia.',
               value: preference.includeFeeding,
               onChanged: (value) => _update(
                 context,
@@ -147,7 +149,8 @@ class NightSummaryPreferencesSection extends ConsumerWidget {
             _categoryTile(
               context,
               title: 'Pieluchy',
-              subtitle: 'Liczba zapisanych wpisów, bez kategorii.',
+              subtitle:
+                  'Pokazujemy tylko liczbę wpisów, bez informacji o ich kategorii.',
               value: preference.includeDiaper,
               onChanged: (value) => _update(
                 context,

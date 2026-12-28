@@ -1,7 +1,7 @@
 {
   "moduleId": "play",
   "title": "Zabawy",
-  "description": "Aktywności rozwojowe, zabawy sensoryczne, Montessori i kreatywność dla dziecka do 1. roku życia.",
+  "description": "Zabawy sensoryczne i kreatywne inspirowane metodą Montessori oraz inne aktywności wspierające rozwój dziecka do 1. roku życia.",
   "references": [
     {"book": "Montessori Toddler", "author": "Simone Davies", "year": 2019},
     {"book": "Mental Models for Kids", "author": "Niraj Bedekar", "year": 2020},

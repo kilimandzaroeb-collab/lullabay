@@ -266,7 +266,7 @@ class _ProjectContent extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          'Nagrywaj ręcznie klipy z dźwiękiem, maksymalnie 1 sekundę i najwyżej jeden na lokalną datę. Bez przypomnień i bez obowiązku codziennego nagrywania.',
+          'Nagrywaj klipy ręcznie, z dźwiękiem. Każdy może trwać najwyżej 1 sekundę, a na każdy lokalny dzień przypada maksymalnie jeden klip. Nie wysyłamy przypomnień ani nie wymagamy codziennych nagrań.',
           style: LullabayTypography.bodyMedium.copyWith(
             color: palette.mutedText,
           ),
@@ -610,7 +610,7 @@ class _UnsupportedPlatform extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Text(
-          'Nagrywanie, lokalny projekt i scalanie filmów C8 są w pierwszym wycinku obsługiwane tylko na Androidzie.',
+          'Nagrywanie, lokalny projekt i łączenie filmów są obecnie obsługiwane tylko na Androidzie.',
           textAlign: TextAlign.center,
         ),
       ),

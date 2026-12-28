@@ -25,7 +25,7 @@ Produkt kładzie nacisk na spokojny, niewartościujący język, możliwość kor
 
 ## 3. Główna nawigacja i funkcje aplikacji
 
-Główna powłoka ma pięć zakładek: **Dla mnie**, **Etap**, **Wiedza**, **Kalendarz** i **Profil**. Nowa osoba przechodzi onboarding; istniejący profil kieruje do aplikacji. Profil można edytować, a aplikacja obsługuje m.in. wybór wyglądu Jasny/Ciemny/System.
+Główna powłoka ma pięć zakładek: **Dla mnie**, **Etap**, **Wiedza**, **Kalendarz** i **Profil**. Nowa osoba przechodzi onboarding; istniejący profil kieruje do aplikacji. Profil można edytować, a aplikacja obsługuje m.in. wybór jasnego lub ciemnego wyglądu.
 
 ### Treści i personalizacja
 
@@ -57,7 +57,6 @@ Dodatkowe pierwsze wycinki funkcji lokalnych:
 - **C8:** Androidowy projekt „1 sekunda wideo dziennie”: ręczne nagrania, lokalny montaż/podgląd i jawne udostępnienie po obejrzeniu. Brak nagrywania w tle i automatycznego wysyłania.
 - **C9:** generowane lokalnie dźwięki z ograniczonym timerem i Androidowym odtwarzaniem w tle. Funkcja wymaga dodatkowej recenzji bezpieczeństwa pediatryczno-audiologicznego; nie należy przedstawiać jej jako terapii ani gwarancji snu.
 - **C11:** prywatna mapa wspomnień z lokalnymi pinezkami; pobieranie kafelków mapy OSM jest jawnie uruchamiane przez użytkownika.
-- **B17:** statyczny pokaz gościnny z danymi demonstracyjnymi, bez dostępu do profilu.
 
 Opis powyżej odzwierciedla obecność logiki i ekranów w kodzie; nie oznacza, że każdy przepływ został zweryfikowany na urządzeniu.
 
@@ -94,7 +93,7 @@ Warstwy Dart są rozdzielone według odpowiedzialności:
 - `test/unit/`, `test/widget/` i `test/widget_test.dart` — testy Dart/Flutter;
 - `docs/` — plan produktu, wymagania, decyzje i notatki implementacyjne.
 
-W repo jest 52 pliki testów jednostkowych oraz 22 widgetowe i główny `test/widget_test.dart`. Nie znaleziono osobnego katalogu testów integracyjnych ani workflow CI. Roadmapa (`docs/PLAN.md`, `docs/roadmap_dodatkowe_wymagania_2026-12-12.md`) opisuje też przyszłe, nieaktywne prace — nie jest listą funkcji dostępnych użytkownikowi.
+W repo jest 51 plików testów jednostkowych oraz 21 widgetowych i główny `test/widget_test.dart`. Nie znaleziono osobnego katalogu testów integracyjnych ani workflow CI. Roadmapa (`docs/PLAN.md`, `docs/roadmap_dodatkowe_wymagania_2026-12-12.md`) opisuje też przyszłe, nieaktywne prace — nie jest listą funkcji dostępnych użytkownikowi.
 
 ## 6. Dane, prywatność i granice integracji
 
@@ -108,7 +107,7 @@ W repo jest 52 pliki testów jednostkowych oraz 22 widgetowe i główny `test/wi
 ## 7. Funkcje nieaktywne lub ograniczone
 
 - **B5:** współdzielona baza/konta i synchronizacja opiekunów nie są zaimplementowane.
-- **B6:** link gościa do trzech zadań jest świadomie odłożony; ekran przygotowania ma wyłączone tworzenie linku, ekran gościa nie realizuje przepływu, a backend pozostaje niepodłączony i niewdrożony.
+- **B6:** współdzielenie trzech zadań jest odłożone, a ekrany, wejścia, trasy, model Dart i prototypowy link Androida usunięto z aplikacji Flutter. Szkic backendu w `functions/` pozostaje wyłącznie materiałem referencyjnym; brak aktywnej integracji i wdrożenia Firebase.
 - Kalendarz nie ma generatora sugerowanych terminów.
 - Materiały dla dziecka kończą się obecnie na zakresie 6–12 miesięcy; aplikacja nie powinna sugerować, że ma treści dla starszych etapów.
 - A2 ma jedynie szkielet harmonogramu powtórek; brak zatwierdzonego katalogu treści i aktywnego UI. A4 ma model/wyszukiwanie, ale brak uzupełnionego słowniczka i pełnego przepływu UI.

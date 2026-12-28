@@ -22,7 +22,7 @@
 - Powiadomienia: wyznaczanie następnej godziny 10:00 używa lokalnej daty kalendarzowej zamiast dodawania stałych dób, co zapobiega przesunięciu godziny przy zmianie czasu. Dodano testy regresyjne dla obu zmian czasu w Warszawie; wynik testów pozostaje nieznany.
 - Dostępność: zwiększono do minimum 48×48 dp małe cele dotykowe w katalogu, onboardingu i formularzu karmienia; dodano testy geometrii przycisków ulubionych i formularza.
 - PDF: generowanie odseparowano od systemowego udostępniania, dodano stopki z numeracją stron i większy limit wielostronicowych eksportów; dodano testy poprawności nagłówka PDF i pustego dziennika.
-- Motyw: dodano wybór Jasny/Ciemny/System w Profilu, zapis lokalny przez `shared_preferences`, osobne palety semantyczne oraz aktywne motywy Fluttera; testy i urządzenie nie zostały jeszcze uruchomione.
+- Motyw: Profil udostępnia wybór Jasny/Ciemny z lokalnym zapisem przez `shared_preferences` i osobnymi paletami. Opcję System usunięto; starsza zapisana wartość `system` jest odczytywana jako motyw Jasny.
 
 **Nadal otwarte / wymagające decyzji lub środowiska:**
 
@@ -129,7 +129,7 @@ Motyw w `lib/main.dart:82–90` ustawia mały tekst przycisków na kremowym `#FF
 
 Dodatkowo `main.dart:114` wymusza `ThemeMode.light` i nie definiuje aktywnego `darkTheme`, mimo że `docs/04_plan_dzialania.md:48–50` oznacza tryb nocny jako gotowy. `midnight` jest jasnym kolorem (`#DDEBF0`), nie ciemną paletą.
 
-**Status po poprawkach:** wprowadzono palety dla jasnego i ciemnego motywu oraz wybór Jasny/Ciemny/System w Profilu z lokalnym zapisem. Wartości palety są stosowane w ekranach przez `BuildContext.lullabayColors`. Nadal należy wykonać testy rzeczywistych par kolor/tło i sprawdzić wygląd na urządzeniu; wcześniejsze stwierdzenie wyżej opisuje stan bazowy przed poprawką.
+**Status po poprawkach:** wprowadzono palety dla jasnego i ciemnego motywu oraz wybór Jasny/Ciemny w Profilu z lokalnym zapisem. Wartości palety są stosowane w ekranach przez `BuildContext.lullabayColors`. Dawna wartość `system` z pamięci jest mapowana na motyw jasny. Nadal należy wykonać testy rzeczywistych par kolor/tło i sprawdzić wygląd na urządzeniu; wcześniejsze stwierdzenie wyżej opisuje stan bazowy przed poprawką.
 
 #### 11. PDF modułu jest szkieletem, nie eksportem
 
@@ -185,6 +185,6 @@ Dodatkowo `main.dart:114` wymusza `ThemeMode.light` i nie definiuje aktywnego `d
 3. Na emulatorze/urządzeniu sprawdzić Android 13+: przyznanie/odmowę zgody, przypomnienie kalendarza, powiadomienie cykliczne, restart, zmianę strefy czasu oraz działanie systemowego udostępniania PDF.
 4. Przejrzeć nowe testy widgetowe i dodać brakujące testy integracyjne pełnych przepływów profilu/kalendarza; obecnie nie ma testów nawigacji powiadomień ani testu UI dla komunikatu o dziecku po 12. miesiącu.
 5. Zmierzyć kontrast wszystkich rzeczywistych par kolorów/tła i hit targets w głównych przepływach; sprawdzić semantykę czytnika ekranu, powiększony tekst i brak poziomego przepełnienia.
-6. Zweryfikować na Flutterze i urządzeniu wybór motywu Jasny/Ciemny/System (w tym reakcję na zmianę ustawienia systemu) oraz potwierdzić zakres treści po 12. miesiącu.
+6. Zweryfikować na Flutterze i urządzeniu wybór motywu Jasny/Ciemny, migrację starszej wartości `system` do motywu jasnego oraz zakres treści po 12. miesiącu.
 
 **Do wykonania tych kroków wynik pozostaje statycznym przeglądem i zestawem poprawek, nie potwierdzeniem poprawności runtime ani gotowości release.**

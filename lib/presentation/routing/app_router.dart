@@ -23,6 +23,8 @@ import '../screens/parent_voice_stories_screen.dart';
 import '../screens/profile_screen.dart';
 import '../screens/profile_tab_screen.dart';
 import '../screens/stage_screen.dart';
+import '../screens/settings_screen.dart';
+import '../screens/tools_hub_screen.dart';
 import '../screens/support_share_card_screen.dart';
 import '../screens/time_capsule_screen.dart';
 import '../widgets/route_back_button.dart';
@@ -93,38 +95,49 @@ class AppRouter {
       ),
       // Ekrany poza powłoką (pushowane na wierzchu).
       GoRoute(
+        path: '/ustawienia',
+        builder: (context, state) => const SettingsScreen(),
+      ),
+      GoRoute(
+        path: '/narzedzia',
+        builder: (context, state) => const ToolsHubScreen(),
+      ),
+      GoRoute(
         path: '/onboarding',
         builder: (context, state) => const OnboardingScreen(),
       ),
       GoRoute(
         path: '/karta-wsparcia',
-        builder: (context, state) => const SupportShareCardScreen(),
+        builder: (context, state) => const RouteBackScope(
+          fallbackLocation: '/narzedzia',
+          child: SupportShareCardScreen(fallbackLocation: '/narzedzia'),
+        ),
       ),
       GoRoute(
         path: '/bajki-glos-rodzica',
         builder: (context, state) => const RouteBackScope(
-          fallbackLocation: '/profil',
+          fallbackLocation: '/narzedzia',
           child: ParentVoiceStoriesScreen(),
         ),
       ),
       GoRoute(
         path: '/skrzynka-czasu',
         builder: (context, state) => const RouteBackScope(
-          fallbackLocation: '/profil',
+          fallbackLocation: '/narzedzia',
           child: TimeCapsuleScreen(),
         ),
       ),
       GoRoute(
         path: '/album-wspomnien',
         builder: (context, state) => const RouteBackScope(
-          fallbackLocation: '/profil',
+          fallbackLocation: '/narzedzia',
           child: MemoryAlbumScreen(),
         ),
       ),
       GoRoute(
         path: '/film-roku',
         builder: (context, state) => const RouteBackScope(
-          fallbackLocation: '/profil',
+          fallbackLocation: '/narzedzia',
           child: C8VideoYearScreen(),
         ),
       ),
@@ -170,7 +183,7 @@ class AppRouter {
       GoRoute(
         path: '/dzwieki-tla',
         builder: (context, state) => const RouteBackScope(
-          fallbackLocation: '/profil',
+          fallbackLocation: '/narzedzia',
           child: C9SoothingSoundsScreen(),
         ),
       ),

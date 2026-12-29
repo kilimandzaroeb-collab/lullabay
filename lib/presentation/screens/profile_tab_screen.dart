@@ -6,25 +6,15 @@ import 'package:lullabay/core/animations/lullabay_animations.dart';
 import 'package:lullabay/core/design/colors.dart';
 import 'package:lullabay/core/design/illustrations.dart';
 import 'package:lullabay/core/design/typography.dart';
-import 'package:lullabay/core/providers/gentle_feedback_provider.dart';
 import 'package:lullabay/core/providers/profile_providers.dart';
-import 'package:lullabay/core/providers/theme_mode_provider.dart';
-import 'package:lullabay/core/settings/theme_mode_preference.dart';
 import 'package:lullabay/data/models/user_profile.dart';
-import 'package:lullabay/presentation/widgets/care_feeding_widget_preferences_section.dart';
-import 'package:lullabay/presentation/widgets/night_feeding_preferences_section.dart';
-import 'package:lullabay/presentation/widgets/night_summary_preferences_section.dart';
 import 'package:lullabay/presentation/widgets/page_header.dart';
 import 'package:lullabay/presentation/widgets/retry_error_state.dart';
 import 'package:lullabay/presentation/widgets/stage_summary_card.dart';
-import 'package:lullabay/presentation/widgets/suggestion_preferences_section.dart';
 
-/// Zakładka „Profil" — podsumowanie roli i etapu oraz ustawienia
-/// lokalnych podpowiedzi, częstotliwości i wyciszonych tematów.
+/// Profil zawiera podsumowanie danych i wejścia do narzędzi oraz ustawień.
 class ProfileTabScreen extends ConsumerWidget {
   const ProfileTabScreen({super.key});
-
-  String _statusLabel(ProfileStatus status) => status.label;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -43,196 +33,52 @@ class ProfileTabScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 16),
                 LullabayAnimations.fadeSlideUp(
-                  duration: const Duration(milliseconds: 900),
+                  duration: const Duration(milliseconds: 850),
                   child: StageSummaryCard(profile: profile),
                 ),
-                const SizedBox(height: 24),
                 if (profile != null) ...[
-                  LullabayAnimations.fadeSlideUp(
-                    duration: const Duration(milliseconds: 1000),
-                    child: Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(18),
-                      decoration: BoxDecoration(
-                        color: context.lullabayColors.cream,
-                        borderRadius: BorderRadius.circular(22),
-                        border: Border.all(
-                          color: context.lullabayColors.sage.withOpacity(0.38),
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: context.lullabayColors.charcoal.withOpacity(
-                              0.035,
-                            ),
-                            blurRadius: 16,
-                            offset: const Offset(0, 5),
-                          ),
-                        ],
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Dane profilu',
-                            style: LullabayTypography.bodyMedium.copyWith(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                              color: context.lullabayColors.charcoal,
-                            ),
-                          ),
-                          const SizedBox(height: 14),
-                          _InfoRow(
-                            label: 'Status',
-                            value: _statusLabel(profile.status),
-                          ),
-                          if (profile.status != ProfileStatus.paused)
-                            _InfoRow(
-                              label: 'Perspektywa treści',
-                              value: profile.gender?.label ?? 'Nie określono',
-                            ),
-                          if (profile.status != ProfileStatus.paused)
-                            _InfoRow(
-                              label: 'Twoja rola',
-                              value: profile.role?.label ?? 'Nie określono',
-                            ),
-                          if (profile.status != ProfileStatus.paused &&
-                              profile.dueDate != null)
-                            _InfoRow(
-                              label: 'Termin porodu',
-                              value: StageSummaryCard.formatDate(
-                                profile.dueDate!,
-                              ),
-                            ),
-                          if (profile.status != ProfileStatus.paused &&
-                              profile.birthDate != null)
-                            _InfoRow(
-                              label: 'Data urodzenia',
-                              value: StageSummaryCard.formatDate(
-                                profile.birthDate!,
-                              ),
-                            ),
-                          if (profile.status != ProfileStatus.paused &&
-                              profile.babyLengthCm != null)
-                            _InfoRow(
-                              label: 'Wzrost dziecka',
-                              value:
-                                  '${profile.babyLengthCm!.toStringAsFixed(1)} cm',
-                            ),
-                          if (profile.status != ProfileStatus.paused &&
-                              profile.babyWeightG != null)
-                            _InfoRow(
-                              label: 'Waga dziecka',
-                              value:
-                                  '${profile.babyWeightG!.toStringAsFixed(0)} g',
-                            ),
-                          Divider(
-                            height: 22,
-                            color: context.lullabayColors.border,
-                          ),
-                          Text(
-                            'Zainteresowania',
-                            style: LullabayTypography.labelSmall.copyWith(
-                              color: context.lullabayColors.mutedText,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          if (profile.status.pausesPregnancyContent)
-                            Text(
-                              'Zainteresowania pozostają zapisane lokalnie i są ukryte w tym trybie.',
-                              style: LullabayTypography.labelSmall.copyWith(
-                                color: context.lullabayColors.mutedText,
-                                fontStyle: FontStyle.italic,
-                              ),
-                            )
-                          else if (profile.interests.isEmpty)
-                            Text(
-                              profile.status.isGeneralMode
-                                  ? 'Nie wybrano — możesz przeglądać cały katalog wiedzy.'
-                                  : 'Nie wybrano — dobieramy materiały tylko na podstawie etapu.',
-                              style: LullabayTypography.labelSmall.copyWith(
-                                color: context.lullabayColors.mutedText,
-                                fontStyle: FontStyle.italic,
-                              ),
-                            )
-                          else
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 8,
-                              children: profile.interests
-                                  .map(
-                                    (interest) => Chip(
-                                      label: Text(interest),
-                                      backgroundColor: context
-                                          .lullabayColors
-                                          .sage
-                                          .withOpacity(0.3),
-                                      side: BorderSide.none,
-                                      labelStyle: LullabayTypography.labelSmall
-                                          .copyWith(
-                                            color: context.lullabayColors.leaf,
-                                          ),
-                                    ),
-                                  )
-                                  .toList(),
-                            ),
-                        ],
-                      ),
-                    ),
+                  const SizedBox(height: 16),
+                  _ProfileDetailsCard(
+                    profile: profile,
+                    onEdit: () => context.push('/profile'),
                   ),
-                  const SizedBox(height: 24),
+                ] else ...[
+                  const SizedBox(height: 16),
+                  _ProfileDestinationTile(
+                    icon: Icons.edit_outlined,
+                    title: 'Uzupełnij profil',
+                    subtitle: 'Wybierz etap i dopasuj podpowiedzi.',
+                    onTap: () => context.push('/profile'),
+                  ),
                 ],
-                const _ParentVoiceStoriesLaunchSection(),
                 const SizedBox(height: 24),
-                const _TimeCapsuleLaunchSection(),
-                const SizedBox(height: 24),
-                const _MemoryAlbumLaunchSection(),
-                const SizedBox(height: 24),
-                const _VideoYearLaunchSection(),
-                const SizedBox(height: 24),
-                const _C9SoothingSoundsLaunchSection(),
-                const SizedBox(height: 24),
-                const _ShareCardLaunchSection(),
-                const SizedBox(height: 24),
-                const _ThemeModePreferencesSection(),
-                const SizedBox(height: 24),
-                const NightFeedingPreferencesSection(),
-                const SizedBox(height: 24),
-                const CareFeedingWidgetPreferencesSection(),
-                const SizedBox(height: 24),
-                SuggestionPreferencesSection(
-                  pregnancyContentPaused:
-                      profile?.status.pausesPregnancyContent == true,
-                ),
-                const SizedBox(height: 24),
-                const NightSummaryPreferencesSection(),
-                const SizedBox(height: 24),
-                const _GentleFeedbackPreferencesSection(),
-                const SizedBox(height: 24),
-                LullabayAnimations.fadeSlideUp(
-                  duration: const Duration(milliseconds: 1100),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton.icon(
-                      onPressed: () => context.push('/profile'),
-                      icon: const Icon(Icons.edit_outlined),
-                      label: const Text('Edytuj profil'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: context.lullabayColors.primary,
-                        foregroundColor: context.lullabayColors.cream,
-                        minimumSize: const Size.fromHeight(52),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                      ),
-                    ),
+                Text(
+                  'Korzystaj z aplikacji po swojemu',
+                  style: LullabayTypography.displayLarge.copyWith(
+                    fontSize: 18,
+                    color: context.lullabayColors.leaf,
                   ),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 10),
+                _ProfileDestinationTile(
+                  icon: Icons.grid_view_rounded,
+                  title: 'Narzędzia',
+                  subtitle: 'Wspomnienia, wsparcie i odpoczynek.',
+                  onTap: () => context.push('/narzedzia'),
+                ),
+                const SizedBox(height: 10),
+                _ProfileDestinationTile(
+                  icon: Icons.tune_rounded,
+                  title: 'Ustawienia',
+                  subtitle: 'Wygląd, tryb nocny, podpowiedzi i podsumowania.',
+                  onTap: () => context.push('/ustawienia'),
+                ),
+                const SizedBox(height: 20),
               ],
             ),
           ),
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => RetryErrorState(
+          error: (error, _) => RetryErrorState(
             title: 'Nie udało się wczytać profilu',
             message: 'Sprawdź pamięć urządzenia i spróbuj ponownie.',
             onRetry: () => ref.invalidate(userProfileProvider),
@@ -281,13 +127,226 @@ class _ProfileHeader extends StatelessWidget {
   }
 }
 
+class _ProfileDetailsCard extends StatelessWidget {
+  final UserProfile profile;
+  final VoidCallback onEdit;
+
+  const _ProfileDetailsCard({required this.profile, required this.onEdit});
+
+  String _statusLabel(ProfileStatus status) => status.label;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.lullabayColors;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: palette.cream,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: palette.sage.withOpacity(0.38)),
+        boxShadow: [
+          BoxShadow(
+            color: palette.charcoal.withOpacity(0.035),
+            blurRadius: 16,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Dane profilu',
+                  style: LullabayTypography.bodyMedium.copyWith(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: palette.charcoal,
+                  ),
+                ),
+              ),
+              TextButton.icon(
+                onPressed: onEdit,
+                icon: const Icon(Icons.edit_outlined, size: 18),
+                label: const Text('Edytuj'),
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(48, 48),
+                  foregroundColor: palette.primaryDark,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          _InfoRow(label: 'Status', value: _statusLabel(profile.status)),
+          if (profile.status != ProfileStatus.paused) ...[
+            _InfoRow(
+              label: 'Perspektywa treści',
+              value: profile.gender?.label ?? 'Nie określono',
+            ),
+            _InfoRow(
+              label: 'Twoja rola',
+              value: profile.role?.label ?? 'Nie określono',
+            ),
+          ],
+          if (profile.status != ProfileStatus.paused && profile.dueDate != null)
+            _InfoRow(
+              label: 'Termin porodu',
+              value: StageSummaryCard.formatDate(profile.dueDate!),
+            ),
+          if (profile.status != ProfileStatus.paused &&
+              profile.birthDate != null)
+            _InfoRow(
+              label: 'Data urodzenia',
+              value: StageSummaryCard.formatDate(profile.birthDate!),
+            ),
+          if (profile.status != ProfileStatus.paused &&
+              profile.babyLengthCm != null)
+            _InfoRow(
+              label: 'Wzrost dziecka',
+              value: '${profile.babyLengthCm!.toStringAsFixed(1)} cm',
+            ),
+          if (profile.status != ProfileStatus.paused &&
+              profile.babyWeightG != null)
+            _InfoRow(
+              label: 'Waga dziecka',
+              value: '${profile.babyWeightG!.toStringAsFixed(0)} g',
+            ),
+          Divider(height: 22, color: palette.border),
+          Text(
+            'Zainteresowania',
+            style: LullabayTypography.labelSmall.copyWith(
+              color: palette.mutedText,
+            ),
+          ),
+          const SizedBox(height: 8),
+          if (profile.status.pausesPregnancyContent)
+            Text(
+              'Zainteresowania pozostają zapisane lokalnie i są ukryte w tym trybie.',
+              style: LullabayTypography.labelSmall.copyWith(
+                color: palette.mutedText,
+                fontStyle: FontStyle.italic,
+              ),
+            )
+          else if (profile.interests.isEmpty)
+            Text(
+              profile.status.isGeneralMode
+                  ? 'Nie wybrano — możesz przeglądać cały katalog wiedzy.'
+                  : 'Nie wybrano — dobieramy materiały tylko na podstawie etapu.',
+              style: LullabayTypography.labelSmall.copyWith(
+                color: palette.mutedText,
+                fontStyle: FontStyle.italic,
+              ),
+            )
+          else
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: profile.interests
+                  .map(
+                    (interest) => Chip(
+                      label: Text(interest),
+                      backgroundColor: palette.sage.withOpacity(0.3),
+                      side: BorderSide.none,
+                      labelStyle: LullabayTypography.labelSmall.copyWith(
+                        color: palette.leaf,
+                      ),
+                    ),
+                  )
+                  .toList(),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ProfileDestinationTile extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  const _ProfileDestinationTile({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.lullabayColors;
+    return Material(
+      color: palette.cream,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(18),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 80),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: palette.border),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: palette.sage.withOpacity(0.3),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                alignment: Alignment.center,
+                child: Icon(icon, color: palette.primaryDark),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: LullabayTypography.bodyMedium.copyWith(
+                        color: palette.charcoal,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: LullabayTypography.labelSmall.copyWith(
+                        color: palette.mutedText,
+                        height: 1.35,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Icon(Icons.chevron_right_rounded, color: palette.mutedText),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _InfoRow extends StatelessWidget {
   final String label;
   final String value;
+
   const _InfoRow({required this.label, required this.value});
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.lullabayColors;
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Row(
@@ -295,7 +354,7 @@ class _InfoRow extends StatelessWidget {
           Text(
             label,
             style: LullabayTypography.labelSmall.copyWith(
-              color: context.lullabayColors.mutedText,
+              color: palette.mutedText,
             ),
           ),
           const SizedBox(width: 12),
@@ -304,7 +363,7 @@ class _InfoRow extends StatelessWidget {
               value,
               textAlign: TextAlign.end,
               style: LullabayTypography.bodyMedium.copyWith(
-                color: context.lullabayColors.charcoal,
+                color: palette.charcoal,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -312,521 +371,5 @@ class _InfoRow extends StatelessWidget {
         ],
       ),
     );
-  }
-}
-
-class _ParentVoiceStoriesLaunchSection extends StatelessWidget {
-  const _ParentVoiceStoriesLaunchSection();
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.lullabayColors;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: palette.cream,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: palette.sage.withOpacity(0.38)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(Icons.record_voice_over_rounded, color: palette.primaryDark),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  'Bajka głosem rodzica',
-                  style: LullabayTypography.displayLarge.copyWith(
-                    fontSize: 20,
-                    color: palette.leaf,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Nagraj własną narrację. Odsłuchuj i usuwaj ją lokalnie; eksport uruchamiasz osobno.',
-            style: LullabayTypography.bodyMedium.copyWith(
-              color: palette.mutedText,
-            ),
-          ),
-          const SizedBox(height: 14),
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton.icon(
-              onPressed: () => context.push('/bajki-glos-rodzica'),
-              icon: const Icon(Icons.mic_none_rounded),
-              label: const Text('Otwórz nagrania'),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _TimeCapsuleLaunchSection extends StatelessWidget {
-  const _TimeCapsuleLaunchSection();
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.lullabayColors;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: palette.cream,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: palette.sage.withOpacity(0.38)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(
-                Icons.mark_email_unread_outlined,
-                color: palette.primaryDark,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  'Skrzynka czasu',
-                  style: LullabayTypography.displayLarge.copyWith(
-                    fontSize: 20,
-                    color: palette.leaf,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Napisz lokalny list do odczytania w wybranym terminie. Przypomnienie nie oznacza doręczenia.',
-            style: LullabayTypography.bodyMedium.copyWith(
-              color: palette.mutedText,
-            ),
-          ),
-          const SizedBox(height: 14),
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton.icon(
-              onPressed: () => context.push('/skrzynka-czasu'),
-              icon: const Icon(Icons.edit_note_rounded),
-              label: const Text('Otwórz Skrzynkę czasu'),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _MemoryAlbumLaunchSection extends StatelessWidget {
-  const _MemoryAlbumLaunchSection();
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.lullabayColors;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: palette.cream,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: palette.sage.withOpacity(0.38)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(Icons.photo_album_outlined, color: palette.primaryDark),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  'Album wspomnień',
-                  style: LullabayTypography.displayLarge.copyWith(
-                    fontSize: 20,
-                    color: palette.leaf,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Wybierz lokalne zdjęcia i wpisy z Dziennika, popraw podpisy i obejrzyj PDF przed osobnym udostępnieniem.',
-            style: LullabayTypography.bodyMedium.copyWith(
-              color: palette.mutedText,
-            ),
-          ),
-          const SizedBox(height: 14),
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton.icon(
-              onPressed: () => context.push('/album-wspomnien'),
-              icon: const Icon(Icons.photo_album_outlined),
-              label: const Text('Przygotuj album'),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _VideoYearLaunchSection extends StatelessWidget {
-  const _VideoYearLaunchSection();
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.lullabayColors;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: palette.cream,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: palette.sage.withOpacity(0.38)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(Icons.movie_creation_outlined, color: palette.primaryDark),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  'Film roku',
-                  style: LullabayTypography.displayLarge.copyWith(
-                    fontSize: 20,
-                    color: palette.leaf,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Dobrowolne, ręczne klipy do 1 sekundy z dźwiękiem. Sekwencję obejrzysz lokalnie; film udostępnisz dopiero po podglądzie.',
-            style: LullabayTypography.bodyMedium.copyWith(
-              color: palette.mutedText,
-            ),
-          ),
-          const SizedBox(height: 14),
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton.icon(
-              onPressed: () => context.push('/film-roku'),
-              icon: const Icon(Icons.movie_creation_outlined),
-              label: const Text('Otwórz lokalny projekt'),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _C9SoothingSoundsLaunchSection extends StatelessWidget {
-  const _C9SoothingSoundsLaunchSection();
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.lullabayColors;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: palette.cream,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: palette.sage.withOpacity(0.38)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(Icons.graphic_eq, color: palette.primaryDark),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  'Dźwięki tła',
-                  style: LullabayTypography.displayLarge.copyWith(
-                    fontSize: 20,
-                    color: palette.leaf,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Lokalne, syntetyczne szumy z ograniczonym czasem działania i stopniowym wyciszeniem. Bez nagrań i bez obietnic dotyczących snu.',
-            style: LullabayTypography.bodyMedium.copyWith(
-              color: palette.mutedText,
-            ),
-          ),
-          const SizedBox(height: 14),
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton.icon(
-              onPressed: () => context.push('/dzwieki-tla'),
-              icon: const Icon(Icons.graphic_eq),
-              label: const Text('Otwórz dźwięki tła'),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ShareCardLaunchSection extends StatelessWidget {
-  const _ShareCardLaunchSection();
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.lullabayColors;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: palette.cream,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: palette.sage.withOpacity(0.38)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Karta do rozmowy',
-            style: LullabayTypography.displayLarge.copyWith(
-              fontSize: 20,
-              color: palette.leaf,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'Wybierz jeden z ogólnych tematów, popraw trzy slajdy i udostępnij je osobie wspierającej.',
-            style: LullabayTypography.labelSmall.copyWith(
-              color: palette.mutedText,
-              height: 1.45,
-            ),
-          ),
-          const SizedBox(height: 12),
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton.icon(
-              onPressed: () => context.push('/karta-wsparcia'),
-              icon: const Icon(Icons.ios_share_outlined),
-              label: const Text('Przygotuj kartę'),
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size.fromHeight(52),
-                foregroundColor: palette.leaf,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _GentleFeedbackPreferencesSection extends ConsumerWidget {
-  const _GentleFeedbackPreferencesSection();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final settingsAsync = ref.watch(gentleFeedbackPreferenceProvider);
-    final settings = settingsAsync.asData?.value;
-    final palette = context.lullabayColors;
-
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: palette.cream,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: palette.sage.withOpacity(0.38)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Delikatne potwierdzenia',
-            style: LullabayTypography.displayLarge.copyWith(
-              fontSize: 20,
-              color: palette.leaf,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'Opcjonalny, krótki komunikat po zapisaniu wpisu w Dzienniku. Domyślnie wyłączony; bez punktów, serii, porównań ani komunikatów o braku aktywności.',
-            style: LullabayTypography.labelSmall.copyWith(
-              color: palette.mutedText,
-              height: 1.45,
-            ),
-          ),
-          const SizedBox(height: 10),
-          if (settingsAsync.hasError)
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Nie udało się wczytać tego ustawienia.',
-                  style: LullabayTypography.labelSmall.copyWith(
-                    color: palette.mutedText,
-                  ),
-                ),
-                TextButton(
-                  onPressed: () =>
-                      ref.invalidate(gentleFeedbackPreferenceProvider),
-                  child: const Text('Spróbuj ponownie'),
-                ),
-              ],
-            )
-          else if (settings == null)
-            const Center(child: CircularProgressIndicator())
-          else
-            SwitchListTile.adaptive(
-              contentPadding: EdgeInsets.zero,
-              value: settings.enabled,
-              activeColor: palette.leaf,
-              title: const Text('Pokaż krótkie potwierdzenie'),
-              subtitle: const Text('Tylko po zapisaniu wpisu w Dzienniku.'),
-              onChanged: (enabled) => _setEnabled(context, ref, enabled),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _setEnabled(
-    BuildContext context,
-    WidgetRef ref,
-    bool enabled,
-  ) async {
-    try {
-      await ref
-          .read(gentleFeedbackPreferenceProvider.notifier)
-          .setEnabled(enabled);
-    } catch (_) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Nie udało się zapisać ustawienia potwierdzeń.'),
-          ),
-        );
-      }
-    }
-  }
-}
-
-class _ThemeModePreferencesSection extends ConsumerWidget {
-  const _ThemeModePreferencesSection();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final preferenceAsync = ref.watch(themeModePreferenceProvider);
-    final preference =
-        preferenceAsync.asData?.value ?? ThemeModePreference.light;
-    final palette = context.lullabayColors;
-
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: palette.cream,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: palette.sage.withOpacity(0.38)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Wygląd aplikacji',
-            style: LullabayTypography.displayLarge.copyWith(
-              fontSize: 20,
-              color: palette.leaf,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'Wybierz jasny lub ciemny motyw. Zmiana jest zapisywana na tym urządzeniu.',
-            style: LullabayTypography.labelSmall.copyWith(
-              color: palette.mutedText,
-              height: 1.45,
-            ),
-          ),
-          const SizedBox(height: 14),
-          SizedBox(
-            width: double.infinity,
-            child: SegmentedButton<ThemeModePreference>(
-              segments: ThemeModePreference.values
-                  .map(
-                    (mode) => ButtonSegment<ThemeModePreference>(
-                      value: mode,
-                      label: Text(mode.label),
-                    ),
-                  )
-                  .toList(),
-              selected: {preference},
-              showSelectedIcon: false,
-              style: const ButtonStyle(
-                minimumSize: WidgetStatePropertyAll(Size(0, 48)),
-                tapTargetSize: MaterialTapTargetSize.padded,
-              ),
-              onSelectionChanged: preferenceAsync.asData == null
-                  ? null
-                  : (selection) {
-                      if (selection.isNotEmpty) {
-                        _savePreference(context, ref, selection.first);
-                      }
-                    },
-            ),
-          ),
-          if (preferenceAsync.hasError) ...[
-            const SizedBox(height: 8),
-            Text(
-              'Nie udało się wczytać zapisanej preferencji motywu.',
-              style: LullabayTypography.labelSmall.copyWith(
-                color: palette.mutedText,
-              ),
-            ),
-            TextButton(
-              onPressed: () => ref.invalidate(themeModePreferenceProvider),
-              child: const Text('Spróbuj ponownie'),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Future<void> _savePreference(
-    BuildContext context,
-    WidgetRef ref,
-    ThemeModePreference preference,
-  ) async {
-    try {
-      await ref
-          .read(themeModePreferenceProvider.notifier)
-          .setPreference(preference);
-    } catch (_) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Nie udało się zapisać ustawienia wyglądu.'),
-          ),
-        );
-      }
-    }
   }
 }

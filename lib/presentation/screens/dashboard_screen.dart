@@ -40,8 +40,8 @@ final recommendationsProvider = FutureProvider<List<Recommendation>>((
 
 /// Dashboard „Dla mnie” — osobiste centrum aplikacji.
 ///
-/// Najpierw pokazuje etap, codzienną wskazówkę, rekomendacje i skróty;
-/// wydarzenia, podsumowanie tygodnia i zapisaną bibliotekę zostawia niżej.
+/// Na wierzchu pokazuje etap, jedną wskazówkę, skróty i najbliższe informacje;
+/// dodatkowe rekomendacje, bibliotekę i przegląd tygodnia można rozwinąć na życzenie.
 class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key});
 
@@ -105,8 +105,6 @@ class _DashboardContent extends ConsumerWidget {
           if (profile?.status.pausesPregnancyContent != true) ...[
             const DailySuggestionSection(),
             const SizedBox(height: 16),
-            _RecommendationsSection(),
-            const SizedBox(height: 16),
           ],
           _ShortcutsSection(profile: profile),
           if (showNightSummary) ...[
@@ -115,11 +113,9 @@ class _DashboardContent extends ConsumerWidget {
           ],
           const SizedBox(height: 22),
           _NextEventSection(),
-          const SizedBox(height: 22),
           if (profile?.status.pausesPregnancyContent != true) ...[
-            const WeeklyDigestSection(),
-            const SizedBox(height: 22),
-            _ForYouSection(profile: profile),
+            const SizedBox(height: 16),
+            _MoreForYouSection(profile: profile),
           ],
           const SizedBox(height: 20),
         ],
@@ -1033,6 +1029,61 @@ class _ShortcutsSection extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Zamyka dodatkowe rekomendacje i bibliotekę, aby nie konkurowały
+/// z codzienną wskazówką oraz podstawowymi skrótami.
+class _MoreForYouSection extends StatelessWidget {
+  final UserProfile? profile;
+
+  const _MoreForYouSection({required this.profile});
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.lullabayColors;
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(18),
+    );
+
+    return Container(
+      decoration: BoxDecoration(
+        color: palette.cream,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: palette.border),
+      ),
+      child: ExpansionTile(
+        leading: Icon(Icons.auto_awesome_outlined, color: palette.primaryDark),
+        title: Text(
+          'Więcej dla Ciebie',
+          style: LullabayTypography.bodyMedium.copyWith(
+            color: palette.charcoal,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        subtitle: Text(
+          'Rekomendacje, zapisane materiały i tygodniowy przegląd',
+          style: LullabayTypography.labelSmall.copyWith(
+            color: palette.mutedText,
+            height: 1.35,
+          ),
+        ),
+        tilePadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+        childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 16),
+        expandedCrossAxisAlignment: CrossAxisAlignment.start,
+        iconColor: palette.leaf,
+        collapsedIconColor: palette.mutedText,
+        shape: shape,
+        collapsedShape: shape,
+        children: [
+          _RecommendationsSection(),
+          const SizedBox(height: 18),
+          const WeeklyDigestSection(),
+          const SizedBox(height: 18),
+          _ForYouSection(profile: profile),
+        ],
+      ),
     );
   }
 }

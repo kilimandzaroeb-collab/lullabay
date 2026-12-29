@@ -173,43 +173,112 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
             ),
           ),
           const SizedBox(height: 11),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                for (final filter in _KnowledgeStageFilter.values) ...[
-                  ChoiceChip(
-                    label: Text(_stageFilterLabel(filter)),
-                    selected: _stageFilter == filter,
-                    onSelected: (_) => setState(() => _stageFilter = filter),
-                    selectedColor: context.lullabayColors.mint,
-                    backgroundColor: context.lullabayColors.cream,
-                  ),
-                  const SizedBox(width: 6),
-                ],
-                FilterChip(
-                  label: const Text('Czas: <5 min'),
-                  selected: _shortReadsOnly,
-                  onSelected: (selected) =>
-                      setState(() => _shortReadsOnly = selected),
-                  selectedColor: context.lullabayColors.mint,
-                  backgroundColor: context.lullabayColors.cream,
+          Row(
+            children: [
+              Expanded(
+                child: Row(
+                  children: [
+                    Text(
+                      'Filtry',
+                      style: LullabayTypography.bodyMedium.copyWith(
+                        color: context.lullabayColors.charcoal,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    if (_activeFilterCount > 0) ...[
+                      const SizedBox(width: 8),
+                      Text(
+                        _activeFilterCountLabel(),
+                        style: LullabayTypography.labelSmall.copyWith(
+                          color: context.lullabayColors.mutedText,
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
-                const SizedBox(width: 6),
-                for (final filter in _KnowledgeCollectionFilter.values) ...[
-                  ChoiceChip(
-                    label: Text(_collectionFilterLabel(filter, library)),
-                    selected: _collectionFilter == filter,
-                    onSelected: (_) => setState(() => _collectionFilter = filter),
-                    selectedColor: context.lullabayColors.mint,
-                    backgroundColor: context.lullabayColors.cream,
-                  ),
-                  const SizedBox(width: 6),
-                ],
-              ],
-            ),
+              ),
+              if (_hasActiveFilters)
+                TextButton.icon(
+                  onPressed: _clearFilters,
+                  icon: const Icon(Icons.clear_all, size: 18),
+                  label: const Text('Wyczyść'),
+                ),
+            ],
           ),
-          if (_query.trim().isEmpty) ...[
+          const SizedBox(height: 4),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              PopupMenuButton<String>(
+                tooltip: 'Filtruj według tematu',
+                onSelected: (moduleId) => setState(
+                  () => _selectedModuleId = moduleId == '__all_topics__'
+                      ? null
+                      : moduleId,
+                ),
+                itemBuilder: (context) => [
+                  const PopupMenuItem<String>(
+                    value: '__all_topics__',
+                    child: Text('Wszystkie tematy'),
+                  ),
+                  for (final module in mvpModules)
+                    if (modules.containsKey(module.id))
+                      PopupMenuItem<String>(
+                        value: module.id,
+                        child: Text(_categoryTitle(module.id)),
+                      ),
+                ],
+                child: _KnowledgeFilterMenuChip(
+                  label:
+                      'Temat: ${_selectedModuleId == null ? 'wszystkie' : _categoryTitle(_selectedModuleId!)}',
+                  selected: _selectedModuleId != null,
+                ),
+              ),
+              PopupMenuButton<_KnowledgeStageFilter>(
+                tooltip: 'Filtruj według etapu',
+                onSelected: (filter) => setState(() => _stageFilter = filter),
+                itemBuilder: (context) => [
+                  for (final filter in _KnowledgeStageFilter.values)
+                    PopupMenuItem<_KnowledgeStageFilter>(
+                      value: filter,
+                      child: Text(_stageFilterLabel(filter)),
+                    ),
+                ],
+                child: _KnowledgeFilterMenuChip(
+                  label: 'Etap: ${_stageFilterLabel(_stageFilter)}',
+                  selected: _stageFilter != _KnowledgeStageFilter.all,
+                ),
+              ),
+              FilterChip(
+                label: const Text('Czas: <5 min'),
+                selected: _shortReadsOnly,
+                onSelected: (selected) =>
+                    setState(() => _shortReadsOnly = selected),
+                selectedColor: context.lullabayColors.mint,
+                backgroundColor: context.lullabayColors.cream,
+                materialTapTargetSize: MaterialTapTargetSize.padded,
+              ),
+              PopupMenuButton<_KnowledgeCollectionFilter>(
+                tooltip: 'Filtruj według zapisów',
+                onSelected: (filter) =>
+                    setState(() => _collectionFilter = filter),
+                itemBuilder: (context) => [
+                  for (final filter in _KnowledgeCollectionFilter.values)
+                    PopupMenuItem<_KnowledgeCollectionFilter>(
+                      value: filter,
+                      child: Text(_collectionFilterLabel(filter, library)),
+                    ),
+                ],
+                child: _KnowledgeFilterMenuChip(
+                  label:
+                      'Pokaż: ${_collectionFilterLabel(_collectionFilter, library)}',
+                  selected: _collectionFilter != _KnowledgeCollectionFilter.all,
+                ),
+              ),
+            ],
+          ),
+          if (_query.trim().isEmpty && !_hasActiveFilters) ...[
             const SizedBox(height: 14),
             Row(
               children: [
@@ -286,21 +355,11 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
                   ),
                 ),
               ),
-              TextButton.icon(
-                onPressed: _hasActiveFilters ? _clearFilters : null,
-                icon: const Icon(Icons.clear_all, size: 18),
-                label: const Text('Wyczyść'),
-              ),
-            ],
-          ),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  '${results.length} ${_resultWord(results.length)}',
-                  style: LullabayTypography.labelSmall.copyWith(
-                    color: context.lullabayColors.mutedText,
-                  ),
+              const SizedBox(width: 8),
+              Text(
+                '${results.length} ${_resultWord(results.length)}',
+                style: LullabayTypography.labelSmall.copyWith(
+                  color: context.lullabayColors.mutedText,
                 ),
               ),
             ],
@@ -595,12 +654,30 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
     return 'Zmień hasło lub filtry, aby zobaczyć zapisane materiały.';
   }
 
-  bool get _hasActiveFilters =>
-      _query.trim().isNotEmpty ||
-      _selectedModuleId != null ||
-      _stageFilter != _KnowledgeStageFilter.all ||
-      _collectionFilter != _KnowledgeCollectionFilter.all ||
-      _shortReadsOnly;
+  int get _activeFilterCount {
+    var count = 0;
+    if (_query.trim().isNotEmpty) count++;
+    if (_selectedModuleId != null) count++;
+    if (_stageFilter != _KnowledgeStageFilter.all) count++;
+    if (_collectionFilter != _KnowledgeCollectionFilter.all) count++;
+    if (_shortReadsOnly) count++;
+    return count;
+  }
+
+  bool get _hasActiveFilters => _activeFilterCount > 0;
+
+  String _activeFilterCountLabel() {
+    final count = _activeFilterCount;
+    if (count == 1) return '1 filtr aktywny';
+    final lastDigit = count % 10;
+    final lastTwoDigits = count % 100;
+    if (lastDigit >= 2 &&
+        lastDigit <= 4 &&
+        (lastTwoDigits < 12 || lastTwoDigits > 14)) {
+      return '$count filtry aktywne';
+    }
+    return '$count filtrów aktywnych';
+  }
 
   static _KnowledgeCollectionFilter _collectionFromRoute(String? value) {
     switch (value) {
@@ -648,6 +725,49 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
     return 'materiałów';
   }
 
+}
+
+class _KnowledgeFilterMenuChip extends StatelessWidget {
+  final String label;
+  final bool selected;
+
+  const _KnowledgeFilterMenuChip({
+    required this.label,
+    required this.selected,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.lullabayColors;
+    final foreground = selected ? palette.primaryDark : palette.charcoal;
+    return Container(
+      constraints: const BoxConstraints(minHeight: 48),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: selected ? palette.mint : palette.cream,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(
+          color: selected
+              ? palette.primaryDark.withValues(alpha: 0.4)
+              : palette.border,
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            label,
+            style: LullabayTypography.labelSmall.copyWith(
+              color: foreground,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(width: 4),
+          Icon(Icons.expand_more_rounded, size: 18, color: foreground),
+        ],
+      ),
+    );
+  }
 }
 
 class _KnowledgeArticle {

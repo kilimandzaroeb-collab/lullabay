@@ -63,6 +63,21 @@ void main() {
     expect(find.text('Długi materiał'), findsOneWidget);
     expect(find.text('Krótki materiał'), findsWidgets);
 
+    await tester.tap(find.text('Temat: wszystkie'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sen i odpoczynek').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Temat: Sen i odpoczynek'), findsOneWidget);
+
+    await tester.tap(find.text('Etap: Wszystkie etapy'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ciąża'));
+    await tester.pumpAndSettle();
+    expect(find.text('Brak materiałów dla wybranych filtrów'), findsOneWidget);
+
+    await tester.tap(find.text('Wyczyść'));
+    await tester.pumpAndSettle();
+
     final shortReadFilter = find.widgetWithText(FilterChip, 'Czas: <5 min');
     await tester.ensureVisible(shortReadFilter);
     await tester.tap(shortReadFilter);

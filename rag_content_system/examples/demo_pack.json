@@ -1,0 +1,160 @@
+{
+  "pack_id": "pregnancy-education-demo-pl",
+  "version": 1,
+  "release": 1,
+  "issued_at": "2026-12-12T00:00:00Z",
+  "expires_at": "2027-12-12T00:00:00Z",
+  "demo_only": true,
+  "sources": [
+    {
+      "source_id": "synthetic-only",
+      "version": 1,
+      "sha256": "ba71c9e98c918b18fd727062f2cdabebc62af01f9b4ea0bc0a9d261ca061140b",
+      "rights_status": "synthetic_test"
+    }
+  ],
+  "claims": [
+    {
+      "claim_id": "CLAIM-SYNTH-01",
+      "version": 1,
+      "text": "This synthetic example is a test fixture, not a medical knowledge claim.",
+      "scope": "test-only; no clinical or pregnancy guidance",
+      "status": "accepted",
+      "evidence": [
+        {
+          "source_id": "synthetic-only",
+          "source_version": 1,
+          "source_sha256": "ba71c9e98c918b18fd727062f2cdabebc62af01f9b4ea0bc0a9d261ca061140b",
+          "locator": "synthetic fixture; no real source"
+        }
+      ]
+    }
+  ],
+  "contradictions": [],
+  "forbidden_source_terms": [],
+  "source_passages_for_similarity_check": [],
+  "max_shared_run": 12,
+  "cards": [
+    {
+      "card_id": "demo-visit-prep",
+      "version": 1,
+      "status": "zatwierdzone",
+      "topic": "organizacja rozmowy",
+      "title": "Przykładowa lista pytań do rozmowy",
+      "body": "To wyłącznie syntetyczna karta do testów wyszukiwarki. Przykład tekstu: możesz zapisać tematy, które chcesz omówić podczas planowanej rozmowy, i uporządkować je na własnej liście. Ten materiał nie zawiera porad medycznych i nie jest przeznaczony do publikacji.",
+      "risk_class": "A",
+      "week_from": null,
+      "week_to": null,
+      "reviewed_at": "2026-12-12T00:00:00Z",
+      "questions": [
+        "jak przygotować pytania do wizyty",
+        "co zapisać przed rozmową",
+        "jak ułożyć listę pytań",
+        "gdzie zanotować pytania na wizytę",
+        "przygotowanie do rozmowy edukacyjnej",
+        "czy mogę spisać tematy do omówienia",
+        "jak uporządkować pytania przed wizytą",
+        "notatka z pytaniami do spotkania"
+      ],
+      "keywords": [
+        "lista pytań",
+        "planowanie rozmowy",
+        "organizacja notatek"
+      ],
+      "evidence": [
+        {
+          "source_id": "synthetic-only",
+          "source_version": 1,
+          "source_sha256": "ba71c9e98c918b18fd727062f2cdabebc62af01f9b4ea0bc0a9d261ca061140b",
+          "locator": "synthetic fixture; no real source",
+          "claim_ids": [
+            "CLAIM-SYNTH-01"
+          ],
+          "claim_hashes": {
+            "CLAIM-SYNTH-01": "7d17f27ea7ae46d9b7bfecfb0cecc0d45dbc17311b61c3692dbd5f3b69781ba8"
+          }
+        }
+      ],
+      "quality_gate": {
+        "decision": "pass",
+        "content_sha256": "7b447a332fb81720949eef459cd2302e5b2e01c8d24e62781db7e613adf9021b",
+        "checked_at": "2026-12-12T00:00:00Z",
+        "checks": {
+          "schema": true,
+          "scope": true,
+          "source_fidelity": true,
+          "no_source_leak": true,
+          "similarity": true
+        }
+      },
+      "reviews": [
+        {
+          "role": "wiernosc",
+          "reviewer_id": "synthetic-fixture-not-a-real-review",
+          "decision": "akceptacja",
+          "reviewed_at": "2026-12-12T00:00:00Z",
+          "content_sha256": "7b447a332fb81720949eef459cd2302e5b2e01c8d24e62781db7e613adf9021b"
+        },
+        {
+          "role": "bezpieczenstwo",
+          "reviewer_id": "synthetic-fixture-not-a-real-review",
+          "decision": "akceptacja",
+          "reviewed_at": "2026-12-12T00:00:00Z",
+          "content_sha256": "7b447a332fb81720949eef459cd2302e5b2e01c8d24e62781db7e613adf9021b"
+        }
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "wizyty",
+      "lemma": "wizyta"
+    },
+    {
+      "form": "wizytę",
+      "lemma": "wizyta"
+    },
+    {
+      "form": "wizytach",
+      "lemma": "wizyta"
+    },
+    {
+      "form": "pytania",
+      "lemma": "pytanie"
+    },
+    {
+      "form": "pytaniem",
+      "lemma": "pytanie"
+    },
+    {
+      "form": "rozmowy",
+      "lemma": "rozmowa"
+    },
+    {
+      "form": "rozmowie",
+      "lemma": "rozmowa"
+    },
+    {
+      "form": "rozmowę",
+      "lemma": "rozmowa"
+    },
+    {
+      "form": "spotkania",
+      "lemma": "spotkanie"
+    },
+    {
+      "form": "spotkaniu",
+      "lemma": "spotkanie"
+    }
+  ],
+  "synonyms": [
+    {
+      "term": "spotkanie",
+      "lemma": "rozmowa"
+    },
+    {
+      "term": "konsultacja",
+      "lemma": "rozmowa"
+    }
+  ]
+}
